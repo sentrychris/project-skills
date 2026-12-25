@@ -138,7 +138,17 @@ Follow these rules when editing files inside `project-skills`:
   it to load on every turn in every consuming repo.
 - **Preserve the read-only guarantee in `review-changes`.** Never weaken its
   prohibition on editing files or running mutating commands.
-- **Verify links and frontmatter before committing.** Confirm `plugin.json`
+- **Keep consumer distribution clean.** Keep runtime plugin files (`plugin.json`,
+  `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`) free of
+  development-only references; files like `ROADMAP.md`, `.agents/skills.json`,
+  and `.github/` belong to the `main` development branch only (to be excluded
+  from the clean `dist` branch in Milestone 1).
+- **Dogfood the roadmap workflow.** Track prioritised work for `project-skills`
+  itself in [ROADMAP.md](./ROADMAP.md) (`.agents/skills.json` exposes `skills/`
+  directly inside this workspace so `/plan @ROADMAP.md <n>` and
+  `/review-changes` work natively here).
+- **Verify links, assets, and frontmatter before committing.** Confirm
+  `plugin.json` parses as JSON and its `logo` asset exists, `.agents/skills.json`
   parses as JSON, every `skills/<dir>/SKILL.md` has valid YAML frontmatter
   whose `name` matches `<dir>`, and every relative Markdown link resolves to an
   existing file.

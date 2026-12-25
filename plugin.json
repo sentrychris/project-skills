@@ -2,6 +2,7 @@
   "name": "project-skills",
   "displayName": "Project Skills",
   "description": "Reusable roadmap-driven milestone planning and strictly read-only code review skills for any software repository.",
+  "logo": "assets/logo.svg",
   "version": "1.0.0",
   "author": {
     "name": "Chris Rowles",

@@ -7,10 +7,12 @@ A reusable [Antigravity](https://antigravity.google) plugin repository that brin
 | Path | Purpose |
 |---|---|
 | `plugin.json` | Native Antigravity plugin manifest (`project-skills`). |
+| `assets/logo.svg` | Square geometric plugin icon referenced by `plugin.json`. |
 | `AGENTS.md` | Agent-facing onboarding checklist for integrating `project-skills` into fresh or existing repositories, plus maintenance rules for this repo. |
 | `skills/plan-roadmap-milestone/` | Plans and executes a numbered milestone from `ROADMAP.md` (triggered by `/plan @ROADMAP.md <n>` or `/plan-roadmap-milestone <n>`), with an approval-gated phased plan, per-phase read-only review/fix/re-review loops, and final milestone verification. |
 | `skills/review-changes/` | Strictly **read-only** code, diff, branch, and milestone review skill using a **Blockers / Warnings / Suggestions / Nits** rubric. Never edits files or mutates repository state. |
 | `templates/ROADMAP.md` | Starter `ROADMAP.md` template compatible with the milestone workflow. |
+| `LICENSE` | MIT licence. |
 
 ## For AI Agents (Automated Integration)
 
