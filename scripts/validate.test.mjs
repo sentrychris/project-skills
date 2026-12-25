@@ -97,6 +97,10 @@ function baseDistFiles(overrides = {}) {
     ].join('\n'),
     'skills/sample-skill/references/doc.md': '# Reference\n',
     'templates/ROADMAP.md': VALID_TEMPLATE_ROADMAP,
+    'templates/project-skills/config.md': '# Project Skills Configuration\n',
+    'templates/project-skills/review.md': '# Project Review Overlay\n',
+    'templates/project-skills/plan.md': '# Project Milestone Planning Overlay\n',
+    'templates/project-skills/release.md': '# Project Release Overlay\n',
     ...overrides,
   };
   for (const [k, v] of Object.entries(files)) {
@@ -132,9 +136,15 @@ test('validateRepository passes for valid main and dist fixtures (including .git
   const mainRes = validateRepository({ rootDir: mainDir, dist: false });
   assert.equal(mainRes.ok, true, mainRes.errors.join('\n'));
   assert.ok(mainRes.checks.some((c) => c.includes('1 entry')));
+  assert.ok(
+    mainRes.checks.some((c) => c.includes('templates/project-skills (4 templates)')),
+  );
 
   const distRes = validateRepository({ rootDir: distDir, dist: true });
   assert.equal(distRes.ok, true, distRes.errors.join('\n'));
+  assert.ok(
+    distRes.checks.some((c) => c.includes('templates/project-skills (4 templates)')),
+  );
 });
 
 test('validateManifest rejects unknown fields, invalid semver/author/repo/disabled, and non-square SVG', (t) => {
@@ -406,6 +416,233 @@ test('validateRoadmapFile rejects placeholders, non-sequential headings, missing
   assert.ok(res.errors.some((e) => e.includes('unfilled template placeholder')));
   assert.ok(res.errors.some((e) => e.includes("expected '## 1.'")));
   assert.ok(res.errors.some((e) => e.includes('Milestone 2 must contain at least one checkbox item')));
+});
+
+test('validateOverlayTemplates enforces required templates, exact casing, regular files, H1 heading, and rejects stray/junk entries', (t) => {
+  const missingDir = makeTempFixture(
+    baseMainFiles({
+      'templates/project-skills/config.md': undefined,
+      'templates/project-skills/review.md': undefined,
+      'templates/project-skills/plan.md': undefined,
+      'templates/project-skills/release.md': undefined,
+    }),
+  );
+
+  const fileAsOverlayDir = makeTempFixture(
+    baseMainFiles({
+      'templates/project-skills/config.md': undefined,
+      'templates/project-skills/review.md': undefined,
+      'templates/project-skills/plan.md': undefined,
+      'templates/project-skills/release.md': undefined,
+      'templates/project-skills': 'not a directory\n',
+    }),
+  );
+
+  const validBomCrlfDir = makeTempFixture(
+    baseMainFiles({
+      'templates/project-skills/config.md':
+        '\uFEFF\r\n\r\n# Project Skills Configuration\r\n\r\nBody.\r\n',
+    }),
+  );
+
+  const badHeadingsDir = makeTempFixture(
+    baseMainFiles({
+      'templates/project-skills/config.md': '## Level 2 Heading\n',
+      'templates/project-skills/plan.md': '#NoSpaceHeading\n',
+      'templates/project-skills/release.md': '#   \n',
+      'templates/project-skills/review.md': 'Plain text\n',
+    }),
+  );
+
+  const badTemplatesDir = makeTempFixture(
+    baseMainFiles({
+      'templates/project-skills/config.md': undefined,
+      'templates/project-skills/Config.md': '# Wrong Case\n',
+      'templates/project-skills/review.md': 'Missing leading heading\n',
+      'templates/project-skills/release.md': undefined,
+      'templates/project-skills/extra.md': '# Unexpected\n',
+      'templates/project-skills/.DS_Store': 'junk',
+      'templates/project-skills/scratch.tmp/nested.txt': 'junk-named-dir',
+    }),
+  );
+  // Replace plan.md with a directory to verify regular-file enforcement
+  fs.rmSync(path.join(badTemplatesDir, 'templates/project-skills/plan.md'));
+  fs.mkdirSync(path.join(badTemplatesDir, 'templates/project-skills/plan.md'));
+
+  const badDistDir = makeTempFixture(
+    baseDistFiles({
+      'templates/project-skills/review.md': '   \n',
+      'templates/project-skills/extra.md': '# Unexpected\n',
+      'templates/project-skills/.DS_Store': 'dist-junk',
+      'templates/project-skills/scratch.tmp/nested.txt': 'dist-junk-named-dir',
+    }),
+  );
+
+  t.after(() => {
+    for (const d of [
+      missingDir,
+      fileAsOverlayDir,
+      validBomCrlfDir,
+      badHeadingsDir,
+      badTemplatesDir,
+      badDistDir,
+    ]) {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  const missingRes = validateRepository({ rootDir: missingDir, dist: false });
+  assert.equal(missingRes.ok, false);
+  assert.ok(
+    missingRes.errors.some((e) =>
+      e.includes('templates/project-skills/: directory is missing'),
+    ),
+  );
+
+  const fileAsDirRes = validateRepository({
+    rootDir: fileAsOverlayDir,
+    dist: false,
+  });
+  assert.equal(fileAsDirRes.ok, false);
+  assert.ok(
+    fileAsDirRes.errors.some((e) =>
+      e.includes(
+        'templates/project-skills/: expected a directory inside the repository',
+      ),
+    ),
+  );
+
+  const validBomRes = validateRepository({
+    rootDir: validBomCrlfDir,
+    dist: false,
+  });
+  assert.equal(validBomRes.ok, true, validBomRes.errors.join('\n'));
+
+  const badHeadingsRes = validateRepository({
+    rootDir: badHeadingsDir,
+    dist: false,
+  });
+  assert.equal(badHeadingsRes.ok, false);
+  for (const name of ['config.md', 'plan.md', 'release.md', 'review.md']) {
+    assert.ok(
+      badHeadingsRes.errors.some((e) =>
+        e.includes(
+          `templates/project-skills/${name}: must be non-empty and start with a level-1 Markdown heading`,
+        ),
+      ),
+    );
+  }
+
+  const badRes = validateRepository({ rootDir: badTemplatesDir, dist: false });
+  assert.equal(badRes.ok, false);
+  assert.ok(
+    badRes.errors.some((e) =>
+      e.includes('templates/project-skills/config.md: file is missing'),
+    ),
+  );
+  assert.ok(
+    badRes.errors.some((e) =>
+      e.includes('templates/project-skills/Config.md: unexpected entry'),
+    ),
+  );
+  assert.ok(
+    badRes.errors.some((e) =>
+      e.includes('templates/project-skills/plan.md: expected a regular file'),
+    ),
+  );
+  assert.ok(
+    badRes.errors.some((e) =>
+      e.includes('templates/project-skills/review.md: must be non-empty and start with a level-1 Markdown heading'),
+    ),
+  );
+  assert.ok(
+    badRes.errors.some((e) =>
+      e.includes('templates/project-skills/release.md: file is missing'),
+    ),
+  );
+  assert.ok(
+    badRes.errors.some((e) =>
+      e.includes('templates/project-skills/extra.md: unexpected entry'),
+    ),
+  );
+  assert.ok(
+    badRes.errors.some((e) =>
+      e.includes('templates/project-skills/.DS_Store: junk file'),
+    ),
+  );
+  assert.ok(
+    badRes.errors.some((e) =>
+      e.includes('templates/project-skills/scratch.tmp: unexpected entry'),
+    ),
+  );
+
+  const distRes = validateRepository({ rootDir: badDistDir, dist: true });
+  assert.equal(distRes.ok, false);
+  assert.ok(
+    distRes.errors.some((e) =>
+      e.includes('templates/project-skills/review.md: must be non-empty and start with a level-1 Markdown heading'),
+    ),
+  );
+  assert.ok(
+    distRes.errors.some((e) =>
+      e.includes('templates/project-skills/extra.md: unexpected entry'),
+    ),
+  );
+  assert.ok(
+    distRes.errors.some((e) =>
+      e.includes('templates/project-skills/scratch.tmp: unexpected entry'),
+    ),
+  );
+  const distJunkErrors = distRes.errors.filter((e) =>
+    e.includes('templates/project-skills/.DS_Store'),
+  );
+  assert.equal(distJunkErrors.length, 1);
+});
+
+test('validateOverlayTemplates rejects escaping and dangling symlinks inside templates/project-skills/', (t) => {
+  const outer = fs.mkdtempSync(path.join(os.tmpdir(), 'project-skills-ovsym-'));
+  const outsideFile = path.join(outer, 'outside.md');
+  fs.writeFileSync(outsideFile, '# Outside\n', 'utf8');
+
+  const repoDir = path.join(outer, 'repo');
+  writeTree(repoDir, baseMainFiles());
+  fs.rmSync(path.join(repoDir, 'templates/project-skills/config.md'));
+  fs.rmSync(path.join(repoDir, 'templates/project-skills/review.md'));
+  t.after(() => fs.rmSync(outer, { recursive: true, force: true }));
+
+  try {
+    fs.symlinkSync(
+      outsideFile,
+      path.join(repoDir, 'templates/project-skills/config.md'),
+    );
+    fs.symlinkSync(
+      path.join(repoDir, 'does-not-exist.md'),
+      path.join(repoDir, 'templates/project-skills/review.md'),
+    );
+  } catch (err) {
+    if (err.code === 'EPERM' || err.code === 'EACCES') {
+      t.skip('symlinks require elevated privileges on this OS');
+      return;
+    }
+    throw err;
+  }
+
+  const res = validateRepository({ rootDir: repoDir, dist: false });
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(
+        'templates/project-skills/config.md: expected a regular file inside the repository',
+      ),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(
+        'templates/project-skills/review.md: expected a regular file inside the repository',
+      ),
+    ),
+  );
 });
 
 test('validateDistLayout enforces allowlist, entry types, single root-junk error, and broken dist links', (t) => {

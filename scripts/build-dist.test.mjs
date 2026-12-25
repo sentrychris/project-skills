@@ -63,6 +63,10 @@ function createSampleMainRepo() {
       '## 1. Initial',
       '- `[ ]` **Initial Deliverable One**',
     ].join('\n'),
+    'templates/project-skills/config.md': '# Project Skills Configuration\n',
+    'templates/project-skills/review.md': '# Project Review Overlay\n',
+    'templates/project-skills/plan.md': '# Project Milestone Planning Overlay\n',
+    'templates/project-skills/release.md': '# Project Release Overlay\n',
   });
   return dir;
 }
@@ -204,6 +208,18 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
       'skills/prepare-release/references/release-checklist.md',
     ),
   );
+  assert.ok(
+    result.copiedFiles.includes('skills/configure-project-skills/SKILL.md'),
+  );
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/configure-project-skills/references/overlay-contract.md',
+    ),
+  );
+  assert.ok(result.copiedFiles.includes('templates/project-skills/config.md'));
+  assert.ok(result.copiedFiles.includes('templates/project-skills/review.md'));
+  assert.ok(result.copiedFiles.includes('templates/project-skills/plan.md'));
+  assert.ok(result.copiedFiles.includes('templates/project-skills/release.md'));
   assert.equal(fs.existsSync(path.join(outDir, 'CHANGELOG.md')), false);
 
   const validation = validateRepository({ rootDir: outDir, dist: true });

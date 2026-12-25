@@ -4,8 +4,11 @@ Reference guide for `plan-roadmap-milestone`.
 
 ## 1. Expected `ROADMAP.md` Structure
 
-The workflow expects a Markdown roadmap file (typically `ROADMAP.md` at the
-repository root, or whichever file the user references with `@<path>`) with:
+The workflow expects a Markdown roadmap file resolved via
+[overlay-contract.md](../../configure-project-skills/references/overlay-contract.md)
+(explicit `@<path>` in the prompt, otherwise the path configured in
+`.agents/project-skills/config.md`, otherwise `ROADMAP.md` or `roadmap.md` at
+the repository root) with:
 
 1. **Status Legend** using three checkbox states:
    - `[ ]` Planned
@@ -32,9 +35,10 @@ Before drafting a plan in an unfamiliar repository, inspect only what exists:
 
 | Signal | Where to look | What to extract |
 |---|---|---|
+| Project overlays (Tier 1) | `.agents/project-skills/config.md`, `plan.md`, and (for phase/final reviews) `review.md` (see [overlay-contract.md](../../configure-project-skills/references/overlay-contract.md)) | Custom roadmap path, canonical check commands, branch/copy rules, layer-to-doc/skill mappings, domain planning/review invariants, conditional audit triggers, and per-phase vs milestone QA hooks. |
 | Agent & contributor rules | `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `CONTRIBUTING.md` | Hard invariants, forbidden patterns, coding/comment conventions, spelling rules, commit/release conventions. |
 | Architecture & design docs | `README.md`, `docs/*.md`, `ARCHITECTURE.md`, `BRANDING.md` | System boundaries, concurrency/threading model, config/data schemas, UI tokens, doc-ownership rules. |
-| Local project skills | `.agents/skills/*/SKILL.md`, `.agents/plugins/*/skills/*/SKILL.md` | Layer-specific invariants, verification scripts, preview/smoke helpers. |
+| Local project skills (Tier 1 companions / Tier 2 fallback) | `.agents/skills/*/SKILL.md`, `.agents/skills.json` (excluding `project-skills`'s own skills when dogfooding), legacy `.agent/` / `_agents/`, workspace plugins under `.agents/plugins/` (excluding `project-skills` itself) | Layer-specific invariants, domain audit checklists, verification scripts, and QA/smoke helpers (formalise into overlays with [configure-project-skills](../../configure-project-skills/SKILL.md)). |
 | CI & verification commands | `.github/workflows/*.yml`, `Makefile`, `justfile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod` | Exact format, lint, type-check, unit test, integration/E2E test, and build commands so phase and final verification match CI. |
 | Git state | `git status --short`, `git branch --show-current`, `git log -n 5 --oneline` | Active branch conventions (e.g. `develop` vs `main`), existing uncommitted changes (never clobber unrelated work). |
 

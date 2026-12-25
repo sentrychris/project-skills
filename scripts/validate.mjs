@@ -38,6 +38,13 @@ export const DIST_ALLOWLIST_TYPES = Object.freeze({
 
 export const DIST_ALLOWLIST = Object.freeze(Object.keys(DIST_ALLOWLIST_TYPES));
 
+export const OVERLAY_TEMPLATE_FILES = Object.freeze([
+  'config.md',
+  'plan.md',
+  'release.md',
+  'review.md',
+]);
+
 export const JUNK_FILE_PATTERNS = Object.freeze([
   /^\.DS_Store$/,
   /^Thumbs\.db$/i,
@@ -1303,6 +1310,71 @@ export function validateRoadmapFile(
   checks.push(`${relPath} (${plural(milestones.length, 'milestone')})`);
 }
 
+export function validateOverlayTemplates(rootDir, errors, checks, ctx = {}) {
+  const realRootDir = ctx.realRootDir ?? fs.realpathSync(rootDir);
+  const existsWithExactCase =
+    ctx.existsWithExactCase ?? createExactCaseChecker(rootDir);
+
+  const overlayDir = path.join(rootDir, 'templates', 'project-skills');
+  if (!existsWithExactCase(overlayDir)) {
+    errors.push('templates/project-skills/: directory is missing');
+    return;
+  }
+  if (!isDirectory(overlayDir) || !isRealSubpath(realRootDir, overlayDir)) {
+    errors.push(
+      'templates/project-skills/: expected a directory inside the repository',
+    );
+    return;
+  }
+
+  const expectedSet = new Set(OVERLAY_TEMPLATE_FILES);
+  const entries = fs
+    .readdirSync(overlayDir, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    if (entry.isFile() && isJunkFileName(entry.name)) {
+      if (!ctx.dist) {
+        errors.push(
+          `templates/project-skills/${entry.name}: junk file must not be present in templates/project-skills/`,
+        );
+      }
+      continue;
+    }
+    if (!expectedSet.has(entry.name)) {
+      errors.push(
+        `templates/project-skills/${entry.name}: unexpected entry inside templates/project-skills/`,
+      );
+    }
+  }
+
+  for (const fileName of OVERLAY_TEMPLATE_FILES) {
+    const filePath = path.join(overlayDir, fileName);
+    const relPath = `templates/project-skills/${fileName}`;
+    if (!existsWithExactCase(filePath)) {
+      errors.push(`${relPath}: file is missing`);
+      continue;
+    }
+    if (!isRegularFile(filePath) || !isRealSubpath(realRootDir, filePath)) {
+      errors.push(`${relPath}: expected a regular file inside the repository`);
+      continue;
+    }
+
+    const content = normaliseNewlines(fs.readFileSync(filePath, 'utf8'));
+    const firstNonEmpty = content
+      .split('\n')
+      .find((line) => line.trim().length > 0);
+    if (!firstNonEmpty || !/^#\s+\S/.test(firstNonEmpty)) {
+      errors.push(
+        `${relPath}: must be non-empty and start with a level-1 Markdown heading ('# ...')`,
+      );
+    }
+  }
+
+  checks.push(
+    `templates/project-skills (${plural(OVERLAY_TEMPLATE_FILES.length, 'template')})`,
+  );
+}
+
 export function validateDistLayout(rootDir, errors, checks, ctx = {}) {
   const allFiles =
     ctx.allFiles ??
@@ -1378,7 +1450,7 @@ export function validateRepository({ rootDir, dist = false }) {
   const realRootDir = fs.realpathSync(resolvedRoot);
   const existsWithExactCase = createExactCaseChecker(resolvedRoot);
   const allFiles = collectFiles(resolvedRoot, { dist, errors, realRootDir });
-  const ctx = { realRootDir, existsWithExactCase, allFiles };
+  const ctx = { realRootDir, existsWithExactCase, allFiles, dist };
 
   if (dist) {
     validateDistLayout(resolvedRoot, errors, checks, ctx);
@@ -1397,6 +1469,7 @@ export function validateRepository({ rootDir, dist = false }) {
     checks,
     ctx,
   );
+  validateOverlayTemplates(resolvedRoot, errors, checks, ctx);
 
   if (!dist) {
     validateRoadmapFile(
