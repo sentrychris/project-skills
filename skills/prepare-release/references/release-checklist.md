@@ -9,12 +9,13 @@ language, framework, or release tool:
 
 | Signal | Where to look | What to extract |
 |---|---|---|
+| Project overlays (Tier 1) | `.agents/project-skills/config.md`, `release.md`, and (for Step 4.3 diff review) `review.md` (see [overlay-contract.md](../../configure-project-skills/references/overlay-contract.md)) | Custom roadmap path, canonical check commands, release branch/PR and tag policy, owned version/artefact mappings, required release-notes callouts, pre-tag/post-release companion hooks, and review lenses. |
 | Release & contributor docs | `RELEASING.md`, `CONTRIBUTING.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `README.md` | Release branch policy, tag format (`vX.Y.Z` vs `X.Y.Z`), commit/changelog conventions, required sign-offs or manual steps. |
 | Release & CI automation | `.github/workflows/*.yml`, CI configs, `Makefile`, `justfile`, release scripts | Exact verification commands, what triggers automated builds/releases (tag push, release branch, manual dispatch), and whether CI updates lockfiles or artefacts. |
-| Local project skills | `.agents/skills/*/SKILL.md`, `.agents/plugins/*/skills/*/SKILL.md` | Repo-specific staging, binary signing, site-sync, or post-release verification workflows to include in the checklist. |
+| Local project skills (Tier 1 companions / Tier 2 fallback) | `.agents/skills/*/SKILL.md`, `.agents/skills.json` (excluding `project-skills`'s own skills when dogfooding), legacy `.agent/` / `_agents/`, workspace plugins under `.agents/plugins/` (excluding `project-skills` itself) | Repo-specific staging, audit, binary signing, site-sync, or post-release verification workflows to include in the checklist (formalise into overlays with [configure-project-skills](../../configure-project-skills/SKILL.md)). |
 | Version-bearing files | Root and workspace manifests, plugin manifests, version headers/constants, lockfiles owned by the target project/package | All owned files declaring the current version so bumps stay consistent. Exclude installed plugins (`.agents/plugins/`), Git submodules, vendored dependencies, and test fixtures unless releasing that embedded component itself; distinguish lockstep vs independently versioned monorepos. |
 | Changelog | `CHANGELOG.md` (or `HISTORY.md`, `RELEASES.md`) | Existing heading format, date format, link-comparison footer style, and tone to match verbatim. |
-| Roadmap | `ROADMAP.md` (or `roadmap.md`) | Completed or in-progress milestone items (`[~]` / `[ ]`), header release version, and status labels matching [roadmap-contract.md](../../plan-roadmap-milestone/references/roadmap-contract.md). |
+| Roadmap | Resolved via [overlay-contract.md](../../configure-project-skills/references/overlay-contract.md) (explicit `@<path>`, `.agents/project-skills/config.md`, or root `ROADMAP.md` / `roadmap.md`) | Completed or in-progress milestone items (`[~]` / `[ ]`), header release version, and status labels matching [roadmap-contract.md](../../plan-roadmap-milestone/references/roadmap-contract.md). |
 | Git history & tags | `git rev-parse --verify HEAD`, `git rev-parse --is-shallow-repository`, `git -c versionsort.suffix=- tag --merged HEAD --sort=-v:refname`, `git log --oneline <base>..HEAD` (or `git log --oneline HEAD` for an untagged first release) | Reachable previous release tag (filtered to the project/package's release-tag pattern), tag prefix, shallow/detached state, and factual evidence for every release note item. |
 
 ## 2. Versioning Decision Guide
@@ -82,10 +83,10 @@ irrelevant lines and adding any discovered local release/sync skills:
 - [ ] Active branch matches the repository's release branch convention (not detached `HEAD`).
 - [ ] Working tree contains only the intended release-prep changes (`git status --short`).
 - [ ] Version updated consistently across all owned version-bearing files for the target project/package (and lockfiles refreshed if required).
-- [ ] `ROADMAP.md` updated (release header, verified items flipped to `[x]`, and — only if all items in a milestone are `[x]` — shipped milestone annotated and next milestone promoted) — *if applicable*.
+- [ ] Resolved roadmap file (`ROADMAP.md` or configured path) updated (release header, verified items flipped to `[x]`, and — only if all items in a milestone are `[x]` — shipped milestone annotated and next milestone promoted) — *if applicable*.
 - [ ] Changelog (`CHANGELOG.md` / `HISTORY.md` / `RELEASES.md`) updated — *if applicable*.
-- [ ] Full verification / CI suite passes locally with zero errors.
-- [ ] Read-only diff review (`review-changes`) returned `APPROVE`.
+- [ ] Full verification / CI suite (and any pre-tag companion checks from `.agents/project-skills/release.md` or Tier-2 discovery) passes locally with zero errors.
+- [ ] Read-only diff review (`review-changes`, with applicable review overlays and triggered companion audit skills) returned `APPROVE`.
 - [ ] Target tag (`<tag>`) verified absent locally (`git tag -l "<tag>"`) and on the release remote (`git ls-remote --tags <remote> "refs/tags/<tag>"`; manually confirm if checked offline).
 
 ### Release & Post-Release Steps (Run Only When Ready)
@@ -93,5 +94,5 @@ irrelevant lines and adding any discovered local release/sync skills:
 - [ ] Create the release tag using the repository's tag format (for example `git tag -a <tag> -m "<tag>"`).
 - [ ] Push branch and tag to the remote (triggering automated release workflows if configured).
 - [ ] Verify release/publish CI workflows succeed and any published artefacts or release notes are live.
-- [ ] Run any discovered repository-specific post-release or downstream sync steps — *if applicable*.
+- [ ] Run any post-release or downstream sync companion hooks from `.agents/project-skills/release.md` (or Tier-2 discovery) — *if applicable*.
 ```

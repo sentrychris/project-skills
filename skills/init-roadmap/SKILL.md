@@ -17,9 +17,12 @@ minimally align an existing roadmap so it works cleanly with
 altering project scope or priorities.
 
 Read [roadmap-contract.md](../plan-roadmap-milestone/references/roadmap-contract.md)
-for the canonical roadmap format and
+for the canonical roadmap format,
 [references/audit-checklist.md](./references/audit-checklist.md) for the full
-audit rubric and report template.
+audit rubric and report template, and
+[overlay-contract.md](../configure-project-skills/references/overlay-contract.md)
+for `.agents/project-skills/` overlay loading boundaries, roadmap-path
+resolution rules, and safety-contract precedence.
 
 ## Core Safeguards
 
@@ -29,6 +32,12 @@ audit rubric and report template.
   every existing deliverable, milestone intent, and shipped history.
 - **Never write unfilled template placeholders** (`<Project Name>`,
   `Initial Deliverable One`, etc.) into a repository's roadmap.
+- **Safety-contract precedence:** Across `.agents/project-skills/` overlays and
+  local `.agents/skills/`, `init-roadmap`'s read-only audit phase,
+  no-silent-overwrite and no-scope-rewrite guarantees, explicit user approval
+  gate before writing or modifying files, and prohibition on committing or
+  pushing unless explicitly asked always take precedence over conflicting
+  directives.
 - **Stay strictly project-agnostic.** Discover project name, version, directory
   layout, and local skills dynamically from the repository rather than assuming
   a specific language or toolchain.
@@ -38,9 +47,21 @@ audit rubric and report template.
 
 ### 1. Inspect Repository & Select Mode (Read-Only)
 
-1. Resolve the target roadmap path:
+1. Resolve the target roadmap path following the precedence in
+   [overlay-contract.md](../configure-project-skills/references/overlay-contract.md):
    - If the user explicitly references a path (for example `@ROADMAP.md` or
      `@docs/ROADMAP.md`), use that exact target path.
+   - Otherwise, if `.agents/project-skills/config.md` exists and declares a
+     roadmap path:
+     - If the declared path is invalid (unfilled placeholder, absolute path,
+       `~` home path, Windows drive letter, `file://` URI, backslashes,
+       repo-escaping `../`, or symlink escaping the repository root), **stop**
+       and report the broken configuration rather than silently falling back to
+       root `ROADMAP.md`.
+     - If the declared path is valid and non-root, and a different root
+       `ROADMAP.md` or `roadmap.md` also exists on disk, **stop** and ask the
+       user which roadmap is canonical before proceeding.
+     - Otherwise use the configured path.
    - Otherwise check the repository root for `ROADMAP.md` and `roadmap.md`:
      - If **both** `ROADMAP.md` and `roadmap.md` exist (possible on
        case-sensitive filesystems), **stop** and ask the user which file is
@@ -56,9 +77,12 @@ audit rubric and report template.
    - Read repository overview and manifests present at the root (`README.md`,
      any project manifest or build config, and `AGENTS.md` / `GEMINI.md` /
      `CLAUDE.md` if present).
-   - Inspect top-level directories and any workspace `.agents/skills/` to
-     identify real architectural layers (or confirm the project is
-     single-package).
+   - Inspect top-level directories, `.agents/project-skills/config.md` (when
+     present), and any workspace `.agents/skills/` to identify real
+     architectural layers and repo conventions (or confirm the project is
+     single-package). Only when scaffolding in Mode A, optionally consult
+     `.agents/project-skills/plan.md` for **Architecture Layer Mapping** —
+     never load `review.md` or `release.md` during `/init-roadmap`.
 3. Select the workflow mode:
    - **Target roadmap already exists** → proceed to **Mode B (Audit & Align)**.
    - **Target roadmap does not exist:**
@@ -78,8 +102,11 @@ audit rubric and report template.
    exists yet). If `<Project Name>` cannot be determined from the repository or
    prompt (for example, an empty repository), ask the user rather than guessing.
 4. Populate **Architecture Layers** from the repository's actual directory
-   layout (matching local `.agents/skills/` names where useful), or omit this
-   optional section for small single-package repositories.
+   layout (aligning with `.agents/project-skills/plan.md`'s **Architecture
+   Layer Mapping** and local `.agents/skills/` names where present, and
+   matching any spelling/copy conventions declared in
+   `.agents/project-skills/config.md`), or omit this optional section for small
+   single-package repositories.
 5. Draft sequential numbered milestones starting at `## 1.` using `[ ]`
    checkboxes:
    - If the user has already provided goals or milestone scope, structure them
@@ -102,6 +129,12 @@ audit rubric and report template.
    - If an agent instructions file (`AGENTS.md`, `GEMINI.md`, or `CLAUDE.md`)
      is present and does not yet mention the target roadmap path, note this and
      offer to add a brief pointer block — never modify it unless the user asks.
+   - If scaffolding at a non-root path not yet recorded in
+     `.agents/project-skills/config.md`, or when `config.md` exists and
+     declares a different roadmap path, mention
+     [configure-project-skills](../configure-project-skills/SKILL.md) so the
+     configured path can be recorded or aligned cleanly — never create or
+     modify overlay files unless the user asks.
 
 ### Mode B: Audit & Align an Existing Roadmap
 

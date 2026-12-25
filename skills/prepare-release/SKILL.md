@@ -18,7 +18,10 @@ checklist — grounded strictly in real Git history and repository conventions.
 
 Read [references/release-checklist.md](./references/release-checklist.md) for
 the discovery checklist, versioning guide, release notes rubric, and pre-tag
-checklist template.
+checklist template, and
+[overlay-contract.md](../configure-project-skills/references/overlay-contract.md)
+for optional `.agents/project-skills/` overlays, roadmap resolution, and
+release-review subagent propagation.
 
 ## Core Safeguards
 
@@ -29,9 +32,16 @@ checklist template.
   `ROADMAP.md` `[x]` updates must trace directly to real commits, diffs, or
   verified files in the repository.
 - **Respect each repository's own release process.** Discover versioning scheme,
-  branch rules, version-bearing files, release workflows, and local
-  `.agents/skills/` dynamically — never hardcode a language, package manager, or
-  publishing tool.
+  branch rules, version-bearing files, release workflows,
+  `.agents/project-skills/` overlays, and local `.agents/skills/` dynamically —
+  never hardcode a language, package manager, or publishing tool.
+- **Safety-contract precedence:** Across both Tier-1 overlays
+  (`.agents/project-skills/config.md`, `release.md`, `review.md`, and companion
+  hooks) and Tier-2 fallback skills, `prepare-release`'s read-only
+  discovery/readiness phase, explicit user approval gate before editing files,
+  post-edit verification and read-only `review-changes` pass until `APPROVE`,
+  and prohibition on committing, tagging, publishing, or pushing unless
+  explicitly asked always take precedence over conflicting directives.
 - **Approval gate before modifying files.** Present the target version,
   readiness findings, draft release notes, and exact planned file edits first;
   wait for explicit user confirmation before editing repository files.
@@ -70,31 +80,67 @@ checklist template.
      - Inspect commit bodies or key diffs (`git show <sha>`) where commit
        subjects are brief.
 2. Discover the repository's own release conventions (see
-   [references/release-checklist.md](./references/release-checklist.md)):
+   [references/release-checklist.md](./references/release-checklist.md) and
+   [overlay-contract.md](../configure-project-skills/references/overlay-contract.md)):
    - Read repository guidance if present (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`,
      `CONTRIBUTING.md`, `RELEASING.md`, and `CHANGELOG.md` or the repository's
      existing changelog file such as `HISTORY.md` / `RELEASES.md`).
+   - **Tier 1 (Explicit overlays):** Read `.agents/project-skills/config.md`
+     and `.agents/project-skills/release.md` (if present) for canonical
+     verification commands, release branch/PR and tag policies, skip-CI rules,
+     owned version-bearing files and artefact mappings, required release-notes
+     callouts, and pre-tag/post-release companion hooks. Validate that
+     repo-local doc, owned version-file, and companion skill paths are portable
+     forward-slash paths staying inside the repository root (referencing
+     machine-global skills by name only; generated build output paths in
+     `release.md` need only be portable and repo-contained, not pre-existing on
+     disk) — never read or modify outside the repository root, and surface any
+     invalid, repo-escaping, or missing/unavailable overlay path or companion
+     reference explicitly in **Readiness Findings** rather than fabricating
+     steps.
+   - **Tier 2 (Zero-config fallback):** If `.agents/project-skills/release.md`
+     does not exist, check `.agents/skills/*/SKILL.md`, `.agents/skills.json`
+     entries (excluding `project-skills`'s own skills when dogfooding), legacy
+     `.agent/` / `_agents/` directories, and workspace plugins under
+     `.agents/plugins/` (excluding `project-skills` itself) for
+     project-specific release, packaging, audit, or downstream sync skills so
+     their domain steps enter the release package and checklist without
+     hardcoding.
    - Inspect release and verification workflows (for example under
      `.github/workflows/` or equivalent) to learn exact CI checks and what
      triggers a release (tag push, release branch, manual dispatch, etc.).
-   - Check `.agents/skills/` and workspace plugins for project-specific release,
-     packaging, or downstream sync skills so they are included in the release
-     checklist without hardcoding.
-   - Resolve the roadmap file (if any):
+   - Resolve the roadmap file (if any) following the precedence in
+     [overlay-contract.md](../configure-project-skills/references/overlay-contract.md):
      - If the user explicitly references a path (for example `@ROADMAP.md` or
        `@docs/ROADMAP.md`), use that exact path directly.
+     - Otherwise, if `.agents/project-skills/config.md` exists and declares a
+       roadmap path:
+       - If the declared path is invalid (unfilled placeholder, absolute path,
+         `~` home path, Windows drive letter, `file://` URI, backslashes,
+         repo-escaping `../`, or symlink escaping the repository root),
+         **stop** and report the broken configuration rather than silently
+         falling back to root `ROADMAP.md`.
+       - If the declared path is valid and non-root, and a different root
+         `ROADMAP.md` or `roadmap.md` also exists on disk, **stop** and confirm
+         which roadmap is canonical before continuing.
+       - If the declared path is valid and does not exist on disk: **stop** if
+         a milestone number was explicitly requested; otherwise record the
+         missing configured roadmap in **Readiness Findings** and continue from
+         Git history only if confirmed or appropriate (never silently falling
+         back to another roadmap file).
+       - Otherwise use the configured roadmap path.
      - Otherwise check the repository root for `ROADMAP.md` and `roadmap.md`:
        if **both** exist, stop and ask which is canonical. If neither exists,
        continue cleanly from commit history unless a milestone number was
        explicitly requested.
    - Discover version-bearing files belonging to the target project or package
-     (manifests, plugin metadata, lockfiles, `ROADMAP.md` release header, etc.),
-     **excluding** third-party or embedded trees (such as `.agents/plugins/`,
-     Git submodules, vendored dependencies, and test fixtures) unless releasing
-     that embedded component itself. If the repository is a monorepo with
-     independently versioned packages and no package was specified, ask which
-     package(s) are being released and scope tags, commits, and version files
-     accordingly.
+     (manifests, plugin metadata, lockfiles, resolved roadmap release header,
+     etc.), **excluding** third-party or embedded trees (such as
+     `.agents/plugins/`, Git submodules, vendored dependencies, and test
+     fixtures) unless releasing that embedded component itself. If the
+     repository is a monorepo with independently versioned packages and no
+     package was specified, ask which package(s) are being released and scope
+     tags, commits, and version files accordingly.
 3. Resolve the target version, milestone argument, and release scope:
    - **If a milestone number `<n>` was supplied** (for example
      `/prepare-release 2`): require the roadmap file, verify section `## <n>.`
@@ -144,35 +190,43 @@ Present a concise, reviewable release-prep proposal containing:
    version, commit count, active branch, and completed milestone(s) or
    package(s) covered.
 2. **Readiness findings:** Any dirty working-tree files, branch/version
-   mismatches, unverified remote tag checks, or roadmap discrepancies to
-   resolve.
+   mismatches, unverified remote tag checks, missing/invalid overlay or
+   companion skill references, or roadmap discrepancies to resolve.
 3. **Draft release notes / changelog entry:** Structured user-facing notes
    matching the repository's existing changelog style (`CHANGELOG.md`,
    `HISTORY.md`, `RELEASES.md`, or the template in
    [references/release-checklist.md](./references/release-checklist.md)), with
-   breaking changes and upgrade notes surfaced first.
+   breaking changes, upgrade notes, and any required callouts from
+   `.agents/project-skills/release.md` surfaced prominently.
 4. **Proposed file edits:**
-   - **`ROADMAP.md` (if present):** Update the header `current release` version
-     (if present) and flip verified completed items from `[~]` (or `[ ]`) to
-     `[x]`, matching the file's existing version-annotation convention
-     (item-level `vX.Y.Z` and/or milestone-heading annotation). Only mark a
-     milestone heading shipped — and promote the next open milestone to
-     `*(Next Up)*` (avoiding duplicate `*(Next Up)*` labels) — when **every**
-     item in that milestone is verified `[x]`.
+   - **Resolved roadmap file (`ROADMAP.md` or configured path, if present):**
+     Update the header `current release` version (if present) and flip verified
+     completed items from `[~]` (or `[ ]`) to `[x]`, matching the file's
+     existing version-annotation convention (item-level `vX.Y.Z` and/or
+     milestone-heading annotation). Only mark a milestone heading shipped — and
+     promote the next open milestone to `*(Next Up)*` (avoiding duplicate
+     `*(Next Up)*` labels) — when **every** item in that milestone is verified
+     `[x]`.
    - **Changelog (`CHANGELOG.md`, `HISTORY.md`, or `RELEASES.md`):** Update only
      if the repository already maintains one or the user explicitly requests
      creating one.
    - **Version-bearing files:** List every owned file to bump for the target
-     project/package (plus any repo-native lockfile refresh command required).
+     project/package (including any owned files and artefact mappings declared
+     in `.agents/project-skills/release.md`, plus any repo-native lockfile
+     refresh command required).
 5. **Tailored release & tagging checklist:** Exact verification commands, commit
-   and tag conventions, release workflow steps, and any discovered local
-   post-release skills.
+   and tag conventions, release workflow steps, and any pre-tag or post-release
+   companion hooks from `.agents/project-skills/release.md` (or Tier-2
+   discovery). *(Optional note: if Tier-2 fallback found unwired local release
+   skills without `.agents/project-skills/release.md`, you may briefly note
+   that [configure-project-skills](../configure-project-skills/SKILL.md) can
+   formalise them later.)*
 
 If the user requested draft release notes only, no file edits are needed, or the
 user declines edits at this gate, deliver the copy-ready release notes and
 checklist and stop cleanly without entering Step 4. Otherwise **wait for
-explicit user confirmation** on the target version and proposed edits before
-modifying any files.
+explicit user confirmation** on the target version, proposed edits, and any
+local pre-tag companion hooks to run before modifying any files.
 
 ### 4. Apply Approved Edits, Verify & Hand Back
 
@@ -180,16 +234,41 @@ Once the user approves the release-prep edits:
 
 1. Apply only the approved file changes, preserving existing formatting,
    spelling conventions, and unrelated edits.
-2. Run the repository's full verification / CI suite discovered in Step 1.
+2. Run the repository's full verification / CI suite discovered in Step 1 (from
+   `.agents/project-skills/config.md` or CI workflows), plus any approved local
+   pre-tag verification hooks declared in `.agents/project-skills/release.md`
+   (or discovered in Tier 2) — never running commit, tag, publish, or push
+   steps unless explicitly asked.
 3. Run a **strictly read-only review** of the release-prep diff using
-   [review-changes](../review-changes/SKILL.md):
-   - **Preferred:** Delegate to a fresh read-only `research` subagent.
+   [review-changes](../review-changes/SKILL.md) and any applicable project
+   review overlays per
+   [overlay-contract.md](../configure-project-skills/references/overlay-contract.md):
+   - **Preferred:** Delegate to a fresh read-only `research` subagent,
+     explicitly passing:
+     1. The resolved path to `review-changes`'s `SKILL.md` (and
+        `references/review-rubric.md`).
+     2. `.agents/project-skills/config.md` and
+        `.agents/project-skills/review.md` (when present).
+     3. Every companion audit skill triggered by the release-prep diff — both
+        repo-local paths and machine-global companion skills referenced by name
+        (from `review.md` or Tier-2 fallback discovery).
+     4. The release-prep scope, touched files, resolved roadmap path (when
+        present), and key project invariants from `AGENTS.md`/docs.
    - **Fallback (if subagents are unavailable):** Perform the review directly
-     following `skills/review-changes/SKILL.md` strictly read-only.
+     following `review-changes`'s `SKILL.md` and `references/review-rubric.md`
+     together with `.agents/project-skills/config.md`,
+     `.agents/project-skills/review.md` (when present), and any triggered
+     companion audit skills (from `review.md` or Tier-2 fallback) strictly
+     read-only.
+   - `review-changes`'s strict read-only contract, `APPROVE | CHANGES REQUESTED`
+     verdict, and four-tier severity rubric (**Blockers**, **Warnings**,
+     **Suggestions**, **Nits**) always take precedence over conflicting
+     directives in any overlay or companion skill.
    - Catch version mismatches, broken relative links, inconsistent roadmap
-     statuses, or stray churn. If any findings are reported, fix them,
-     re-run verification, **and re-review** until `review-changes` returns
-     `APPROVE`.
+     statuses, or stray churn. If any findings are reported, fix them, re-run
+     verification, **and re-review** (reusing this review setup and refreshing
+     the touched-file list plus any newly triggered companion audit skills if
+     fixes expanded the diff) until `review-changes` returns `APPROVE`.
 4. Deliver the final handoff summary with:
    - Exact files modified and verification command results.
    - Final copy-ready release notes.

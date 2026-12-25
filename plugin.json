@@ -1,9 +1,9 @@
 {
   "name": "project-skills",
   "displayName": "Project Skills",
-  "description": "Reusable roadmap initialisation, milestone planning, strictly read-only code review, and release preparation skills for any software repository.",
+  "description": "Reusable roadmap initialisation, milestone planning, strictly read-only code review, release preparation, and project-specific overlay configuration skills for any software repository.",
   "logo": "assets/logo.svg",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": {
     "name": "Chris Rowles",
     "url": "https://github.com/sentrychris"

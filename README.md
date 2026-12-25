@@ -12,7 +12,9 @@ A reusable [Antigravity](https://antigravity.google) plugin repository that brin
 | `skills/plan-roadmap-milestone/` | Plans and executes a numbered milestone from `ROADMAP.md` (triggered by `/plan @ROADMAP.md <n>` or `/plan-roadmap-milestone <n>`), with an approval-gated phased plan, per-phase read-only review/fix/re-review loops, and final milestone verification. |
 | `skills/review-changes/` | Strictly **read-only** code, diff, branch, and milestone review skill using a **Blockers / Warnings / Suggestions / Nits** rubric (`/review-changes`). Never edits files or mutates repository state. |
 | `skills/prepare-release/` | Turns completed roadmap milestones and Git history into approval-gated release notes, changelog entries, version-bump checklists, and `ROADMAP.md` updates while respecting each repository's own release process (`/prepare-release`). Never commits, tags, publishes, or pushes unless asked. |
+| `skills/configure-project-skills/` | Inspects a repository's docs, CI checks, roadmap path, and existing local skills read-only, then scaffolds, audits, or migrates optional per-workflow overlays under `.agents/project-skills/` behind an approval gate (`/configure-project-skills`). |
 | `templates/ROADMAP.md` | Starter `ROADMAP.md` template compatible with the milestone workflow. |
+| `templates/project-skills/` | Starter per-workflow overlay templates (`config.md`, `review.md`, `plan.md`, `release.md`) for tailoring `project-skills` to a repository's domain invariants and companion skills. |
 | `LICENSE` | MIT licence. |
 
 ## For AI Agents (Automated Integration)
@@ -25,9 +27,11 @@ Follow https://github.com/sentrychris/project-skills/blob/main/AGENTS.md to inte
 ```
 
 The onboarding checklist in `AGENTS.md` guides the agent to inspect existing
-`.agents/` customisations for collisions, add the plugin cleanly, bootstrap or
-align `ROADMAP.md` without placeholder boilerplate, wire a concise pointer into
-the project's `AGENTS.md`, and verify the setup.
+`.agents/` customisations and classify local skills, add the plugin cleanly,
+bootstrap or align `ROADMAP.md` without placeholder boilerplate, optionally
+configure per-workflow `.agents/project-skills/` overlays via
+`/configure-project-skills`, wire a concise pointer into the project's
+`AGENTS.md`, and verify the setup.
 
 ## Pulling Into a Fresh Project
 
@@ -90,7 +94,7 @@ Copy the starter template into any new repository:
 cp .agents/plugins/project-skills/templates/ROADMAP.md ./ROADMAP.md
 ```
 
-Run `/init-roadmap` to scaffold a `ROADMAP.md` interactively from `templates/ROADMAP.md` when one does not exist yet, or to audit an existing roadmap against the contract. `plan-roadmap-milestone` also stops before writing any code if `ROADMAP.md` is missing or non-conforming and offers to run `init-roadmap`.
+Run `/init-roadmap` to scaffold a `ROADMAP.md` interactively from `templates/ROADMAP.md` when one does not exist yet, or to audit an existing roadmap against the contract. `plan-roadmap-milestone` also stops before writing any code if `ROADMAP.md` is missing or non-conforming and offers to run `init-roadmap`. Repositories that keep their roadmap at a non-root path (such as `docs/ROADMAP.md`) can record it once in `.agents/project-skills/config.md` via `/configure-project-skills`.
 
 ## Usage
 
@@ -128,6 +132,16 @@ The agent will:
 ```
 
 The reviewer strictly inspects diffs, surrounding context, project invariants, tests, and docs without modifying any files, returning an actionable verdict and findings grouped by **Blockers**, **Warnings**, **Suggestions**, and **Nits**.
+
+### Configure project-specific overlays & companion skills
+
+```text
+/configure-project-skills
+```
+
+- Inspects your repository's `AGENTS.md`, design docs, CI checks, roadmap path, and existing `.agents/skills/*` read-only, then scaffolds, audits, or updates optional, lazy-loaded per-workflow overlays under `.agents/project-skills/` (`config.md`, `review.md`, `plan.md`, `release.md`) behind an explicit approval gate.
+- Classifies existing local skills into **overlapping workflow skills** (recommending **Extract & Retire** by default to avoid trigger collisions, with **Bridge** offered for multi-agent repositories), **companion hook skills** (kept standalone in `.agents/skills/` and wired via conditional triggers), and **unrelated standalone skills** (left untouched).
+- All core workflows load `.agents/project-skills/*.md` automatically (with zero-config fallback discovery of local `.agents/skills/*`), propagate `review.md` and triggered companion audit skills into read-only review subagents, and keep `project-skills`'s safety contracts, read-only review boundaries, and verdict/severity schemas authoritative.
 
 ### Prepare a release & changelog
 

@@ -45,3 +45,28 @@ Apply only the dimensions relevant to the diff:
      outcomes (not tautologies).
    - Docs (`README.md`, `docs/`, `ROADMAP.md`, local skills) accurately
      describe the code as it behaves now and follow repo doc rules.
+
+## 3. Mapping Domain Overlays & Companion Audits
+
+When `.agents/project-skills/review.md` or a triggered companion audit skill is
+loaded (see
+[overlay-contract.md](../../configure-project-skills/references/overlay-contract.md)):
+
+- **Map domain findings onto the four severities above:**
+  - Violated hard domain invariants, trust-boundary/security regressions,
+    lifecycle/resource leaks, or forbidden patterns → **Blocker**.
+  - Unhandled domain edge cases, missing targeted domain tests, or drift from
+    domain architecture/protocol docs → **Warning**.
+  - Domain clarity, maintainability, or minor polish → **Suggestion** or
+    **Nit**.
+- **Keep Verification Gaps strictly read-only:**
+  - List domain checks from `## Domain Verification Gaps to Flag` in
+    `review.md` whenever matching subsystems changed.
+  - List any build, test, format, or mutating commands mentioned by an overlay
+    or companion skill without executing them.
+  - Flag any invalid, repo-escaping, or missing/unavailable overlay, doc, or
+    companion skill reference rather than guessing its rules.
+- **Contract precedence:** If an overlay or companion skill defines different
+  verdict labels or asks to edit files or run build/test commands,
+  `review-changes` keeps `APPROVE | CHANGES REQUESTED`, four severity tiers,
+  and strict read-only execution.

@@ -46,6 +46,13 @@ Flag only genuine discrepancies observed directly in the repository:
 5. **Scope clarity:**
    - An open milestone item (`[ ]` or `[~]`) has only a bare title with no
      scope or acceptance criteria, making it ambiguous to plan cleanly.
+6. **Overlay config alignment:**
+   - `.agents/project-skills/config.md` exists and declares a roadmap path that
+     differs from the audited target path, or a non-root roadmap is audited
+     without `config.md` recording it (per
+     [overlay-contract.md](../../configure-project-skills/references/overlay-contract.md);
+     suggest aligning via
+     [configure-project-skills](../../configure-project-skills/SKILL.md)).
 
 ## 3. Minimal-Edit Alignment Principles
 
