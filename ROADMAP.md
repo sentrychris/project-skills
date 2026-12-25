@@ -1,6 +1,6 @@
 # Project Roadmap
 
-This document tracks prioritised milestones and deliverables for **project-skills** (current release: **v1.1.0**).
+This document tracks prioritised milestones and deliverables for **project-skills** (current release: **v1.2.0**).
 
 > **For contributors & AI coding agents:** Consult this roadmap before planning or scoping feature work, work through numbered milestones in order unless redirected, and keep item statuses, checkboxes, and release versions up to date as work moves from planning to shipped releases. This file lives on the `main` development branch only and is excluded from the clean `dist` consumer branch.
 
@@ -42,3 +42,20 @@ This document tracks prioritised milestones and deliverables for **project-skill
 - `[x]` **Release & Changelog Preparation Skill**
   - **Target layers:** `skills`, `manifest`, `docs`
   - **Scope:** Add a strictly project-agnostic skill for turning completed roadmap milestones and commit history into structured release notes, version/tagging checklists, and `ROADMAP.md` `[~]` → `[x]` updates while respecting each consuming repository's own release process.
+
+---
+
+## 3. Project-Specific Overlays & Companion Skill Composition *(Shipped — v1.2.0)*
+
+- `[x]` **Per-Workflow Overlay Contract & Starter Templates**
+  - **Target layers:** `templates`, `skills`, `docs`
+  - **Scope:** Define a strictly project-agnostic convention for optional, lazy-loaded per-workflow project overlays under `.agents/project-skills/` (`config.md`, `review.md`, `plan.md`, `release.md`) plus starter templates under `templates/project-skills/` (shipped on `dist`). Document clear contract-precedence rules so `project-skills` always owns safety boundaries (read-only review sandbox, approval gates, no unasked commit/tag/push), verdict/severity schemas, and loop mechanics, while project overlays inject domain lenses, custom roadmap paths, verification hooks, and conditional companion skills.
+- `[x]` **Two-Tier Overlay Discovery & Subagent Propagation in Core Skills**
+  - **Target layers:** `skills`
+  - **Scope:** Update `init-roadmap`, `plan-roadmap-milestone`, `review-changes`, and `prepare-release` (and their reference guides) to automatically load `.agents/project-skills/config.md` and the matching workflow overlay (Tier 1) or fall back to extracting domain lenses/steps from local `.agents/skills/*/SKILL.md` (Tier 2) without violating core safety contracts (for example, recording mutating commands from referenced audit skills under **Verification Gaps** during read-only reviews). Explicitly pass resolved review overlays and path-triggered companion skills into read-only `research` subagents spawned by `plan-roadmap-milestone` and `prepare-release`.
+- `[x]` **Project Overlay Setup & Migration Skill (`configure-project-skills`)**
+  - **Target layers:** `skills`, `manifest`, `docs`
+  - **Scope:** Add a fifth bundled skill (`skills/configure-project-skills/SKILL.md`, shipped on `dist`) that inspects a consuming repository read-only (`AGENTS.md`, docs, CI checks, roadmap location, and existing `.agents/skills/*`) and presents an approval-gated plan to scaffold, audit, or migrate `.agents/project-skills/*.md` overlays without placeholders. Classify existing local skills into overlapping workflow skills (recommending **Extract & Retire** by default to avoid trigger collisions, with **Bridge** offered for multi-agent repos), companion hook skills (kept standalone and wired with trigger conditions), and unrelated standalone skills (left untouched).
+- `[x]` **Onboarding Docs, Validation & `dist` Coverage**
+  - **Target layers:** `docs`, `manifest`, `ci`
+  - **Scope:** Update `AGENTS.md` (replacing the binary keep-or-replace overlap prompt with the overlay classification and `/configure-project-skills` handoff), `README.md`, and `plugin.json` metadata. Extend `scripts/validate.mjs` and unit tests (`scripts/*.test.mjs`) to verify the new overlay templates and ensure both `main` and dry-run `dist` validation pass with zero broken links.

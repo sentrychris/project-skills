@@ -7,6 +7,46 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 This file is tracked on the `main` development branch and excluded from the
 clean `dist` consumer branch.
 
+## [v1.2.0] — 2026-12-25
+
+### Added
+- **`configure-project-skills` skill (`/configure-project-skills`):** Inspects a
+  repository's docs, CI checks, roadmap path, and existing local skills
+  read-only, then scaffolds, audits, or migrates optional per-workflow overlays
+  under `.agents/project-skills/` behind an explicit approval gate. Classifies
+  local skills into overlapping workflow skills (recommending **Extract &
+  Retire** by default, with **Bridge** and exact name-collision guidance for
+  multi-agent repositories), standalone companion hook skills, and unrelated
+  standalone skills (`skills/configure-project-skills/`).
+- **Per-workflow overlay contract & starter templates:** Added the canonical
+  overlay specification (`skills/configure-project-skills/references/overlay-contract.md`)
+  and four project-agnostic starter templates shipped on `dist` under
+  `templates/project-skills/` (`config.md`, `review.md`, `plan.md`,
+  `release.md`), defining lazy-loading boundaries, roadmap-path precedence,
+  portable repo-contained path safety, and safety-contract precedence.
+- **Overlay template validation & test coverage:** Added
+  `validateOverlayTemplates()` in `scripts/validate.mjs` (enforcing exact
+  casing, regular files, leading level-1 headings, escaping/dangling symlink
+  checks, and stray/junk entry rejection in both `main` and `--dist` modes)
+  along with unit and live `dist` tests in `scripts/validate.test.mjs` and
+  `scripts/build-dist.test.mjs`.
+
+### Changed
+- **Two-tier overlay discovery & subagent propagation across core skills:**
+  Updated `init-roadmap`, `plan-roadmap-milestone`, `review-changes`, and
+  `prepare-release` (and their reference guides) to resolve custom roadmap paths
+  from `.agents/project-skills/config.md`, load per-workflow overlays (Tier 1)
+  or fall back to extracting domain invariants from local skills (Tier 2) while
+  preserving core safety contracts, record unrun commands and invalid/missing
+  references under **Verification Gaps** during read-only reviews, and
+  explicitly propagate `config.md`, `review.md`, and triggered companion audit
+  skills (with diff-expansion refresh on re-reviews) into spawned read-only
+  `research` subagents.
+- **Onboarding docs & manifest refresh:** Updated `AGENTS.md` (replacing the
+  binary keep-or-replace overlap prompt with overlay classification and
+  `/configure-project-skills`), `README.md`, and `plugin.json` description to
+  cover all five bundled skills and `templates/project-skills/`.
+
 ## [v1.1.0] — 2026-12-25
 
 ### Added
@@ -54,5 +94,6 @@ clean `dist` consumer branch.
 - Starter `templates/ROADMAP.md` template, human setup guide (`README.md`), and
   agent onboarding/maintenance guide (`AGENTS.md`).
 
+[v1.2.0]: https://github.com/sentrychris/project-skills/compare/v1.1.0...v1.2.0
 [v1.1.0]: https://github.com/sentrychris/project-skills/compare/c375d4c...v1.1.0
 [v1.0.0]: https://github.com/sentrychris/project-skills/commit/c375d4c
