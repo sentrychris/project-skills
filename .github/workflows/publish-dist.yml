@@ -1,0 +1,97 @@
+name: Publish dist
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-dist
+  cancel-in-progress: false
+
+jobs:
+  publish-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify target ref is main
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Refusing to publish dist from non-main ref: ${GITHUB_REF}" >&2
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests
+        run: node --test scripts/*.test.mjs
+
+      - name: Validate repository (main)
+        run: node scripts/validate.mjs
+
+      - name: Build and validate consumer dist payload
+        run: |
+          node scripts/build-dist.mjs --out "$RUNNER_TEMP/dist"
+          node scripts/validate.mjs --root "$RUNNER_TEMP/dist" --dist
+
+      - name: Publish clean payload to dist branch
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SOURCE_SHA="$(git rev-parse --short HEAD)"
+          DIST_STAGE="$RUNNER_TEMP/dist"
+          DIST_WT="$RUNNER_TEMP/dist-worktree"
+
+          cleanup() {
+            git worktree remove --force "$DIST_WT" >/dev/null 2>&1 || true
+            rm -rf "$DIST_WT"
+            git worktree prune >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          set +e
+          git ls-remote --exit-code --heads origin refs/heads/dist >/dev/null
+          LS_STATUS=$?
+          set -e
+
+          if [ "$LS_STATUS" -eq 0 ]; then
+            git fetch origin +refs/heads/dist:refs/remotes/origin/dist
+            git worktree add -B dist "$DIST_WT" refs/remotes/origin/dist
+          elif [ "$LS_STATUS" -eq 2 ]; then
+            git worktree add --detach "$DIST_WT" HEAD
+            git -C "$DIST_WT" checkout --orphan dist
+            git -C "$DIST_WT" rm -rf --quiet .
+          else
+            echo "git ls-remote failed with exit code $LS_STATUS" >&2
+            exit "$LS_STATUS"
+          fi
+
+          find "$DIST_WT" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf -- {} +
+          cp -a "$DIST_STAGE"/. "$DIST_WT"/
+
+          # Re-validate the actual checked-out dist worktree before staging
+          node scripts/validate.mjs --root "$DIST_WT" --dist
+
+          git -C "$DIST_WT" add --all
+          if git -C "$DIST_WT" rev-parse --verify HEAD >/dev/null 2>&1 && git -C "$DIST_WT" diff --cached --quiet; then
+            echo "No changes to consumer dist payload; skipping dist commit."
+            exit 0
+          fi
+
+          git -C "$DIST_WT" \
+            -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore(dist): publish clean plugin from ${SOURCE_SHA}"
+          git -C "$DIST_WT" push origin HEAD:refs/heads/dist

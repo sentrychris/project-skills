@@ -33,25 +33,28 @@ Before modifying any files, inspect the target repository's current state:
 
 ### Step 2: Add the plugin to the target project
 
-Choose the integration method requested by the user. If the user did not
-specify one, default to **Option A (Git submodule)** inside a Git repository:
+Always pull from the **`dist`** branch (the clean consumer distribution
+published automatically from `main`, excluding `project-skills`'s own
+`ROADMAP.md`, `AGENTS.md`, `.agents/`, `.github/`, `.gitignore`, and
+`scripts/`). Choose the integration method requested by the user; if none was
+specified, default to **Option A (Git submodule)** inside a Git repository:
 
 - **Option A — Per-project Git submodule (default for shared repos):**
   - Prefer the HTTPS URL for public or team repos (clones cleanly without SSH
     keys), or the SSH URL (`git@github.com:sentrychris/project-skills.git`)
     when the repository already uses SSH submodules or the user specifies SSH:
     ```sh
-    git submodule add https://github.com/sentrychris/project-skills.git .agents/plugins/project-skills
+    git submodule add -b dist https://github.com/sentrychris/project-skills.git .agents/plugins/project-skills
     ```
   - Note: CI build workflows do **not** need `submodules: true` unless CI
     explicitly inspects `.agents/`.
 - **Option B — Per-project Git subtree (zero submodule setup on clone):**
   ```sh
-  git subtree add --prefix .agents/plugins/project-skills https://github.com/sentrychris/project-skills.git main --squash
+  git subtree add --prefix .agents/plugins/project-skills https://github.com/sentrychris/project-skills.git dist --squash
   ```
 - **Option C — Machine-global plugin (applies to all projects on this host):**
   ```sh
-  git clone https://github.com/sentrychris/project-skills.git ~/.gemini/config/plugins/project-skills
+  git clone --branch dist https://github.com/sentrychris/project-skills.git ~/.gemini/config/plugins/project-skills
   ```
   *(On Windows PowerShell: `"$env:USERPROFILE\.gemini\config\plugins\project-skills"`.)*
 
@@ -138,17 +141,53 @@ Follow these rules when editing files inside `project-skills`:
   it to load on every turn in every consuming repo.
 - **Preserve the read-only guarantee in `review-changes`.** Never weaken its
   prohibition on editing files or running mutating commands.
-- **Keep consumer distribution clean.** Keep runtime plugin files (`plugin.json`,
-  `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`) free of
-  development-only references; files like `ROADMAP.md`, `.agents/skills.json`,
-  and `.github/` belong to the `main` development branch only (to be excluded
-  from the clean `dist` branch in Milestone 1).
+- **Keep consumer distribution clean (`main` vs `dist`).** `main` is the
+  development branch; `.github/workflows/publish-dist.yml` builds (via
+  `scripts/build-dist.mjs`) and publishes only the strict allowlist defined in
+  `scripts/validate.mjs` (`DIST_ALLOWLIST_TYPES`: `plugin.json`, `LICENSE`,
+  `README.md`, `assets/`, `skills/`, `templates/`) to `dist` via incremental
+  fast-forward commits (skipping empty diffs when only dev files change). Keep
+  runtime plugin files free of development-only references so `dist` always
+  validates with zero broken relative links.
 - **Dogfood the roadmap workflow.** Track prioritised work for `project-skills`
   itself in [ROADMAP.md](./ROADMAP.md) (`.agents/skills.json` exposes `skills/`
   directly inside this workspace so `/plan @ROADMAP.md <n>` and
   `/review-changes` work natively here).
-- **Verify links, assets, and frontmatter before committing.** Confirm
-  `plugin.json` parses as JSON and its `logo` asset exists, `.agents/skills.json`
-  parses as JSON, every `skills/<dir>/SKILL.md` has valid YAML frontmatter
-  whose `name` matches `<dir>`, and every relative Markdown link resolves to an
-  existing file.
+- **Run all validation checks before committing.** Run the commands under
+  **Checks** below so `plugin.json`, `assets/logo.svg`, `.agents/skills.json`,
+  `SKILL.md` frontmatter, relative Markdown links, roadmap contracts, and the
+  dry-run `dist` build match `.github/workflows/validate.yml`.
+
+### Checks
+
+Requires Node.js 22+ (matches CI; zero external dependencies):
+
+```sh
+# 1. Unit tests for validator and dist builder
+node --test scripts/*.test.mjs
+
+# 2. Validate development tree (main mode)
+node scripts/validate.mjs
+
+# 3. Build and validate consumer dist payload (macOS / Linux)
+(
+  TMP_DIST="$(mktemp -d)" || exit 1
+  trap 'rm -rf "$TMP_DIST"' EXIT
+  node scripts/build-dist.mjs --out "$TMP_DIST/dist" &&
+    node scripts/validate.mjs --root "$TMP_DIST/dist" --dist
+)
+```
+
+Windows PowerShell equivalent for step 3:
+
+```powershell
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) "project-skills-dist-$PID"
+try {
+  node scripts/build-dist.mjs --out $tmp
+  if ($LASTEXITCODE) { throw "dist build failed (exit $LASTEXITCODE)" }
+  node scripts/validate.mjs --root $tmp --dist
+  if ($LASTEXITCODE) { throw "dist validation failed (exit $LASTEXITCODE)" }
+} finally {
+  Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+}
+```

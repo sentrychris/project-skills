@@ -8,7 +8,6 @@ A reusable [Antigravity](https://antigravity.google) plugin repository that brin
 |---|---|
 | `plugin.json` | Native Antigravity plugin manifest (`project-skills`). |
 | `assets/logo.svg` | Square geometric plugin icon referenced by `plugin.json`. |
-| `AGENTS.md` | Agent-facing onboarding checklist for integrating `project-skills` into fresh or existing repositories, plus maintenance rules for this repo. |
 | `skills/plan-roadmap-milestone/` | Plans and executes a numbered milestone from `ROADMAP.md` (triggered by `/plan @ROADMAP.md <n>` or `/plan-roadmap-milestone <n>`), with an approval-gated phased plan, per-phase read-only review/fix/re-review loops, and final milestone verification. |
 | `skills/review-changes/` | Strictly **read-only** code, diff, branch, and milestone review skill using a **Blockers / Warnings / Suggestions / Nits** rubric. Never edits files or mutates repository state. |
 | `templates/ROADMAP.md` | Starter `ROADMAP.md` template compatible with the milestone workflow. |
@@ -17,7 +16,7 @@ A reusable [Antigravity](https://antigravity.google) plugin repository that brin
 ## For AI Agents (Automated Integration)
 
 If you are using an AI coding agent in a fresh or existing repository, point it
-directly at [AGENTS.md](./AGENTS.md):
+directly at [AGENTS.md](https://github.com/sentrychris/project-skills/blob/main/AGENTS.md):
 
 ```text
 Follow https://github.com/sentrychris/project-skills/blob/main/AGENTS.md to integrate project-skills into this repository.
@@ -32,17 +31,19 @@ the project's `AGENTS.md`, and verify the setup.
 
 Because `plugin.json` sits at the repository root, Antigravity discovers the bundled skills automatically whenever this repo lives under `.agents/plugins/` in a workspace or `~/.gemini/config/plugins/` globally.
 
+> **Branches (`main` vs `dist`):** Always track the **`dist`** branch in consuming repositories. `main` is the development branch (containing this repository's own `ROADMAP.md`, `AGENTS.md`, CI workflows, and validation scripts), whereas `dist` is automatically published from `main` with **only** the runtime plugin payload (`plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`), keeping consuming repositories free of dev-only files.
+
 ### Option 1: Per-project Git submodule (recommended for shared repos)
 
 ```sh
 # HTTPS (recommended for public/team repos and keyless clones)
-git submodule add https://github.com/sentrychris/project-skills.git .agents/plugins/project-skills
+git submodule add -b dist https://github.com/sentrychris/project-skills.git .agents/plugins/project-skills
 
 # Or SSH (for personal SSH-authenticated setups)
-git submodule add git@github.com:sentrychris/project-skills.git .agents/plugins/project-skills
+git submodule add -b dist git@github.com:sentrychris/project-skills.git .agents/plugins/project-skills
 ```
 
-To pull updates later:
+To pull updates later (automatically tracks the `dist` branch recorded in `.gitmodules`):
 
 ```sh
 git submodule update --remote .agents/plugins/project-skills
@@ -57,23 +58,23 @@ git clone --recurse-submodules <your-project-repo>
 ### Option 2: Per-project Git subtree (no submodule step on clone)
 
 ```sh
-git subtree add --prefix .agents/plugins/project-skills git@github.com:sentrychris/project-skills.git main --squash
+git subtree add --prefix .agents/plugins/project-skills https://github.com/sentrychris/project-skills.git dist --squash
 ```
 
 To pull updates later:
 
 ```sh
-git subtree pull --prefix .agents/plugins/project-skills git@github.com:sentrychris/project-skills.git main --squash
+git subtree pull --prefix .agents/plugins/project-skills https://github.com/sentrychris/project-skills.git dist --squash
 ```
 
 ### Option 3: Machine-global plugin (available in every fresh project)
 
 ```sh
 # macOS / Linux
-git clone git@github.com:sentrychris/project-skills.git ~/.gemini/config/plugins/project-skills
+git clone --branch dist https://github.com/sentrychris/project-skills.git ~/.gemini/config/plugins/project-skills
 
 # Windows (PowerShell)
-git clone git@github.com:sentrychris/project-skills.git "$env:USERPROFILE\.gemini\config\plugins\project-skills"
+git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:USERPROFILE\.gemini\config\plugins\project-skills"
 ```
 
 ## Requirement: `ROADMAP.md`
