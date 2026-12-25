@@ -1,6 +1,6 @@
 # Project Roadmap
 
-This document tracks prioritised milestones and deliverables for **project-skills** (current release: **v1.0.0**).
+This document tracks prioritised milestones and deliverables for **project-skills** (current release: **v1.1.0**).
 
 > **For contributors & AI coding agents:** Consult this roadmap before planning or scoping feature work, work through numbered milestones in order unless redirected, and keep item statuses, checkboxes, and release versions up to date as work moves from planning to shipped releases. This file lives on the `main` development branch only and is excluded from the clean `dist` consumer branch.
 
@@ -15,12 +15,12 @@ This document tracks prioritised milestones and deliverables for **project-skill
 - **`manifest`** — Plugin manifest, metadata, and visual assets (`plugin.json`, `assets/`).
 - **`skills`** — Reusable Antigravity skills and reference rubrics (`skills/`).
 - **`templates`** — Starter templates for consuming repositories (`templates/`).
-- **`docs`** — Human and agent documentation (`README.md`, `AGENTS.md`, `ROADMAP.md`).
+- **`docs`** — Human and agent documentation (`README.md`, `AGENTS.md`, `ROADMAP.md`, `CHANGELOG.md`).
 - **`ci`** — Automated validation and clean `dist` branch publishing (`.github/workflows/`, `scripts/`).
 
 ---
 
-## 1. CI Validation & Clean `dist` Distribution *(Shipped)*
+## 1. CI Validation & Clean `dist` Distribution *(Shipped — v1.1.0)*
 
 - `[x]` **Automated Plugin & Link Validation (`validate.yml`)**
   - **Target layers:** `ci`, `manifest`, `skills`, `docs`
@@ -34,11 +34,11 @@ This document tracks prioritised milestones and deliverables for **project-skill
 
 ---
 
-## 2. Reusable Workflow Skill Expansion *(In Progress)*
+## 2. Reusable Workflow Skill Expansion *(Shipped — v1.1.0)*
 
-- `[~]` **Roadmap Initialisation & Contract Audit Skill**
+- `[x]` **Roadmap Initialisation & Contract Audit Skill**
   - **Target layers:** `skills`, `templates`, `manifest`, `docs`
   - **Scope:** Evaluate and add a strictly project-agnostic skill (e.g. `init-roadmap`) for scaffolding a new `ROADMAP.md` from `templates/ROADMAP.md` or auditing an existing roadmap against `roadmap-contract.md` without silently rewriting project scope.
-- `[~]` **Release & Changelog Preparation Skill**
+- `[x]` **Release & Changelog Preparation Skill**
   - **Target layers:** `skills`, `manifest`, `docs`
   - **Scope:** Add a strictly project-agnostic skill for turning completed roadmap milestones and commit history into structured release notes, version/tagging checklists, and `ROADMAP.md` `[~]` → `[x]` updates while respecting each consuming repository's own release process.

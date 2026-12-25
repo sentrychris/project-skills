@@ -35,9 +35,10 @@ Before modifying any files, inspect the target repository's current state:
 
 Always pull from the **`dist`** branch (the clean consumer distribution
 published automatically from `main`, excluding `project-skills`'s own
-`ROADMAP.md`, `AGENTS.md`, `.agents/`, `.github/`, `.gitignore`, and
-`scripts/`). Choose the integration method requested by the user; if none was
-specified, default to **Option A (Git submodule)** inside a Git repository:
+`ROADMAP.md`, `AGENTS.md`, `CHANGELOG.md`, `.agents/`, `.github/`,
+`.gitignore`, and `scripts/`). Choose the integration method requested by the
+user; if none was specified, default to **Option A (Git submodule)** inside a
+Git repository:
 
 - **Option A — Per-project Git submodule (default for shared repos):**
   - Prefer the HTTPS URL for public or team repos (clones cleanly without SSH

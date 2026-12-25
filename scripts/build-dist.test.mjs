@@ -204,6 +204,7 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
       'skills/prepare-release/references/release-checklist.md',
     ),
   );
+  assert.equal(fs.existsSync(path.join(outDir, 'CHANGELOG.md')), false);
 
   const validation = validateRepository({ rootDir: outDir, dist: true });
   assert.equal(validation.ok, true, validation.errors.join('\n'));
