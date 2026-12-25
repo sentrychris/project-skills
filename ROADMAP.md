@@ -20,21 +20,21 @@ This document tracks prioritised milestones and deliverables for **project-skill
 
 ---
 
-## 1. CI Validation & Clean `dist` Distribution *(In Progress)*
+## 1. CI Validation & Clean `dist` Distribution *(Shipped)*
 
-- `[~]` **Automated Plugin & Link Validation (`validate.yml`)**
+- `[x]` **Automated Plugin & Link Validation (`validate.yml`)**
   - **Target layers:** `ci`, `manifest`, `skills`, `docs`
   - **Scope:** Add a zero-dependency validation script runnable both locally and in `.github/workflows/validate.yml` on every push and pull request. Verify `plugin.json` parses cleanly and contains only supported Antigravity top-level manifest fields, `logo` points to an existing relative asset, every `skills/<dir>/SKILL.md` has valid YAML frontmatter whose `name` matches `<dir>` with a non-empty `description`, every relative Markdown link across the repository resolves to an existing file, and `ROADMAP.md` / `templates/ROADMAP.md` follow `roadmap-contract.md`.
-- `[~]` **Clean `dist` Branch Publishing (`publish-dist.yml`)**
+- `[x]` **Clean `dist` Branch Publishing (`publish-dist.yml`)**
   - **Target layers:** `ci`, `manifest`, `skills`, `templates`, `docs`
   - **Scope:** Add a GitHub Actions workflow triggered on pushes to `main` (and `workflow_dispatch`) that builds and publishes a stripped consumer distribution tree on the `dist` branch containing only runtime plugin files (`plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`), excluding development-only files (`ROADMAP.md`, `AGENTS.md`, `.github/`, `.agents/`, `.gitignore`, `scripts/`). Validate the assembled `dist` tree before pushing so every link and manifest reference inside `dist` (including `README.md` links to `AGENTS.md` on `main`) resolves cleanly with zero broken relative links.
-- `[~]` **Switch Consumer Integration Docs to `dist`**
+- `[x]` **Switch Consumer Integration Docs to `dist`**
   - **Target layers:** `docs`
   - **Scope:** Once the `dist` branch is live and verified on `origin`, update `README.md` and `AGENTS.md` install commands to target `dist` (`-b dist` for submodule/global clone, `dist` for subtree), document the `main` (development) vs `dist` (clean consumer payload) split, and add the local validation command under **Checks** in `AGENTS.md`.
 
 ---
 
-## 2. Reusable Workflow Skill Expansion *(Planned)*
+## 2. Reusable Workflow Skill Expansion *(Next Up)*
 
 - `[ ]` **Roadmap Initialisation & Contract Audit Skill**
   - **Target layers:** `skills`, `templates`, `manifest`, `docs`
