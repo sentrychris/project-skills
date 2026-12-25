@@ -7,9 +7,24 @@ A reusable [Antigravity](https://antigravity.google) plugin repository that brin
 | Path | Purpose |
 |---|---|
 | `plugin.json` | Native Antigravity plugin manifest (`project-skills`). |
+| `AGENTS.md` | Agent-facing onboarding checklist for integrating `project-skills` into fresh or existing repositories, plus maintenance rules for this repo. |
 | `skills/plan-roadmap-milestone/` | Plans and executes a numbered milestone from `ROADMAP.md` (triggered by `/plan @ROADMAP.md <n>` or `/plan-roadmap-milestone <n>`), with an approval-gated phased plan, per-phase read-only review/fix/re-review loops, and final milestone verification. |
 | `skills/review-changes/` | Strictly **read-only** code, diff, branch, and milestone review skill using a **Blockers / Warnings / Suggestions / Nits** rubric. Never edits files or mutates repository state. |
 | `templates/ROADMAP.md` | Starter `ROADMAP.md` template compatible with the milestone workflow. |
+
+## For AI Agents (Automated Integration)
+
+If you are using an AI coding agent in a fresh or existing repository, point it
+directly at [AGENTS.md](./AGENTS.md):
+
+```text
+Follow https://github.com/sentrychris/project-skills/blob/main/AGENTS.md to integrate project-skills into this repository.
+```
+
+The onboarding checklist in `AGENTS.md` guides the agent to inspect existing
+`.agents/` customisations for collisions, add the plugin cleanly, bootstrap or
+align `ROADMAP.md` without placeholder boilerplate, wire a concise pointer into
+the project's `AGENTS.md`, and verify the setup.
 
 ## Pulling Into a Fresh Project
 
@@ -18,6 +33,10 @@ Because `plugin.json` sits at the repository root, Antigravity discovers the bun
 ### Option 1: Per-project Git submodule (recommended for shared repos)
 
 ```sh
+# HTTPS (recommended for public/team repos and keyless clones)
+git submodule add https://github.com/sentrychris/project-skills.git .agents/plugins/project-skills
+
+# Or SSH (for personal SSH-authenticated setups)
 git submodule add git@github.com:sentrychris/project-skills.git .agents/plugins/project-skills
 ```
 
