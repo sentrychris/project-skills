@@ -27,13 +27,22 @@ This workflow **requires** a roadmap file in the target repository:
    - Use the file explicitly referenced by the user (for example `@ROADMAP.md`,
      `@roadmap.md`, or `@docs/ROADMAP.md`).
    - Otherwise look for `ROADMAP.md` (or `roadmap.md`) at the repository root.
+     If **both** `ROADMAP.md` and `roadmap.md` exist, stop and ask which file
+     is canonical before continuing.
 2. **If no roadmap file exists:**
    - **Stop immediately** — do not invent milestones or edit project code.
    - Tell the user that this workflow requires a `ROADMAP.md` with numbered
-     milestones (`## 1. ...`), and offer to scaffold one from
-     [templates/ROADMAP.md](../../templates/ROADMAP.md) once they share their
+     milestones (`## 1. ...`), and offer to scaffold one using
+     [init-roadmap](../init-roadmap/SKILL.md) (starting from
+     [templates/ROADMAP.md](../../templates/ROADMAP.md)) once they share their
      initial goals or milestone outline.
-3. **Resolve the milestone number `<n>`:**
+3. **Verify roadmap structure & resolve milestone `<n>`:**
+   - If the existing roadmap does not conform to
+     [references/roadmap-contract.md](./references/roadmap-contract.md) (for
+     example, missing numbered milestone headings, missing actionable
+     checkboxes, or unfilled template placeholders), **stop** and offer to run
+     [init-roadmap](../init-roadmap/SKILL.md) to audit and minimally align it
+     before planning.
    - Extract `<n>` from the prompt (for example, `3` from `/plan @ROADMAP.md 3`
      or `/plan-roadmap-milestone 3`).
    - If no `<n>` was supplied, read the roadmap, list the open numbered

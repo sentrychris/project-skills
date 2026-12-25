@@ -1,6 +1,6 @@
 # Project Skills
 
-A reusable [Antigravity](https://antigravity.google) plugin repository that brings a structured **roadmap → phased plan → build → read-only review → verify** workflow into any fresh software repository.
+A reusable [Antigravity](https://antigravity.google) plugin repository that brings a structured **roadmap init → phased plan → build → read-only review → verify → release prep** workflow into any fresh software repository.
 
 ## What's Included
 
@@ -8,8 +8,10 @@ A reusable [Antigravity](https://antigravity.google) plugin repository that brin
 |---|---|
 | `plugin.json` | Native Antigravity plugin manifest (`project-skills`). |
 | `assets/logo.svg` | Square geometric plugin icon referenced by `plugin.json`. |
+| `skills/init-roadmap/` | Scaffolds a new `ROADMAP.md` from `templates/ROADMAP.md` using real repository context, or runs a strictly read-only contract audit and approval-gated structural alignment of an existing roadmap (`/init-roadmap`). |
 | `skills/plan-roadmap-milestone/` | Plans and executes a numbered milestone from `ROADMAP.md` (triggered by `/plan @ROADMAP.md <n>` or `/plan-roadmap-milestone <n>`), with an approval-gated phased plan, per-phase read-only review/fix/re-review loops, and final milestone verification. |
-| `skills/review-changes/` | Strictly **read-only** code, diff, branch, and milestone review skill using a **Blockers / Warnings / Suggestions / Nits** rubric. Never edits files or mutates repository state. |
+| `skills/review-changes/` | Strictly **read-only** code, diff, branch, and milestone review skill using a **Blockers / Warnings / Suggestions / Nits** rubric (`/review-changes`). Never edits files or mutates repository state. |
+| `skills/prepare-release/` | Turns completed roadmap milestones and Git history into approval-gated release notes, changelog entries, version-bump checklists, and `ROADMAP.md` updates while respecting each repository's own release process (`/prepare-release`). Never commits, tags, publishes, or pushes unless asked. |
 | `templates/ROADMAP.md` | Starter `ROADMAP.md` template compatible with the milestone workflow. |
 | `LICENSE` | MIT licence. |
 
@@ -88,9 +90,19 @@ Copy the starter template into any new repository:
 cp .agents/plugins/project-skills/templates/ROADMAP.md ./ROADMAP.md
 ```
 
-If a repository does not have a `ROADMAP.md` yet, `plan-roadmap-milestone` stops before writing any code and offers to scaffold one from `templates/ROADMAP.md`.
+Run `/init-roadmap` to scaffold a `ROADMAP.md` interactively from `templates/ROADMAP.md` when one does not exist yet, or to audit an existing roadmap against the contract. `plan-roadmap-milestone` also stops before writing any code if `ROADMAP.md` is missing or non-conforming and offers to run `init-roadmap`.
 
 ## Usage
+
+### Initialise or audit a roadmap
+
+```text
+/init-roadmap
+/init-roadmap @docs/ROADMAP.md
+```
+
+- When no roadmap exists yet, inspects the repository and drafts a clean `ROADMAP.md` from `templates/ROADMAP.md` with real metadata and layers (never writing unfilled placeholder text), waiting for your confirmation before writing.
+- When a roadmap already exists, performs a strictly **read-only** contract audit (`PASS` / `NEEDS ALIGNMENT`) and asks for approval before making minimal structural fixes without silently rewriting scope.
 
 ### Plan and build a milestone
 
@@ -116,3 +128,13 @@ The agent will:
 ```
 
 The reviewer strictly inspects diffs, surrounding context, project invariants, tests, and docs without modifying any files, returning an actionable verdict and findings grouped by **Blockers**, **Warnings**, **Suggestions**, and **Nits**.
+
+### Prepare a release & changelog
+
+```text
+/prepare-release
+/prepare-release v1.2.0
+/prepare-release 2
+```
+
+Inspects Git history, tags, `ROADMAP.md`, version-bearing files, and release workflows read-only, then presents an approval-gated release prep package (release notes, changelog/version/`ROADMAP.md` updates, and a tailored pre-tag checklist). Runs verification and a read-only `review-changes` pass on approved edits, and never commits, tags, publishes, or pushes unless explicitly asked.
