@@ -33,7 +33,7 @@ the project's `AGENTS.md`, and verify the setup.
 
 Because `plugin.json` sits at the repository root, Antigravity discovers the bundled skills automatically whenever this repo lives under `.agents/plugins/` in a workspace or `~/.gemini/config/plugins/` globally.
 
-> **Branches (`main` vs `dist`):** Always track the **`dist`** branch in consuming repositories. `main` is the development branch (containing this repository's own `ROADMAP.md`, `AGENTS.md`, CI workflows, and validation scripts), whereas `dist` is automatically published from `main` with **only** the runtime plugin payload (`plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`), keeping consuming repositories free of dev-only files.
+> **Branches (`main` vs `dist`):** Always track the **`dist`** branch in consuming repositories. `main` is the development branch (containing this repository's own `ROADMAP.md`, `AGENTS.md`, `CHANGELOG.md`, CI workflows, and validation scripts), whereas `dist` is automatically published from `main` with **only** the runtime plugin payload (`plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`), keeping consuming repositories free of dev-only files.
 
 ### Option 1: Per-project Git submodule (recommended for shared repos)
 
