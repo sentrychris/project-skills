@@ -20,10 +20,10 @@ Before modifying any files, inspect the target repository's current state:
 2. Check existing customisations under `.agents/`, `.agent/`, `_agents/`,
    `AGENTS.md`, `GEMINI.md`, and `CLAUDE.md`.
    - Look for existing skills with overlapping responsibilities (such as a
-     project-specific milestone planner or code reviewer). If one exists, tell
-     the user and ask whether to keep the project-specific skill (workspace
-     skills in `.agents/skills/` take priority over plugins on name collision)
-     or replace it.
+     project-specific roadmap initialiser, milestone planner, code reviewer, or
+     release helper). If one exists, tell the user and ask whether to keep the
+     project-specific skill (workspace skills in `.agents/skills/` take priority
+     over plugins on name collision) or replace it.
    - Confirm no plugin directory already claims `"name": "project-skills"`.
 3. Check whether `ROADMAP.md` (or `roadmap.md`) already exists at the repo
    root.
@@ -61,7 +61,9 @@ specified, default to **Option A (Git submodule)** inside a Git repository:
 ### Step 3: Ensure `ROADMAP.md` exists and matches the contract
 
 `plan-roadmap-milestone` requires a `ROADMAP.md` matching
-[roadmap-contract.md](./skills/plan-roadmap-milestone/references/roadmap-contract.md):
+[roadmap-contract.md](./skills/plan-roadmap-milestone/references/roadmap-contract.md)
+(once the plugin is installed, `/init-roadmap` also provides this scaffolding
+and read-only contract audit workflow):
 
 - **If `ROADMAP.md` does not exist:**
   1. Start from [templates/ROADMAP.md](./templates/ROADMAP.md).
@@ -90,17 +92,20 @@ know the milestone workflow and verification commands:
 ## Roadmap & Review Workflow
 
 - Track prioritised milestones in [ROADMAP.md](ROADMAP.md) using numbered
-  `## <n>.` sections and `[ ]` / `[~]` / `[x]` checkboxes.
+  `## <n>.` sections and `[ ]` / `[~]` / `[x]` checkboxes (scaffold or audit
+  with `/init-roadmap`).
 - Plan and execute milestones with `/plan @ROADMAP.md <n>` (phased plan with
   approval gate, per-phase read-only review/fix/re-review loops, and final
   verification).
 - Run standalone read-only reviews with `/review-changes`.
+- Draft release notes, version checklists, and `ROADMAP.md` release updates
+  with `/prepare-release`.
 ```
 
 If the target project has no documented CI/verification commands in `AGENTS.md`
 yet, include a short **Checks** snippet listing its actual format, lint,
-type-check, and test commands so `plan-roadmap-milestone` can run them without
-guessing.
+type-check, and test commands so `plan-roadmap-milestone` and `prepare-release`
+can run them without guessing.
 
 If you added a Git submodule (Option A), also check whether the target repo's
 `README.md` or `AGENTS.md` should note `git clone --recurse-submodules` (or
@@ -113,14 +118,16 @@ Before finishing, verify:
 1. `.agents/plugins/project-skills/plugin.json` exists and parses cleanly (for
    workspace installs) or `~/.gemini/config/plugins/project-skills/plugin.json`
    exists (for global installs).
-2. Both bundled skills exist at
-   `skills/plan-roadmap-milestone/SKILL.md` and `skills/review-changes/SKILL.md`.
+2. All four bundled skills exist at
+   `skills/init-roadmap/SKILL.md`, `skills/plan-roadmap-milestone/SKILL.md`,
+   `skills/review-changes/SKILL.md`, and `skills/prepare-release/SKILL.md`.
 3. `ROADMAP.md` exists, contains no `<Project Name>` / `Initial Deliverable`
    placeholders, and has at least one numbered `## 1.` milestone.
 4. `git status --short` shows only the intended integration changes.
 5. Do **not** commit or push the target repository's changes unless the user
    asked you to. Report what was added and show the user how to run
-   `/plan @ROADMAP.md 1` and `/review-changes`.
+   `/init-roadmap`, `/plan @ROADMAP.md 1`, `/review-changes`, and
+   `/prepare-release`.
 
 ---
 
@@ -139,8 +146,11 @@ Follow these rules when editing files inside `project-skills`:
   detailed schemas or rubrics into `references/`. Do not add an always-on
   `rules/AGENTS.md` inside the plugin unless there is a compelling reason for
   it to load on every turn in every consuming repo.
-- **Preserve the read-only guarantee in `review-changes`.** Never weaken its
-  prohibition on editing files or running mutating commands.
+- **Preserve skill safety contracts.** Never weaken `review-changes`'s
+  strictly read-only guarantee, `init-roadmap`'s read-only audit /
+  no-silent-overwrite guarantee, or `prepare-release`'s approval gate and
+  prohibition on committing, tagging, publishing, or pushing unless explicitly
+  asked.
 - **Keep consumer distribution clean (`main` vs `dist`).** `main` is the
   development branch; `.github/workflows/publish-dist.yml` builds (via
   `scripts/build-dist.mjs`) and publishes only the strict allowlist defined in
@@ -151,8 +161,8 @@ Follow these rules when editing files inside `project-skills`:
   validates with zero broken relative links.
 - **Dogfood the roadmap workflow.** Track prioritised work for `project-skills`
   itself in [ROADMAP.md](./ROADMAP.md) (`.agents/skills.json` exposes `skills/`
-  directly inside this workspace so `/plan @ROADMAP.md <n>` and
-  `/review-changes` work natively here).
+  directly inside this workspace so `/init-roadmap`, `/plan @ROADMAP.md <n>`,
+  `/review-changes`, and `/prepare-release` work natively here).
 - **Run all validation checks before committing.** Run the commands under
   **Checks** below so `plugin.json`, `assets/logo.svg`, `.agents/skills.json`,
   `SKILL.md` frontmatter, relative Markdown links, roadmap contracts, and the

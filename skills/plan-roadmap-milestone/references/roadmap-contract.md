@@ -38,15 +38,16 @@ Before drafting a plan in an unfamiliar repository, inspect only what exists:
 | CI & verification commands | `.github/workflows/*.yml`, `Makefile`, `justfile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod` | Exact format, lint, type-check, unit test, integration/E2E test, and build commands so phase and final verification match CI. |
 | Git state | `git status --short`, `git branch --show-current`, `git log -n 5 --oneline` | Active branch conventions (e.g. `develop` vs `main`), existing uncommitted changes (never clobber unrelated work). |
 
-## 3. Scaffolding a Missing `ROADMAP.md`
+## 3. Scaffolding or Auditing `ROADMAP.md`
 
-If the user has no `ROADMAP.md` yet and agrees to scaffold one:
+Delegate scaffolding a missing `ROADMAP.md` or auditing/aligning a
+non-conforming roadmap to the bundled
+[init-roadmap](../../init-roadmap/SKILL.md) skill, which:
 
-1. Copy the structure of [templates/ROADMAP.md](../../../templates/ROADMAP.md)
-   into `ROADMAP.md` at the repository root.
-2. Populate **Architecture Layers** from the repository's actual top-level
-   structure.
-3. Populate Milestone `## 1.` (and any subsequent milestones) using the goals
-   provided by the user — keep every unstarted item marked `[ ]`.
-4. Confirm the drafted `ROADMAP.md` with the user before entering Step 1 of
-   `plan-roadmap-milestone`.
+1. Discovers real repository metadata and layers without writing placeholder
+   boilerplate, starting from
+   [templates/ROADMAP.md](../../../templates/ROADMAP.md).
+2. Audits existing roadmaps strictly read-only first against this contract and
+   proposes minimal structural edits without silently rewriting project scope.
+3. Confirms the drafted or aligned `ROADMAP.md` with the user before writing it
+   and before entering Step 1 of `plan-roadmap-milestone`.

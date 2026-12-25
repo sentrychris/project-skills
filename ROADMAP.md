@@ -34,11 +34,11 @@ This document tracks prioritised milestones and deliverables for **project-skill
 
 ---
 
-## 2. Reusable Workflow Skill Expansion *(Next Up)*
+## 2. Reusable Workflow Skill Expansion *(In Progress)*
 
-- `[ ]` **Roadmap Initialisation & Contract Audit Skill**
+- `[~]` **Roadmap Initialisation & Contract Audit Skill**
   - **Target layers:** `skills`, `templates`, `manifest`, `docs`
   - **Scope:** Evaluate and add a strictly project-agnostic skill (e.g. `init-roadmap`) for scaffolding a new `ROADMAP.md` from `templates/ROADMAP.md` or auditing an existing roadmap against `roadmap-contract.md` without silently rewriting project scope.
-- `[ ]` **Release & Changelog Preparation Skill**
+- `[~]` **Release & Changelog Preparation Skill**
   - **Target layers:** `skills`, `manifest`, `docs`
   - **Scope:** Add a strictly project-agnostic skill for turning completed roadmap milestones and commit history into structured release notes, version/tagging checklists, and `ROADMAP.md` `[~]` → `[x]` updates while respecting each consuming repository's own release process.

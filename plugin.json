@@ -1,7 +1,7 @@
 {
   "name": "project-skills",
   "displayName": "Project Skills",
-  "description": "Reusable roadmap-driven milestone planning and strictly read-only code review skills for any software repository.",
+  "description": "Reusable roadmap initialisation, milestone planning, strictly read-only code review, and release preparation skills for any software repository.",
   "logo": "assets/logo.svg",
   "version": "1.0.0",
   "author": {
@@ -10,8 +10,8 @@
   },
   "repository": "https://github.com/sentrychris/project-skills",
   "suggestedPrompts": [
+    "/init-roadmap",
     "/plan @ROADMAP.md 1",
-    "/review-changes against main",
-    "Scaffold a ROADMAP.md from templates/ROADMAP.md for this repository"
+    "/review-changes against main"
   ]
 }

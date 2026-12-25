@@ -6,7 +6,8 @@ description: >-
   files or repository state. Reports an explicit verdict and actionable
   findings categorised into Blockers, Warnings, Suggestions, and Nits. Use when
   the user runs `/review-changes`, asks for a read-only code review, or when
-  `plan-roadmap-milestone` delegates a phase or final milestone review.
+  `plan-roadmap-milestone` or `prepare-release` delegates a phase, milestone,
+  or release-prep review.
 ---
 
 # Read-Only Code & Diff Review
@@ -30,8 +31,9 @@ definitions and cross-cutting review checks.
   read-only git commands (`git status`, `git diff`, `git log`, `git show`,
   `git grep`, `git ls-files`).
 - When this skill is invoked from a parent agent (such as
-  `plan-roadmap-milestone`), running inside a read-only `research` subagent is
-  preferred so the sandbox enforces read-only execution as well.
+  `plan-roadmap-milestone` or `prepare-release`), running inside a read-only
+  `research` subagent is preferred so the sandbox enforces read-only execution
+  as well.
 
 ## Procedure
 

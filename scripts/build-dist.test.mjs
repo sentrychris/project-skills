@@ -178,10 +178,32 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
   const result = buildDist({ rootDir: REPO_ROOT, outDir });
   assert.ok(result.copiedFiles.includes('plugin.json'));
   assert.ok(result.copiedFiles.includes('assets/logo.svg'));
+  assert.ok(result.copiedFiles.includes('skills/init-roadmap/SKILL.md'));
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/init-roadmap/references/audit-checklist.md',
+    ),
+  );
   assert.ok(
     result.copiedFiles.includes('skills/plan-roadmap-milestone/SKILL.md'),
   );
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/plan-roadmap-milestone/references/roadmap-contract.md',
+    ),
+  );
   assert.ok(result.copiedFiles.includes('skills/review-changes/SKILL.md'));
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/review-changes/references/review-rubric.md',
+    ),
+  );
+  assert.ok(result.copiedFiles.includes('skills/prepare-release/SKILL.md'));
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/prepare-release/references/release-checklist.md',
+    ),
+  );
 
   const validation = validateRepository({ rootDir: outDir, dist: true });
   assert.equal(validation.ok, true, validation.errors.join('\n'));
