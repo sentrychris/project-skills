@@ -1,6 +1,6 @@
 # Project Roadmap
 
-This document tracks prioritised milestones and deliverables for **project-skills** (current release: **v1.2.0**).
+This document tracks prioritised milestones and deliverables for **project-skills** (current release: **v1.3.0**).
 
 > **For contributors & AI coding agents:** Consult this roadmap before planning or scoping feature work, work through numbered milestones in order unless redirected, and keep item statuses, checkboxes, and release versions up to date as work moves from planning to shipped releases. This file lives on the `main` development branch only and is excluded from the clean `dist` consumer branch.
 
@@ -62,17 +62,17 @@ This document tracks prioritised milestones and deliverables for **project-skill
 
 ---
 
-## 4. Human-Readable Writing Skill (`content-formatting`) & Dogfooding *(In Progress)*
+## 4. Human-Readable Writing Skill (`content-formatting`) & Dogfooding *(Shipped — v1.3.0)*
 
-- `[~]` **Project-Agnostic Content Formatting Skill (`content-formatting`)**
+- `[x]` **Project-Agnostic Content Formatting Skill (`content-formatting`)**
   - **Target layers:** `skills`, `manifest`
   - **Scope:** Add a sixth bundled skill (`skills/content-formatting/SKILL.md` with a progressive-disclosure reference under `skills/content-formatting/references/`, shipped on `dist`) focused strictly on project-agnostic human-readable product and documentation writing. Cover psycholinguistic clarity (Uniform Information Density, unpacking stacked noun compounds, short syntactic dependencies, concrete subjects and plain verbs, overt relativisers, with verified citations), stripping engineering/prompt context leakage, separating scannable overviews/landing copy from deeper guides, discovering each repository's spelling convention at runtime, and practical density budgets across `README.md`, release notes, docs, and product pages — excluding brand-specific examples and bespoke web-UI/CSS/scroll-spy layout rules. Explicitly define scope boundaries so agent-facing specs and contracts (`SKILL.md`, `AGENTS.md`, reference rubrics) are not rewritten as marketing copy.
-- `[~]` **Optional Composition with Review, Release & Overlay Workflows**
+- `[x]` **Optional Composition with Review, Release & Overlay Workflows**
   - **Target layers:** `skills`, `templates`
   - **Scope:** Document how consuming repositories can invoke `/content-formatting` standalone or wire it as a path-triggered companion skill in `.agents/project-skills/review.md` (read-only clarity checks on human-facing docs/copy diffs) and `.agents/project-skills/release.md` (user-facing release-notes polish) while keeping `review-changes`'s read-only guarantee and core safety contracts authoritative. Update `templates/project-skills/` only where genuinely helpful without introducing opinionated bloat.
-- `[~]` **Dogfooding on `project-skills` Docs, Metadata & Local Overlays**
+- `[x]` **Dogfooding on `project-skills` Docs, Metadata & Local Overlays**
   - **Target layers:** `docs`, `manifest`
   - **Scope:** Dogfood `/content-formatting` selectively on `project-skills`'s own human-facing copy — tightening long multi-clause sentences, stacked noun compounds, and leaked internals in `README.md`, `CHANGELOG.md`, and `plugin.json`'s `description` while leaving agent-facing contract files (`skills/*/SKILL.md`, `references/*.md`, `AGENTS.md`) exact and concise. Add optional `.agents/project-skills/` overlays on `main` (excluded from `dist`) to dogfood the overlay contract and run `content-formatting` as a companion lens on human-facing doc and release changes.
-- `[~]` **Onboarding Docs, Validation & `dist` Coverage**
+- `[x]` **Onboarding Docs, Validation & `dist` Coverage**
   - **Target layers:** `docs`, `manifest`, `ci`
   - **Scope:** Update `AGENTS.md` (bundled-skill checklist and workflow pointers), `README.md` (What's Included table and usage section), and `plugin.json` metadata for all six bundled skills. Verify `scripts/validate.mjs`, `scripts/*.test.mjs`, and dry-run `dist` validation cover `skills/content-formatting/` cleanly with zero broken relative links and confirm `.agents/project-skills/` remains excluded from `dist`.

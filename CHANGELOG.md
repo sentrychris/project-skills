@@ -7,6 +7,30 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 This file is tracked on the `main` development branch and excluded from the
 clean `dist` consumer branch.
 
+## [v1.3.0] — 2026-12-26
+
+### Added
+- **`content-formatting` skill (`/content-formatting`):** Added a sixth bundled
+  skill (`skills/content-formatting/`) for writing, rewriting, and auditing
+  human-facing docs, READMEs, release notes, and product copy. It applies
+  psycholinguistic clarity principles to cut walls of text and internal jargon
+  while leaving agent contracts and formal specs untouched.
+- **Local workflow overlays (`.agents/project-skills/`):** Added `config.md`,
+  `review.md`, `plan.md`, and `release.md` on `main` (excluded from `dist`) so
+  this repository uses its own overlay contract and runs `content-formatting`
+  on human-facing docs and release notes.
+
+### Changed
+- **Portable companion-skill wiring in overlays:** Updated the overlay contract,
+  core skills, and starter templates (`templates/project-skills/`) so projects
+  can reference plugin-bundled skills like `content-formatting` by name across
+  submodule, subtree, and global installs. Also added `content-formatting` to
+  checks for colliding local skills and to guidance for drafting release notes.
+- **Human-readable docs & onboarding refresh:** Applied `/content-formatting`
+  to `README.md`, `CHANGELOG.md`, and `plugin.json` (`description`) for faster
+  scanning. Updated `AGENTS.md` and `dist` tests to cover all six bundled
+  skills and confirm `.agents/project-skills/` stays excluded from `dist`.
+
 ## [v1.2.0] — 2026-12-25
 
 ### Added
@@ -75,6 +99,7 @@ clean `dist` consumer branch.
 - Starter `templates/ROADMAP.md` template, human setup guide (`README.md`), and
   agent onboarding/maintenance guide (`AGENTS.md`).
 
+[v1.3.0]: https://github.com/sentrychris/project-skills/compare/v1.2.0...v1.3.0
 [v1.2.0]: https://github.com/sentrychris/project-skills/compare/v1.1.0...v1.2.0
 [v1.1.0]: https://github.com/sentrychris/project-skills/compare/c375d4c...v1.1.0
 [v1.0.0]: https://github.com/sentrychris/project-skills/commit/c375d4c
