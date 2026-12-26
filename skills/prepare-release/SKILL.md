@@ -92,12 +92,12 @@ release-review subagent propagation.
      callouts, and pre-tag/post-release companion hooks. Validate that
      repo-local doc, owned version-file, and companion skill paths are portable
      forward-slash paths staying inside the repository root (referencing
-     machine-global skills by name only; generated build output paths in
-     `release.md` need only be portable and repo-contained, not pre-existing on
-     disk) — never read or modify outside the repository root, and surface any
-     invalid, repo-escaping, or missing/unavailable overlay path or companion
-     reference explicitly in **Readiness Findings** rather than fabricating
-     steps.
+     plugin-bundled or machine-global skills by name only; generated build
+     output paths in `release.md` need only be portable and repo-contained, not
+     pre-existing on disk) — never read or modify outside the repository root,
+     and surface any invalid, repo-escaping, or missing/unavailable overlay
+     path or companion reference explicitly in **Readiness Findings** rather
+     than fabricating steps.
    - **Tier 2 (Zero-config fallback):** If `.agents/project-skills/release.md`
      does not exist, check `.agents/skills/*/SKILL.md`, `.agents/skills.json`
      entries (excluding `project-skills`'s own skills when dogfooding), legacy
@@ -197,7 +197,11 @@ Present a concise, reviewable release-prep proposal containing:
    `HISTORY.md`, `RELEASES.md`, or the template in
    [references/release-checklist.md](./references/release-checklist.md)), with
    breaking changes, upgrade notes, and any required callouts from
-   `.agents/project-skills/release.md` surfaced prominently.
+   `.agents/project-skills/release.md` surfaced prominently. Apply any
+   release-notes clarity or style guidance configured in
+   `.agents/project-skills/release.md` (such as `content-formatting`) while
+   drafting here in Step 3, preserving `prepare-release`'s read-only drafting
+   phase and strict Git-history grounding.
 4. **Proposed file edits:**
    - **Resolved roadmap file (`ROADMAP.md` or configured path, if present):**
      Update the header `current release` version (if present) and flip verified
@@ -250,8 +254,8 @@ Once the user approves the release-prep edits:
      2. `.agents/project-skills/config.md` and
         `.agents/project-skills/review.md` (when present).
      3. Every companion audit skill triggered by the release-prep diff — both
-        repo-local paths and machine-global companion skills referenced by name
-        (from `review.md` or Tier-2 fallback discovery).
+        repo-local paths and plugin-bundled or machine-global companion skills
+        referenced by name (from `review.md` or Tier-2 fallback discovery).
      4. The release-prep scope, touched files, resolved roadmap path (when
         present), and key project invariants from `AGENTS.md`/docs.
    - **Fallback (if subagents are unavailable):** Perform the review directly

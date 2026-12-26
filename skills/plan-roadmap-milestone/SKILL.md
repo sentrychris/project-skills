@@ -89,9 +89,10 @@ This workflow **requires** a roadmap file in the target repository:
      touched layers on demand. Repository-local doc and companion skill paths
      referenced from `.agents/project-skills/*.md` must be portable
      forward-slash paths staying inside the repository root (referencing
-     machine-global skills by name only) — never read outside the repository
-     root, and surface any invalid, repo-escaping, or missing/unavailable
-     references explicitly in the plan rather than fabricating rules.
+     plugin-bundled or machine-global skills by name only) — never read outside
+     the repository root, and surface any invalid, repo-escaping, or
+     missing/unavailable references explicitly in the plan rather than
+     fabricating rules.
    - **Tier 2 (Zero-config fallback):** If `.agents/project-skills/plan.md`
      does not exist, check `.agents/skills/*/SKILL.md`, `.agents/skills.json`
      entries (excluding `project-skills`'s own skills when dogfooding), legacy
@@ -154,8 +155,8 @@ Once the plan is approved, execute **one phase at a time**:
      2. `.agents/project-skills/config.md` and
         `.agents/project-skills/review.md` (when present).
      3. Every companion audit skill triggered by the phase diff — both
-        repo-local paths and machine-global companion skills referenced by name
-        (from `review.md` or Tier-2 fallback discovery).
+        repo-local paths and plugin-bundled or machine-global companion skills
+        referenced by name (from `review.md` or Tier-2 fallback discovery).
      4. The phase goal, milestone criteria, resolved roadmap path, touched
         files, and key project invariants from `AGENTS.md`/docs.
      Using a read-only subagent gives fresh eyes without author bias and
@@ -187,8 +188,9 @@ When all phases are complete:
    the full four-item subagent propagation contract, no-subagent fallback, and
    safety-contract precedence from Step 2.3 — scoped to the entire milestone
    diff, full set of touched files, resolved roadmap path, and every companion
-   audit skill (repo-local paths and named machine-global skills, from
-   `review.md` or Tier-2 fallback) triggered across the milestone — checking:
+   audit skill (repo-local paths and plugin-bundled or machine-global skills
+   referenced by name, from `review.md` or Tier-2 fallback) triggered across
+   the milestone — checking:
    - Every bullet and scope requirement in section `## <n>.` of the resolved
      roadmap file.
    - Cross-phase interactions and edge cases between phases.

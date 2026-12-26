@@ -66,14 +66,15 @@ triggers, and safety-contract precedence.
      parent agent) for domain review lenses, conditional companion audit skill
      triggers, and domain verification gaps to flag. Read every companion audit
      skill triggered by the diff's touched files or areas on demand (both
-     repo-local paths and named machine-global skills, including any passed by
-     a parent agent). Validate that every repo-local doc or companion skill
-     path is a portable forward-slash path staying inside the repository root
-     (no absolute paths, `~` home paths, Windows drive letters, `file://` URIs,
-     backslashes, repo-escaping `../`, or symlinks escaping the repository
-     root) — never read outside the repository root, and report any invalid,
-     repo-escaping, or missing/unavailable overlay, doc, or companion skill
-     reference under **Verification Gaps** rather than fabricating rules.
+     repo-local paths and plugin-bundled or machine-global skills referenced by
+     name, including any passed by a parent agent). Validate that every
+     repo-local doc or companion skill path is a portable forward-slash path
+     staying inside the repository root (no absolute paths, `~` home paths,
+     Windows drive letters, `file://` URIs, backslashes, repo-escaping `../`,
+     or symlinks escaping the repository root) — never read outside the
+     repository root, and report any invalid, repo-escaping, or
+     missing/unavailable overlay, doc, or companion skill reference under
+     **Verification Gaps** rather than fabricating rules.
    - **Tier 2 (Zero-config fallback):** If `.agents/project-skills/review.md`
      does not exist (and no review overlay was passed by a parent agent),
      inspect local `.agents/skills/*/SKILL.md`, `.agents/skills.json` entries

@@ -24,7 +24,7 @@ Loaded on demand by `prepare-release`. `prepare-release` keeps its approval gate
 ## Companion Release Hooks
 
 ### Pre-Tag Checks
-- **When `<condition>` applies:** Follow `.agents/skills/<pre-release-skill>/SKILL.md`.
+- **When `<condition>` applies:** Follow `.agents/skills/<pre-release-skill>/SKILL.md` (or a plugin-bundled or machine-global skill by name, such as `content-formatting` for user-facing release-notes clarity).
 
 ### Post-Release Steps (Run Only After Tag / Release Publish)
-- **When `<condition>` applies:** Follow `.agents/skills/<post-release-skill>/SKILL.md` (or named machine-global skill `<post-release-skill>` for deployment, packaging, or downstream sync).
+- **When `<condition>` applies:** Follow `.agents/skills/<post-release-skill>/SKILL.md` (or a plugin-bundled or machine-global skill `<post-release-skill>` by name for deployment, packaging, or downstream sync).
