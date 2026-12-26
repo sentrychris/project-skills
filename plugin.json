@@ -1,7 +1,7 @@
 {
   "name": "project-skills",
   "displayName": "Project Skills",
-  "description": "Reusable roadmap initialisation, milestone planning, strictly read-only code review, release preparation, and project-specific overlay configuration skills for any software repository.",
+  "description": "Reusable workflow skills for any repository: initialise roadmaps, plan milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
   "logo": "assets/logo.svg",
   "version": "1.2.0",
   "author": {

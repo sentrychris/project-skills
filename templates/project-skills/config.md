@@ -1,6 +1,6 @@
 # Project Skills Configuration
 
-Optional shared settings for `.agents/project-skills/` read by `init-roadmap`, `plan-roadmap-milestone`, `review-changes`, and `prepare-release`. Remove any section that matches repository defaults.
+Optional shared settings for `.agents/project-skills/` read by `init-roadmap`, `plan-roadmap-milestone`, `review-changes`, `prepare-release`, and `content-formatting`. Remove any section that matches repository defaults.
 
 ## Roadmap
 

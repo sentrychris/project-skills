@@ -72,6 +72,11 @@ empty sections):
   required migration steps prominently before regular changes.
 - **Match repository spelling & tone:** Preserve the repository's existing
   spelling (for example British vs US English) and concise technical tone.
+- **Optional human-readability polish:** Repositories may apply the bundled
+  [content-formatting](../../content-formatting/SKILL.md) skill (directly or
+  via `.agents/project-skills/release.md`) so user-facing release notes and
+  changelog bullets stay scannable and free of internal symbol leakage while
+  remaining strictly grounded in Git history.
 
 ## 4. Pre-Tag & Post-Release Checklist Template
 

@@ -65,7 +65,8 @@ audit report template.
 3. Classify every discovered local skill using the rubric in
    [references/overlay-contract.md](./references/overlay-contract.md):
    - **Overlapping workflow skills** (duplicating `init-roadmap`,
-     `plan-roadmap-milestone`, `review-changes`, or `prepare-release`).
+     `plan-roadmap-milestone`, `review-changes`, `prepare-release`, or
+     `content-formatting`).
    - **Companion / hook skills** (distinct domain audits, smoke/QA runbooks,
      screenshot/media capture, deployment, or downstream sync skills).
    - **Unrelated standalone skills** (ops, debugging, or specialised workflows
@@ -128,8 +129,9 @@ audit report template.
    - Cross-reference `AGENTS.md` or existing docs instead of copy-pasting long
      guides.
    - Ensure every repo-local path is a verified portable forward-slash relative
-     path inside the repository, and refer to machine-global skills by skill
-     name rather than machine-local absolute paths.
+     path inside the repository, and refer to plugin-bundled skills (such as
+     `content-formatting`) and machine-global skills by skill name rather than
+     machine-local or install-specific paths.
    - Ensure `review.md` contains no directives to edit files or run build,
      test, format, or mutating commands (place build/live/environment checks
      under **Domain Verification Gaps to Flag**).

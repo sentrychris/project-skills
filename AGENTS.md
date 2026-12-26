@@ -22,7 +22,8 @@ Before modifying any files, inspect the target repository's current state:
    - Classify any existing project-specific skills per
      [overlay-contract.md](./skills/configure-project-skills/references/overlay-contract.md):
      - **Overlapping workflow skills** (duplicating `init-roadmap`,
-       `plan-roadmap-milestone`, `review-changes`, or `prepare-release`):
+       `plan-roadmap-milestone`, `review-changes`, `prepare-release`, or
+       `content-formatting`):
        recommend **Extract & Retire** by default (extract unique domain rules
        into `.agents/project-skills/{config,review,plan,release}.md` and retire
        the duplicate wrapper after explicit approval), or offer **Bridge** for
@@ -119,6 +120,8 @@ know the milestone workflow and verification commands:
   approval gate, per-phase read-only review/fix/re-review loops, and final
   verification).
 - Run standalone read-only reviews with `/review-changes`.
+- Polish or audit human-facing docs, READMEs, and release notes with
+  `/content-formatting`.
 - Draft release notes, version checklists, and `ROADMAP.md` release updates
   with `/prepare-release`.
 - Configure or audit optional per-workflow project overlays under
@@ -141,9 +144,10 @@ Before finishing, verify:
 1. `.agents/plugins/project-skills/plugin.json` exists and parses cleanly (for
    workspace installs) or `~/.gemini/config/plugins/project-skills/plugin.json`
    exists (for global installs).
-2. All five bundled skills exist at
+2. All six bundled skills exist at
    `skills/init-roadmap/SKILL.md`, `skills/plan-roadmap-milestone/SKILL.md`,
-   `skills/review-changes/SKILL.md`, `skills/prepare-release/SKILL.md`, and
+   `skills/review-changes/SKILL.md`, `skills/content-formatting/SKILL.md`,
+   `skills/prepare-release/SKILL.md`, and
    `skills/configure-project-skills/SKILL.md`, along with `templates/ROADMAP.md`
    and `templates/project-skills/{config,review,plan,release}.md`.
 3. The canonical roadmap (`ROADMAP.md` or configured non-root path) exists,
@@ -155,7 +159,7 @@ Before finishing, verify:
 5. Do **not** commit or push the target repository's changes unless the user
    asked you to. Report what was added and show the user how to run
    `/init-roadmap`, `/configure-project-skills`, `/plan @ROADMAP.md 1`,
-   `/review-changes`, and `/prepare-release`.
+   `/review-changes`, `/content-formatting`, and `/prepare-release`.
 
 ---
 
@@ -176,10 +180,12 @@ Follow these rules when editing files inside `project-skills`:
   it to load on every turn in every consuming repo.
 - **Preserve skill safety contracts.** Never weaken `review-changes`'s
   strictly read-only guarantee, `init-roadmap`'s read-only audit /
-  no-silent-overwrite guarantee, `prepare-release`'s approval gate and
+  no-silent-overwrite guarantee, `plan-roadmap-milestone`'s approval gate and
+  per-phase read-only review loops, `prepare-release`'s approval gate and
   prohibition on committing, tagging, publishing, or pushing unless explicitly
-  asked, or `configure-project-skills`'s read-only audit and approval-gated
-  overlay creation and skill retirement guarantees.
+  asked, `configure-project-skills`'s read-only audit and approval-gated
+  overlay creation and skill retirement guarantees, or `content-formatting`'s
+  read-only audit boundary and protection of agent-facing contract files.
 - **Keep consumer distribution clean (`main` vs `dist`).** `main` is the
   development branch; `.github/workflows/publish-dist.yml` builds (via
   `scripts/build-dist.mjs`) and publishes only the strict allowlist defined in
@@ -190,9 +196,10 @@ Follow these rules when editing files inside `project-skills`:
   validates with zero broken relative links.
 - **Dogfood the roadmap workflow.** Track prioritised work for `project-skills`
   itself in [ROADMAP.md](./ROADMAP.md) (`.agents/skills.json` exposes `skills/`
-  directly inside this workspace so `/init-roadmap`, `/configure-project-skills`,
-  `/plan @ROADMAP.md <n>`, `/review-changes`, and `/prepare-release` work
-  natively here).
+  directly inside this workspace and `.agents/project-skills/` holds local
+  workflow overlays on `main`, so `/init-roadmap`, `/configure-project-skills`,
+  `/plan @ROADMAP.md <n>`, `/review-changes`, `/content-formatting`, and
+  `/prepare-release` work natively here).
 - **Run all validation checks before committing.** Run the commands under
   **Checks** below so `plugin.json`, `assets/logo.svg`, `.agents/skills.json`,
   `SKILL.md` frontmatter, relative Markdown links, overlay starter templates,

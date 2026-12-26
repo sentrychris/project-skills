@@ -15,7 +15,7 @@ Reference `AGENTS.md` or architecture docs rather than duplicating long guides; 
 
 ## Conditional Companion Skills
 
-When the diff touches matching paths or areas, also read and apply the companion skill's **read-only** inspection checklists (never execute build, test, format, or mutating commands during review):
+When the diff touches matching paths or areas, also read and apply the companion skill's **read-only** inspection checklists (never execute build, test, format, or mutating commands during review). Reference repo-local skills by relative path and plugin-bundled (such as `content-formatting` for human-facing docs/copy) or machine-global skills by skill name:
 
 | When diff touches | Companion skill | Read-only focus |
 |---|---|---|

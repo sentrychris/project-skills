@@ -59,3 +59,20 @@ This document tracks prioritised milestones and deliverables for **project-skill
 - `[x]` **Onboarding Docs, Validation & `dist` Coverage**
   - **Target layers:** `docs`, `manifest`, `ci`
   - **Scope:** Update `AGENTS.md` (replacing the binary keep-or-replace overlap prompt with the overlay classification and `/configure-project-skills` handoff), `README.md`, and `plugin.json` metadata. Extend `scripts/validate.mjs` and unit tests (`scripts/*.test.mjs`) to verify the new overlay templates and ensure both `main` and dry-run `dist` validation pass with zero broken links.
+
+---
+
+## 4. Human-Readable Writing Skill (`content-formatting`) & Dogfooding *(In Progress)*
+
+- `[~]` **Project-Agnostic Content Formatting Skill (`content-formatting`)**
+  - **Target layers:** `skills`, `manifest`
+  - **Scope:** Add a sixth bundled skill (`skills/content-formatting/SKILL.md` with a progressive-disclosure reference under `skills/content-formatting/references/`, shipped on `dist`) focused strictly on project-agnostic human-readable product and documentation writing. Cover psycholinguistic clarity (Uniform Information Density, unpacking stacked noun compounds, short syntactic dependencies, concrete subjects and plain verbs, overt relativisers, with verified citations), stripping engineering/prompt context leakage, separating scannable overviews/landing copy from deeper guides, discovering each repository's spelling convention at runtime, and practical density budgets across `README.md`, release notes, docs, and product pages — excluding brand-specific examples and bespoke web-UI/CSS/scroll-spy layout rules. Explicitly define scope boundaries so agent-facing specs and contracts (`SKILL.md`, `AGENTS.md`, reference rubrics) are not rewritten as marketing copy.
+- `[~]` **Optional Composition with Review, Release & Overlay Workflows**
+  - **Target layers:** `skills`, `templates`
+  - **Scope:** Document how consuming repositories can invoke `/content-formatting` standalone or wire it as a path-triggered companion skill in `.agents/project-skills/review.md` (read-only clarity checks on human-facing docs/copy diffs) and `.agents/project-skills/release.md` (user-facing release-notes polish) while keeping `review-changes`'s read-only guarantee and core safety contracts authoritative. Update `templates/project-skills/` only where genuinely helpful without introducing opinionated bloat.
+- `[~]` **Dogfooding on `project-skills` Docs, Metadata & Local Overlays**
+  - **Target layers:** `docs`, `manifest`
+  - **Scope:** Dogfood `/content-formatting` selectively on `project-skills`'s own human-facing copy — tightening long multi-clause sentences, stacked noun compounds, and leaked internals in `README.md`, `CHANGELOG.md`, and `plugin.json`'s `description` while leaving agent-facing contract files (`skills/*/SKILL.md`, `references/*.md`, `AGENTS.md`) exact and concise. Add optional `.agents/project-skills/` overlays on `main` (excluded from `dist`) to dogfood the overlay contract and run `content-formatting` as a companion lens on human-facing doc and release changes.
+- `[~]` **Onboarding Docs, Validation & `dist` Coverage**
+  - **Target layers:** `docs`, `manifest`, `ci`
+  - **Scope:** Update `AGENTS.md` (bundled-skill checklist and workflow pointers), `README.md` (What's Included table and usage section), and `plugin.json` metadata for all six bundled skills. Verify `scripts/validate.mjs`, `scripts/*.test.mjs`, and dry-run `dist` validation cover `skills/content-formatting/` cleanly with zero broken relative links and confirm `.agents/project-skills/` remains excluded from `dist`.

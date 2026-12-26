@@ -202,6 +202,12 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
       'skills/review-changes/references/review-rubric.md',
     ),
   );
+  assert.ok(result.copiedFiles.includes('skills/content-formatting/SKILL.md'));
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/content-formatting/references/clarity-and-rewrites.md',
+    ),
+  );
   assert.ok(result.copiedFiles.includes('skills/prepare-release/SKILL.md'));
   assert.ok(
     result.copiedFiles.includes(
@@ -221,6 +227,15 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
   assert.ok(result.copiedFiles.includes('templates/project-skills/plan.md'));
   assert.ok(result.copiedFiles.includes('templates/project-skills/release.md'));
   assert.equal(fs.existsSync(path.join(outDir, 'CHANGELOG.md')), false);
+  assert.equal(
+    fs.existsSync(path.join(REPO_ROOT, '.agents', 'project-skills')),
+    true,
+  );
+  assert.equal(
+    result.copiedFiles.some((f) => f.startsWith('.agents/')),
+    false,
+  );
+  assert.equal(fs.existsSync(path.join(outDir, '.agents')), false);
 
   const validation = validateRepository({ rootDir: outDir, dist: true });
   assert.equal(validation.ok, true, validation.errors.join('\n'));

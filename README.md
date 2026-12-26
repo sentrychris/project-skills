@@ -1,6 +1,6 @@
 # Project Skills
 
-A reusable [Antigravity](https://antigravity.google) plugin repository that brings a structured **roadmap init → phased plan → build → read-only review → verify → release prep** workflow into any fresh software repository.
+A reusable [Antigravity](https://antigravity.google) plugin that adds a structured delivery workflow to any software repository: initialise a roadmap, plan and build milestones in phases, run read-only reviews, polish human-facing docs, and prepare releases.
 
 ## What's Included
 
@@ -8,36 +8,36 @@ A reusable [Antigravity](https://antigravity.google) plugin repository that brin
 |---|---|
 | `plugin.json` | Native Antigravity plugin manifest (`project-skills`). |
 | `assets/logo.svg` | Square geometric plugin icon referenced by `plugin.json`. |
-| `skills/init-roadmap/` | Scaffolds a new `ROADMAP.md` from `templates/ROADMAP.md` using real repository context, or runs a strictly read-only contract audit and approval-gated structural alignment of an existing roadmap (`/init-roadmap`). |
-| `skills/plan-roadmap-milestone/` | Plans and executes a numbered milestone from `ROADMAP.md` (triggered by `/plan @ROADMAP.md <n>` or `/plan-roadmap-milestone <n>`), with an approval-gated phased plan, per-phase read-only review/fix/re-review loops, and final milestone verification. |
-| `skills/review-changes/` | Strictly **read-only** code, diff, branch, and milestone review skill using a **Blockers / Warnings / Suggestions / Nits** rubric (`/review-changes`). Never edits files or mutates repository state. |
-| `skills/prepare-release/` | Turns completed roadmap milestones and Git history into approval-gated release notes, changelog entries, version-bump checklists, and `ROADMAP.md` updates while respecting each repository's own release process (`/prepare-release`). Never commits, tags, publishes, or pushes unless asked. |
-| `skills/configure-project-skills/` | Inspects a repository's docs, CI checks, roadmap path, and existing local skills read-only, then scaffolds, audits, or migrates optional per-workflow overlays under `.agents/project-skills/` behind an approval gate (`/configure-project-skills`). |
+| `skills/init-roadmap/` | Create a new `ROADMAP.md` from real repository context, or audit an existing roadmap without rewriting its scope (`/init-roadmap`). |
+| `skills/plan-roadmap-milestone/` | Plan and build a numbered milestone from `ROADMAP.md` in phases, with approval gates and read-only reviews after every phase (`/plan @ROADMAP.md <n>`). |
+| `skills/review-changes/` | Run a strictly **read-only** code, diff, branch, or milestone review grouped by **Blockers**, **Warnings**, **Suggestions**, and **Nits** (`/review-changes`). |
+| `skills/content-formatting/` | Write, rewrite, or audit human-facing docs, READMEs, release notes, and product copy so readers can scan them effortlessly (`/content-formatting`). |
+| `skills/prepare-release/` | Turn completed milestones and Git history into draft release notes, changelog entries, version checklists, and `ROADMAP.md` updates without committing or pushing unasked (`/prepare-release`). |
+| `skills/configure-project-skills/` | Inspect your repository read-only and configure optional per-workflow overlays under `.agents/project-skills/` behind an approval gate (`/configure-project-skills`). |
 | `templates/ROADMAP.md` | Starter `ROADMAP.md` template compatible with the milestone workflow. |
-| `templates/project-skills/` | Starter per-workflow overlay templates (`config.md`, `review.md`, `plan.md`, `release.md`) for tailoring `project-skills` to a repository's domain invariants and companion skills. |
+| `templates/project-skills/` | Starter overlay templates (`config.md`, `review.md`, `plan.md`, `release.md`) for project-specific rules and companion skills. |
 | `LICENSE` | MIT licence. |
 
 ## For AI Agents (Automated Integration)
 
-If you are using an AI coding agent in a fresh or existing repository, point it
-directly at [AGENTS.md](https://github.com/sentrychris/project-skills/blob/main/AGENTS.md):
+Point an AI coding agent directly at [AGENTS.md](https://github.com/sentrychris/project-skills/blob/main/AGENTS.md) inside any fresh or existing repository:
 
 ```text
 Follow https://github.com/sentrychris/project-skills/blob/main/AGENTS.md to integrate project-skills into this repository.
 ```
 
-The onboarding checklist in `AGENTS.md` guides the agent to inspect existing
-`.agents/` customisations and classify local skills, add the plugin cleanly,
-bootstrap or align `ROADMAP.md` without placeholder boilerplate, optionally
-configure per-workflow `.agents/project-skills/` overlays via
-`/configure-project-skills`, wire a concise pointer into the project's
-`AGENTS.md`, and verify the setup.
+That onboarding checklist guides your agent step by step:
+
+- Inspect existing `.agents/` customisations and classify local skills.
+- Add `project-skills` cleanly from the `dist` branch.
+- Create or align `ROADMAP.md` without leaving placeholder boilerplate.
+- Optionally configure `.agents/project-skills/` overlays with `/configure-project-skills`, add a short pointer to `AGENTS.md`, and verify the setup.
 
 ## Pulling Into a Fresh Project
 
 Because `plugin.json` sits at the repository root, Antigravity discovers the bundled skills automatically whenever this repo lives under `.agents/plugins/` in a workspace or `~/.gemini/config/plugins/` globally.
 
-> **Branches (`main` vs `dist`):** Always track the **`dist`** branch in consuming repositories. `main` is the development branch (containing this repository's own `ROADMAP.md`, `AGENTS.md`, `CHANGELOG.md`, CI workflows, and validation scripts), whereas `dist` is automatically published from `main` with **only** the runtime plugin payload (`plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`), keeping consuming repositories free of dev-only files.
+> **Branches (`main` vs `dist`):** Always track the **`dist`** branch in consuming repositories. `main` holds development files (`ROADMAP.md`, `AGENTS.md`, `CHANGELOG.md`, CI workflows, and scripts), while `dist` is published automatically with only the runtime plugin files (`plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`).
 
 ### Option 1: Per-project Git submodule (recommended for shared repos)
 
@@ -85,16 +85,16 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
 
 ## Requirement: `ROADMAP.md`
 
-The milestone workflow requires a `ROADMAP.md` (or `roadmap.md`) in the target project with numbered milestone headings (`## 1. ...`, `## 2. ...`) and checkbox items (`[ ]`, `[~]`, `[x]`).
+The milestone workflow expects a `ROADMAP.md` (or `roadmap.md`) with numbered milestone headings (`## 1. ...`, `## 2. ...`) and checkbox items (`[ ]`, `[~]`, `[x]`).
 
-Copy the starter template into any new repository:
+Copy the starter template into a new repository:
 
 ```sh
 # From a project using Option 1 or Option 2
 cp .agents/plugins/project-skills/templates/ROADMAP.md ./ROADMAP.md
 ```
 
-Run `/init-roadmap` to scaffold a `ROADMAP.md` interactively from `templates/ROADMAP.md` when one does not exist yet, or to audit an existing roadmap against the contract. `plan-roadmap-milestone` also stops before writing any code if `ROADMAP.md` is missing or non-conforming and offers to run `init-roadmap`. Repositories that keep their roadmap at a non-root path (such as `docs/ROADMAP.md`) can record it once in `.agents/project-skills/config.md` via `/configure-project-skills`.
+You can also run `/init-roadmap` to draft a roadmap interactively or check an existing one against the contract. If `ROADMAP.md` is missing or malformed when you start a milestone, `plan-roadmap-milestone` pauses and offers to run `init-roadmap` first. Projects that store their roadmap in a subdirectory (such as `docs/ROADMAP.md`) can record that path once in `.agents/project-skills/config.md` via `/configure-project-skills`.
 
 ## Usage
 
@@ -105,8 +105,8 @@ Run `/init-roadmap` to scaffold a `ROADMAP.md` interactively from `templates/ROA
 /init-roadmap @docs/ROADMAP.md
 ```
 
-- When no roadmap exists yet, inspects the repository and drafts a clean `ROADMAP.md` from `templates/ROADMAP.md` with real metadata and layers (never writing unfilled placeholder text), waiting for your confirmation before writing.
-- When a roadmap already exists, performs a strictly **read-only** contract audit (`PASS` / `NEEDS ALIGNMENT`) and asks for approval before making minimal structural fixes without silently rewriting scope.
+- **No roadmap yet:** Inspects your repository and drafts `ROADMAP.md` from real project metadata and folders, waiting for your confirmation before writing.
+- **Existing roadmap:** Runs a strictly **read-only** contract audit (`PASS` or `NEEDS ALIGNMENT`) and asks before making minimal structural fixes without changing your scope.
 
 ### Plan and build a milestone
 
@@ -114,14 +114,14 @@ Run `/init-roadmap` to scaffold a `ROADMAP.md` interactively from `templates/ROA
 /plan @ROADMAP.md 1
 ```
 
-(Also works with `/plan @roadmap.md <n>` or `/plan-roadmap-milestone <n>`.)
+(Also accepts `/plan @roadmap.md <n>` or `/plan-roadmap-milestone <n>`.)
 
 The agent will:
 
-1. Verify `ROADMAP.md` exists and read Milestone `<n>` along with your project's own `AGENTS.md`, docs, local skills, and CI checks.
-2. Produce an approval-gated phased implementation plan and wait for your sign-off before editing files.
-3. Implement one phase at a time, running a **read-only review** (`review-changes`, preferring a read-only `research` subagent) after each phase, fixing findings, and re-reviewing until clean.
-4. Perform a final holistic read-only review across the full milestone and run the project's verification suite.
+1. Read Milestone `<n>` together with your repository's `AGENTS.md`, docs, local skills, overlays, and CI checks.
+2. Present a phased implementation plan and wait for your approval before editing files.
+3. Build one phase at a time, running a **read-only review** (`review-changes`, preferably in a read-only `research` subagent), fixing findings, and re-reviewing until clean.
+4. Run a final holistic read-only review across the whole milestone and execute your verification suite.
 
 ### Run a standalone read-only review
 
@@ -131,7 +131,17 @@ The agent will:
 /review-changes PR #42
 ```
 
-The reviewer strictly inspects diffs, surrounding context, project invariants, tests, and docs without modifying any files, returning an actionable verdict and findings grouped by **Blockers**, **Warnings**, **Suggestions**, and **Nits**.
+The reviewer inspects your diff, surrounding code, tests, and docs without modifying any files. It returns a clear verdict (`APPROVE` or `CHANGES REQUESTED`) and groups findings into **Blockers**, **Warnings**, **Suggestions**, and **Nits**.
+
+### Write or polish human-facing docs
+
+```text
+/content-formatting
+```
+
+- Rewrites or audits `README.md`, release notes, user guides, and product copy to remove walls of text, stacked noun phrases, and leaked internal symbol names.
+- Leaves agent-facing contracts (`SKILL.md`, `AGENTS.md`, reference rubrics) and formal specifications untouched unless you explicitly ask to edit them.
+- Works standalone or as a companion skill wired into `.agents/project-skills/review.md` (read-only clarity check) and `release.md` (user-facing release-notes polish).
 
 ### Configure project-specific overlays & companion skills
 
@@ -139,16 +149,16 @@ The reviewer strictly inspects diffs, surrounding context, project invariants, t
 /configure-project-skills
 ```
 
-- Inspects your repository's `AGENTS.md`, design docs, CI checks, roadmap path, and existing `.agents/skills/*` read-only, then scaffolds, audits, or updates optional, lazy-loaded per-workflow overlays under `.agents/project-skills/` (`config.md`, `review.md`, `plan.md`, `release.md`) behind an explicit approval gate.
-- Classifies existing local skills into **overlapping workflow skills** (recommending **Extract & Retire** by default to avoid trigger collisions, with **Bridge** offered for multi-agent repositories), **companion hook skills** (kept standalone in `.agents/skills/` and wired via conditional triggers), and **unrelated standalone skills** (left untouched).
-- All core workflows load `.agents/project-skills/*.md` automatically (with zero-config fallback discovery of local `.agents/skills/*`), propagate `review.md` and triggered companion audit skills into read-only review subagents, and keep `project-skills`'s safety contracts, read-only review boundaries, and verdict/severity schemas authoritative.
+- Inspects your repository read-only and proposes optional overlays under `.agents/project-skills/` (`config.md`, `review.md`, `plan.md`, `release.md`), waiting for your approval before writing files.
+- Sorts existing local skills into overlapping workflows (recommending **Extract & Retire**, with **Bridge** for multi-agent repos), companion hooks (kept standalone and triggered by path or stage), and unrelated skills (left untouched).
+- Core workflows load these overlays automatically and pass relevant review overlays and companion skills into read-only review subagents while keeping every safety boundary intact.
 
 ### Prepare a release & changelog
 
 ```text
 /prepare-release
-/prepare-release v1.2.0
+/prepare-release v1.3.0
 /prepare-release 2
 ```
 
-Inspects Git history, tags, `ROADMAP.md`, version-bearing files, and release workflows read-only, then presents an approval-gated release prep package (release notes, changelog/version/`ROADMAP.md` updates, and a tailored pre-tag checklist). Runs verification and a read-only `review-changes` pass on approved edits, and never commits, tags, publishes, or pushes unless explicitly asked.
+The skill inspects Git history, tags, `ROADMAP.md`, version files, and release workflows read-only. It then presents draft release notes, proposed file edits, and a pre-tag checklist for approval. After applying approved edits, it runs verification and a read-only `review-changes` pass — and never commits, tags, publishes, or pushes unless you explicitly ask.
