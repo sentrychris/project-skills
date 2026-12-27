@@ -1,0 +1,21 @@
+{
+  "name": "project-skills",
+  "displayName": "Project Skills",
+  "version": "1.4.0",
+  "description": "Reusable workflow skills for any repository: initialise roadmaps, plan milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
+  "author": {
+    "name": "Chris Rowles",
+    "url": "https://github.com/sentrychris"
+  },
+  "repository": "https://github.com/sentrychris/project-skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "agent-skills",
+    "roadmap",
+    "code-review",
+    "release",
+    "documentation",
+    "workflow"
+  ]
+}

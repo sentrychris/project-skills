@@ -25,10 +25,12 @@ audit report template.
 - **Read-only discovery and audit first.** Never create, modify, overwrite, or
   delete any file until you present the classification and exact proposed
   changes and receive explicit user approval.
-- **Never retire or modify existing `.agents/skills/*` silently.** When
-  overlapping local skills exist, present **Extract & Retire (Recommended)**
-  versus **Bridge (Multi-agent)** clearly and wait for the user's choice before
-  touching or removing any existing skill.
+- **Never retire or modify existing local skills silently.** When overlapping
+  local skills exist (under `.agents/skills/` or provider-specific skill
+  directories), present **Extract & Retire (Recommended)** versus **Bridge
+  (Multi-agent)** clearly and wait for the user's choice before touching or
+  removing any existing skill. Never propose retiring unmodified installed
+  copies of `project-skills`'s own bundled skills.
 - **Never write unfilled template placeholders** into `.agents/project-skills/*.md`
   and never create empty boilerplate overlay files that add no project-specific
   value.
@@ -57,11 +59,13 @@ audit report template.
      format, lint, type-check, test, build, and release steps).
    - Existing `.agents/project-skills/` files (if any).
    - Local skills under `.agents/skills/*/SKILL.md`, `.agents/skills.json`
-     entries (excluding `project-skills`'s own skills when dogfooding), legacy
-     `.agent/` / `_agents/` skill directories, and any workspace plugins under
-     `.agents/plugins/` (excluding `project-skills` itself). Flag overlapping
-     skills inside third-party plugins rather than editing or retiring files
-     inside plugin trees.
+     entries, provider-specific local skill directories (`.claude/skills/`,
+     `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, `.github/skills/`),
+     legacy `.agent/` / `_agents/` skill directories, and any workspace plugins
+     under `.agents/plugins/` (excluding `project-skills` itself and unmodified
+     installed copies of `project-skills`'s own bundled skills). Flag
+     overlapping skills inside third-party plugins rather than editing or
+     retiring files inside plugin trees.
 3. Classify every discovered local skill using the rubric in
    [references/overlay-contract.md](./references/overlay-contract.md):
    - **Overlapping workflow skills** (duplicating `init-roadmap`,
@@ -87,10 +91,10 @@ audit report template.
 
 1. Decide which per-workflow files are genuinely warranted for this repository
    (starting from the templates in
-   [config.md](../../templates/project-skills/config.md),
-   [review.md](../../templates/project-skills/review.md),
-   [plan.md](../../templates/project-skills/plan.md), and
-   [release.md](../../templates/project-skills/release.md)):
+   [config.md](./assets/project-skills/config.md),
+   [review.md](./assets/project-skills/review.md),
+   [plan.md](./assets/project-skills/plan.md), and
+   [release.md](./assets/project-skills/release.md)):
    - **`config.md`**: Include when the repository has a non-root roadmap path
      (for example `docs/ROADMAP.md`), non-default branch conventions, or
      canonical verification commands/style rules worth centralising.
@@ -115,12 +119,14 @@ audit report template.
      references to clean up in the same proposal). Explicitly offer **Bridge**
      as an alternative if the repository is also used by coding agents that do
      not load `project-skills` (keeping a single source of truth so rules do
-     not drift). If an overlapping local skill shares the exact `name` of a
-     bundled `project-skills` skill, note that workspace skills shadow plugins
-     — so **Extract & Retire** (or renaming the bridged local skill) is
-     required for `project-skills` to remain invokable.
+     not drift). If a repo-authored local skill shares the exact `name` of a
+     bundled `project-skills` skill (distinct from an installed copy of
+     `project-skills` itself), note that workspace skills shadow plugins — so
+     **Extract & Retire** (or renaming the bridged local skill) is required for
+     `project-skills` to remain invokable.
    - **Companion / hook skills:** Keep them untouched as standalone skills in
-     `.agents/skills/` and wire them into `review.md`, `plan.md`, and/or
+     their local skill directory (such as `.agents/skills/` or
+     `.claude/skills/`) and wire them into `review.md`, `plan.md`, and/or
      `release.md` with concrete trigger conditions.
    - **Unrelated standalone skills:** Leave completely untouched.
 3. Draft lean, real-context overlay content:
@@ -158,7 +164,8 @@ audit report template.
    against the **Overlay Audit Rubric** in
    [references/overlay-contract.md](./references/overlay-contract.md),
    cross-checking against current `AGENTS.md`, CI workflows, roadmap location,
-   and `.agents/skills/*`.
+   and local skill directories (`.agents/skills/*` and any provider-specific
+   skill directories).
 2. Deliver the structured audit report using the template in
    [references/overlay-contract.md](./references/overlay-contract.md),
    separating **Contract Violations**, **Advisory Hygiene**, and the **Local

@@ -1,45 +1,87 @@
 # Project Skills
 
-A reusable [Antigravity](https://antigravity.google) plugin that adds a structured delivery workflow to any software repository: initialise a roadmap, plan and build milestones in phases, run read-only reviews, polish human-facing docs, and prepare releases.
+A reusable set of Agent Skills and native plugins that adds a structured delivery workflow to any repository. Use it with [Antigravity](https://antigravity.google), Claude Code, Gemini CLI, Cursor, OpenAI Codex, GitHub Copilot, and any other client that supports the open [Agent Skills](https://agentskills.io) format.
 
 ## What's Included
 
 | Path | Purpose |
 |---|---|
 | `plugin.json` | Native Antigravity plugin manifest (`project-skills`). |
-| `assets/logo.svg` | Square geometric plugin icon referenced by `plugin.json`. |
-| `skills/init-roadmap/` | Create a new `ROADMAP.md` from real repository context, or audit an existing roadmap without rewriting its scope (`/init-roadmap`). |
-| `skills/plan-roadmap-milestone/` | Plan and build a numbered milestone from `ROADMAP.md` in phases, with approval gates and read-only reviews after every phase (`/plan @ROADMAP.md <n>`). |
+| `.claude-plugin/` | Native Claude Code plugin manifest (`plugin.json`) and marketplace catalogue (`marketplace.json`). |
+| `gemini-extension.json` | Native Gemini CLI extension manifest. |
+| `.cursor-plugin/plugin.json` | Native Cursor plugin manifest. |
+| `assets/logo.svg` | Square geometric plugin icon shared by Antigravity and Cursor manifests. |
+| `skills/init-roadmap/` | Create a new `ROADMAP.md` from your repo context, or audit an existing roadmap without rewriting its scope (`/init-roadmap`). Bundles its starter template in `assets/`. |
+| `skills/plan-roadmap-milestone/` | Plan and build a numbered milestone from `ROADMAP.md` in phases, with approval gates and read-only reviews after every phase (`/plan-roadmap-milestone <n>` or `/plan @ROADMAP.md <n>`). |
 | `skills/review-changes/` | Run a strictly **read-only** code, diff, branch, or milestone review grouped by **Blockers**, **Warnings**, **Suggestions**, and **Nits** (`/review-changes`). |
 | `skills/content-formatting/` | Write, rewrite, or audit human-facing docs, READMEs, release notes, and product copy so readers can scan them effortlessly (`/content-formatting`). |
 | `skills/prepare-release/` | Turn completed milestones and Git history into draft release notes, changelog entries, version checklists, and `ROADMAP.md` updates without committing or pushing unasked (`/prepare-release`). |
-| `skills/configure-project-skills/` | Inspect your repository read-only and configure optional per-workflow overlays under `.agents/project-skills/` behind an approval gate (`/configure-project-skills`). |
-| `templates/ROADMAP.md` | Starter `ROADMAP.md` template compatible with the milestone workflow. |
-| `templates/project-skills/` | Starter overlay templates (`config.md`, `review.md`, `plan.md`, `release.md`) for project-specific rules and companion skills. |
+| `skills/configure-project-skills/` | Inspect your repository read-only and configure optional overlays under `.agents/project-skills/` behind an approval gate (`/configure-project-skills`). Bundles its starter templates in `assets/`. |
+| `templates/ROADMAP.md` | Root copy of the starter `ROADMAP.md` template for manual setup. |
+| `templates/project-skills/` | Root copies of the four starter overlay templates (`config.md`, `review.md`, `plan.md`, `release.md`). |
 | `LICENSE` | MIT licence. |
 
 ## For AI Agents (Automated Integration)
 
-Point an AI coding agent directly at [AGENTS.md](https://github.com/sentrychris/project-skills/blob/main/AGENTS.md) inside any fresh or existing repository:
+Point any AI coding agent at [AGENTS.md](https://github.com/sentrychris/project-skills/blob/main/AGENTS.md) inside a fresh or existing repository:
 
 ```text
 Follow https://github.com/sentrychris/project-skills/blob/main/AGENTS.md to integrate project-skills into this repository.
 ```
 
-That onboarding checklist guides your agent step by step:
+That guide walks your agent through setup step by step:
 
-- Inspect existing `.agents/` customisations and classify local skills.
-- Add `project-skills` cleanly from the `dist` branch.
+- Inspect existing local skills and repo docs across providers.
+- Install `project-skills` using the right method for your coding agent.
 - Create or align `ROADMAP.md` without leaving placeholder boilerplate.
-- Optionally configure `.agents/project-skills/` overlays with `/configure-project-skills`, add a short pointer to `AGENTS.md`, and verify the setup.
+- Optionally configure `.agents/project-skills/` overlays with `/configure-project-skills`, add a short workflow pointer to `AGENTS.md`, and verify the setup.
 
-## Pulling Into a Fresh Project
+## Installation
 
-Because `plugin.json` sits at the repository root, Antigravity discovers the bundled skills automatically whenever this repo lives under `.agents/plugins/` in a workspace or `~/.gemini/config/plugins/` globally.
+> **Branches (`main` vs `dist`):** Use the **`dist`** branch for Git-based plugin installs. `main` holds development files (`ROADMAP.md`, `AGENTS.md`, `CHANGELOG.md`, CI workflows, and scripts), while `dist` publishes only the runtime plugin manifests, skills, assets, and templates. Direct CLI installs from `main` also work because the manifests and `skills/` live at the root on both branches.
 
-> **Branches (`main` vs `dist`):** Always track the **`dist`** branch in consuming repositories. `main` holds development files (`ROADMAP.md`, `AGENTS.md`, `CHANGELOG.md`, CI workflows, and scripts), while `dist` is published automatically with only the runtime plugin files (`plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`).
+### Claude Code
 
-### Option 1: Per-project Git submodule (recommended for shared repos)
+Install directly from this repository in one step (Claude Code 2.1.275 or later):
+
+```text
+/plugin install project-skills --marketplace sentrychris/project-skills
+```
+
+Or add the marketplace and install in two steps:
+
+```text
+/plugin marketplace add sentrychris/project-skills
+/plugin install project-skills@project-skills
+```
+
+Claude Code automatically discovers all six skills under the `project-skills` namespace (for example `/project-skills:plan-roadmap-milestone 1` or `/project-skills:review-changes`).
+
+### Gemini CLI
+
+Install as a Gemini CLI extension from the clean `dist` branch:
+
+```sh
+gemini extensions install https://github.com/sentrychris/project-skills --ref dist
+```
+
+Gemini CLI loads all six bundled skills automatically when the extension is enabled.
+
+### Cursor, Codex, GitHub Copilot & Other Agent Skills Clients
+
+Install the six skills into `.agents/skills/` (or your client's skill directory) with the open Agent Skills CLI:
+
+```sh
+npx skills add sentrychris/project-skills
+```
+
+Each skill keeps its starter templates inside `skills/*/assets/`, so standalone installs work cleanly even when root `templates/` is not copied. For Cursor plugin setups, `.cursor-plugin/plugin.json` is also included at the repository root.
+
+### Antigravity
+
+Antigravity discovers `plugin.json` automatically whenever this repository sits under `.agents/plugins/` in a workspace or `~/.gemini/config/plugins/` globally.
+
+#### Option 1: Per-project Git submodule (recommended for shared repos)
 
 ```sh
 # HTTPS (recommended for public/team repos and keyless clones)
@@ -49,31 +91,31 @@ git submodule add -b dist https://github.com/sentrychris/project-skills.git .age
 git submodule add -b dist git@github.com:sentrychris/project-skills.git .agents/plugins/project-skills
 ```
 
-To pull updates later (automatically tracks the `dist` branch recorded in `.gitmodules`):
+Pull updates later (tracks the `dist` branch recorded in `.gitmodules`):
 
 ```sh
 git submodule update --remote .agents/plugins/project-skills
 ```
 
-When cloning a project that uses this submodule:
+Clone a repository that uses this submodule:
 
 ```sh
 git clone --recurse-submodules <your-project-repo>
 ```
 
-### Option 2: Per-project Git subtree (no submodule step on clone)
+#### Option 2: Per-project Git subtree (no submodule step on clone)
 
 ```sh
 git subtree add --prefix .agents/plugins/project-skills https://github.com/sentrychris/project-skills.git dist --squash
 ```
 
-To pull updates later:
+Pull updates later:
 
 ```sh
 git subtree pull --prefix .agents/plugins/project-skills https://github.com/sentrychris/project-skills.git dist --squash
 ```
 
-### Option 3: Machine-global plugin (available in every fresh project)
+#### Option 3: Machine-global plugin (available in every project)
 
 ```sh
 # macOS / Linux
@@ -87,16 +129,17 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
 
 The milestone workflow expects a `ROADMAP.md` (or `roadmap.md`) with numbered milestone headings (`## 1. ...`, `## 2. ...`) and checkbox items (`[ ]`, `[~]`, `[x]`).
 
-Copy the starter template into a new repository:
+Run `/init-roadmap` to draft one from your repository context or audit an existing file. If you installed this repository under `.agents/plugins/project-skills/` (Antigravity Option 1 or 2), you can also copy the starter template directly:
 
 ```sh
-# From a project using Option 1 or Option 2
 cp .agents/plugins/project-skills/templates/ROADMAP.md ./ROADMAP.md
 ```
 
-You can also run `/init-roadmap` to draft a roadmap interactively or check an existing one against the contract. If `ROADMAP.md` is missing or malformed when you start a milestone, `plan-roadmap-milestone` pauses and offers to run `init-roadmap` first. Projects that store their roadmap in a subdirectory (such as `docs/ROADMAP.md`) can record that path once in `.agents/project-skills/config.md` via `/configure-project-skills`.
+If `ROADMAP.md` is missing or malformed when you start a milestone, `plan-roadmap-milestone` pauses and offers to run `init-roadmap` first. Projects that keep their roadmap in a subdirectory (such as `docs/ROADMAP.md`) can record that path once in `.agents/project-skills/config.md` via `/configure-project-skills`.
 
 ## Usage
+
+Command prefixes vary slightly by client. Use `/skill-name` in most tools, `/project-skills:skill-name` in Claude Code plugins, or ask in plain language.
 
 ### Initialise or audit a roadmap
 
@@ -111,16 +154,17 @@ You can also run `/init-roadmap` to draft a roadmap interactively or check an ex
 ### Plan and build a milestone
 
 ```text
+/plan-roadmap-milestone 1
 /plan @ROADMAP.md 1
 ```
 
-(Also accepts `/plan @roadmap.md <n>` or `/plan-roadmap-milestone <n>`.)
+Use `/plan-roadmap-milestone 1` (or `/project-skills:plan-roadmap-milestone 1` in Claude Code) when your client reserves `/plan` for a built-in command.
 
 The agent will:
 
 1. Read Milestone `<n>` together with your repository's `AGENTS.md`, docs, local skills, overlays, and CI checks.
 2. Present a phased implementation plan and wait for your approval before editing files.
-3. Build one phase at a time, running a **read-only review** (`review-changes`, preferably in a read-only `research` subagent), fixing findings, and re-reviewing until clean.
+3. Build one phase at a time, running a **read-only review** (`review-changes`), fixing findings, and re-reviewing until clean. Reviews run in a fresh read-only subagent when supported, or directly in context otherwise.
 4. Run a final holistic read-only review across the whole milestone and execute your verification suite.
 
 ### Run a standalone read-only review
@@ -150,14 +194,15 @@ The reviewer inspects your diff, surrounding code, tests, and docs without modif
 ```
 
 - Inspects your repository read-only and proposes optional overlays under `.agents/project-skills/` (`config.md`, `review.md`, `plan.md`, `release.md`), waiting for your approval before writing files.
-- Sorts existing local skills into overlapping workflows (recommending **Extract & Retire**, with **Bridge** for multi-agent repos), companion hooks (kept standalone and triggered by path or stage), and unrelated skills (left untouched).
+- Works cleanly across multi-provider repos, discovering local skills in `.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, and `.github/skills/`.
+- Sorts repo-authored local skills into overlapping workflows (recommending **Extract & Retire**, with **Bridge** for multi-agent repos), companion hooks (kept standalone and triggered by path or stage), and unrelated skills (left untouched).
 - Core workflows load these overlays automatically and pass relevant review overlays and companion skills into read-only review subagents while keeping every safety boundary intact.
 
 ### Prepare a release & changelog
 
 ```text
 /prepare-release
-/prepare-release v1.3.0
+/prepare-release v1.4.0
 /prepare-release 2
 ```
 

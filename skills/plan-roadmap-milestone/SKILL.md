@@ -4,9 +4,11 @@ description: >-
   Plan and implement a numbered milestone from a project's ROADMAP.md using an
   approval-gated phased plan, per-phase read-only review/fix/re-review loops
   (Blockers, Warnings, Suggestions, and Nits), and a final holistic review.
-  Use whenever the user runs `/plan @ROADMAP.md <n>`, `/plan @roadmap.md <n>`,
-  `/plan-roadmap-milestone <n>`, or asks to plan and build a numbered roadmap
-  milestone end to end. Requires a ROADMAP.md in the target repository.
+  Use whenever the user runs `/plan-roadmap-milestone <n>`,
+  `/plan @ROADMAP.md <n>`, `/plan @roadmap.md <n>`, plugin-namespaced
+  equivalents (such as `/project-skills:plan-roadmap-milestone <n>`), or asks
+  to plan and build a numbered roadmap milestone end to end. Requires a
+  ROADMAP.md in the target repository.
 ---
 
 # Plan & Execute Roadmap Milestone
@@ -50,8 +52,8 @@ This workflow **requires** a roadmap file in the target repository:
    - Tell the user that this workflow requires a `ROADMAP.md` with numbered
      milestones (`## 1. ...`), and offer to scaffold one using
      [init-roadmap](../init-roadmap/SKILL.md) (starting from
-     [templates/ROADMAP.md](../../templates/ROADMAP.md)) once they share their
-     initial goals or milestone outline.
+     [init-roadmap/assets/ROADMAP.md](../init-roadmap/assets/ROADMAP.md)) once
+     they share their initial goals or milestone outline.
 3. **Verify roadmap structure & resolve milestone `<n>`:**
    - If the existing roadmap does not conform to
      [references/roadmap-contract.md](./references/roadmap-contract.md) (for
@@ -59,8 +61,8 @@ This workflow **requires** a roadmap file in the target repository:
      checkboxes, or unfilled template placeholders), **stop** and offer to run
      [init-roadmap](../init-roadmap/SKILL.md) to audit and minimally align it
      before planning.
-   - Extract `<n>` from the prompt (for example, `3` from `/plan @ROADMAP.md 3`
-     or `/plan-roadmap-milestone 3`).
+   - Extract `<n>` from the prompt (for example, `3` from
+     `/plan-roadmap-milestone 3` or `/plan @ROADMAP.md 3`).
    - If no `<n>` was supplied, read the roadmap, list the open numbered
      milestones (`[ ]` or `[~]`), and ask which milestone to target before
      planning.
@@ -95,9 +97,11 @@ This workflow **requires** a roadmap file in the target repository:
      fabricating rules.
    - **Tier 2 (Zero-config fallback):** If `.agents/project-skills/plan.md`
      does not exist, check `.agents/skills/*/SKILL.md`, `.agents/skills.json`
-     entries (excluding `project-skills`'s own skills when dogfooding), legacy
-     `.agent/` / `_agents/` directories, and workspace plugins (excluding
-     `project-skills` itself) for project-specific skills matching the touched
+     entries, provider-specific local skill directories (`.claude/skills/`,
+     `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, `.github/skills/`),
+     legacy `.agent/` / `_agents/` directories, and workspace plugins under
+     `.agents/plugins/` (excluding `project-skills` itself and installed copies
+     of its bundled skills) for project-specific skills matching the touched
      layers or verification flow, extracting only domain invariants and
      verification steps.
    - **Safety-contract precedence:** Across both Tier 1 (`config.md`,
@@ -112,8 +116,10 @@ This workflow **requires** a roadmap file in the target repository:
      `.github/workflows/`, or project manifests.
 3. Inspect the relevant source files so the plan reflects the current codebase
    accurately rather than assumptions.
-4. Create a structured, phased **implementation plan** artifact requesting user
-   approval (`RequestFeedback: true`). Break Milestone `<n>` into cleanly
+4. Present a structured, phased **implementation plan** requesting explicit
+   user approval (creating an interactive approval artefact — such as
+   `RequestFeedback: true` where supported by the client — or presenting the
+   full plan directly in chat). Break Milestone `<n>` into cleanly
    scoped, independently verifiable phases, specifying for each phase:
    - Goal and exact roadmap items covered.
    - Files to add or modify across all affected layers.
@@ -148,8 +154,9 @@ Once the plan is approved, execute **one phase at a time**:
    [review-changes](../review-changes/SKILL.md) skill (and any applicable
    project review overlays per
    [overlay-contract.md](../configure-project-skills/references/overlay-contract.md)):
-   - **Preferred:** Delegate the review to a fresh read-only `research`
-     subagent, explicitly passing:
+   - **Preferred:** Delegate the review to a fresh read-only review/research
+     subagent (such as `research`, `Explore`, or an equivalent read-only agent
+     supported by your client), explicitly passing:
      1. The resolved path to `review-changes`'s `SKILL.md` (and
         `references/review-rubric.md`).
      2. `.agents/project-skills/config.md` and
