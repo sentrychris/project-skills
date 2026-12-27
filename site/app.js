@@ -171,7 +171,6 @@
   const SKILL_DATA = {
     'init-roadmap': {
       title: '/init-roadmap — Initialise or audit your roadmap',
-      safety: 'Never overwrites or rewrites scope silently',
       reads:
         'Your README, project manifests, top-level folders, Git tags, and any existing `ROADMAP.md`.',
       outputs:
@@ -180,7 +179,6 @@
     },
     'configure-project-skills': {
       title: '/configure-project-skills — Set up your project rules',
-      safety: 'Checks first; asks before creating or removing files',
       reads:
         'Your docs, CI checks, roadmap path, and any existing local skills across `.agents/`, `.claude/`, `.cursor/`, `.codex/`, `.gemini/`, and `.github/`.',
       outputs:
@@ -189,25 +187,22 @@
     },
     'plan-roadmap-milestone': {
       title: '/plan-roadmap-milestone — Plan & build a milestone',
-      safety: 'Approval gate + per-phase read-only reviews',
       reads:
         'Milestone `<n>` in your roadmap, `AGENTS.md`, `.agents/project-skills/` overlays, matching local skills, and relevant source files.',
       outputs:
-        'A phased plan awaiting your sign-off, followed by verified code, tests, per-phase reviews, and a final holistic review.',
+        'A phased plan awaiting your sign-off, followed by verified code, tests, per-phase reviews, and a final milestone review.',
       prompt: '`/plan-roadmap-milestone 1` or `/plan @ROADMAP.md 1`',
     },
     'review-changes': {
       title: '/review-changes — Strictly read-only code review',
-      safety: 'Zero file edits or mutating commands',
       reads:
-        'Your uncommitted diff, branch range, or PR together with surrounding callers, tests, `review.md`, and triggered companion audit skills.',
+        'Your uncommitted diff, branch range, or PR together with surrounding callers, tests, `review.md`, and matching local skills.',
       outputs:
         'An `APPROVE` or `CHANGES REQUESTED` verdict grouped into Blockers, Warnings, Suggestions, Nits, and Verification Gaps.',
       prompt: '`/review-changes` or `/review-changes main..HEAD`',
     },
     'content-formatting': {
       title: '/content-formatting — Human-readable docs & copy',
-      safety: 'Protects agent specs & stays read-only on audits',
       reads:
         'Human-facing docs (`README.md`, `CHANGELOG.md`, user guides, release notes, or product pages) and repo spelling conventions.',
       outputs:
@@ -216,7 +211,6 @@
     },
     'prepare-release': {
       title: '/prepare-release — Grounded releases & changelogs',
-      safety: 'Never commits, tags, publishes, or pushes unasked',
       reads:
         'Git commit history since the previous tag, reachable tags, `ROADMAP.md`, release workflows, version files, and `release.md`.',
       outputs:
@@ -231,7 +225,6 @@
       skillExplorer.querySelectorAll('[data-skill-key]'),
     );
     const titleEl = skillExplorer.querySelector('[data-skill-title]');
-    const safetyEl = skillExplorer.querySelector('[data-skill-safety]');
     const readsEl = skillExplorer.querySelector('[data-skill-reads]');
     const outputsEl = skillExplorer.querySelector('[data-skill-outputs]');
     const promptEl = skillExplorer.querySelector('[data-skill-prompt]');
@@ -247,7 +240,6 @@
       });
 
       if (titleEl) titleEl.textContent = info.title;
-      if (safetyEl) safetyEl.textContent = info.safety;
       setRichText(readsEl, info.reads);
       setRichText(outputsEl, info.outputs);
       setRichText(promptEl, info.prompt);
@@ -412,19 +404,19 @@
       why: 'Small, self-contained phases keep every diff focused and make bugs easy to isolate.',
     },
     {
-      title: '03 · Delegate to a fresh read-only review subagent',
-      desc: 'Your agent passes `review-changes`, `.agents/project-skills/review.md`, any path-triggered companion skills, and the phase diff to a read-only reviewer.',
-      why: 'A fresh reviewer checks code without author bias and enforces domain invariants such as Rust safety rules.',
+      title: '03 · Hand off to a fresh read-only reviewer',
+      desc: 'Your agent sends `/review-changes`, your `review.md` overlay (if created), matching local skills, and the phase changes to a reviewer that cannot edit files.',
+      why: 'A fresh reviewer checks code without author bias and enforces project rules such as Rust safety checks.',
     },
     {
       title: '04 · Fix all findings and re-review until APPROVE',
-      desc: 'If the reviewer reports Blockers, Warnings, Suggestions, or Nits, your agent fixes them, re-runs verification, and requests a fresh read-only re-review before moving to the next phase.',
+      desc: 'If the reviewer reports Blockers, Warnings, Suggestions, or Nits, your agent fixes them, re-runs checks, and requests a fresh read-only re-review before moving on.',
       why: 'Issues never pile up across phases — every phase leaves the repository clean before the next begins.',
     },
     {
-      title: '05 · Final holistic review & full verification suite',
-      desc: 'After every phase is approved, your agent runs one final read-only review across the entire milestone diff, executes your full CI suite plus milestone-end QA hooks, and hands back a clean summary.',
-      why: 'Catches cross-phase edge cases, stale roadmap checkboxes, and working-tree leftovers before release.',
+      title: '05 · Final full-milestone review & test suite',
+      desc: 'After every phase is approved, your agent runs one final read-only review across the whole milestone, runs your full test suite plus any milestone-end checks, and hands back a clear summary.',
+      why: 'Catches issues between phases, outdated roadmap checkboxes, and stray files before you release.',
     },
   ];
 
@@ -541,19 +533,30 @@
     }
   }
 
-  if ('IntersectionObserver' in window && sections.length > 0) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: '-20% 0px -65% 0px', threshold: 0 },
-    );
+  if (sections.length > 0) {
+    let ticking = false;
 
-    sections.forEach((sec) => observer.observe(sec));
-    setActiveSection(sections[0].id);
+    function updateActiveSection() {
+      ticking = false;
+      const offset = 160;
+      let activeId = sections[0].id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= offset) {
+          activeId = sec.id;
+        }
+      }
+      setActiveSection(activeId);
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateActiveSection);
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateActiveSection();
   }
 })();

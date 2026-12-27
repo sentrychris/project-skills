@@ -56,7 +56,6 @@
       <div class="wrap">
         <div class="hero-top">
           <div>
-            <p class="eyebrow">Project Skills · Onboarding Guide</p>
             <h1>
               Structured delivery for
               <span class="headline-sweep">AI coding agents.</span>
@@ -720,12 +719,12 @@
         >
           <p class="eyebrow">02 · Inside Project Skills</p>
           <h2 id="project-skills-title">
-            Six focused skills built for any repository.
+            Six focused skills built for any project.
           </h2>
           <p class="section-intro">
-            Project Skills works with any programming language or stack. It does
-            not assume Rust, TypeScript, or Python — instead, each skill reads
-            your project's own docs, checks, and conventions when you run it.
+            Project Skills works with any programming language or stack. Each
+            skill handles one clear job — from drafting your roadmap to
+            reviewing code and preparing a release.
           </p>
 
           <!-- Visualisation 3: Interactive 6-Skill Explorer -->
@@ -849,9 +848,6 @@
                 <h3 data-skill-title>
                   /init-roadmap — Initialise or audit your roadmap
                 </h3>
-                <span class="safety-pill" data-skill-safety
-                  >Never overwrites or rewrites scope silently</span
-                >
               </div>
               <div class="skill-inspector-grid">
                 <div class="inspector-box">
@@ -879,386 +875,35 @@
             </div>
           </div>
 
-          <!-- Visualisation 4: Repository Structure & main vs dist -->
-          <div class="subsection">
-            <h3>How the repository stays clean: <code>main</code> vs <code>dist</code></h3>
-            <p>
-              Project Skills develops on <code>main</code>, where its own
-              roadmap, validation scripts, and this website live. Automated CI
-              publishes only the lightweight runtime files to the
-              <code>dist</code> branch so consuming repositories stay clean.
-            </p>
-
-            <figure class="diagram-frame">
-              <div class="diagram-head">
-                <span class="diagram-title"
-                  >Branch &amp; packaging architecture</span
-                >
-                <span class="diagram-legend">
-                  <span class="legend-item"
-                    ><span
-                      class="legend-swatch"
-                      style="background: #7c7c7c"
-                    ></span
-                    >Development only</span
-                  >
-                  <span class="legend-item"
-                    ><span
-                      class="legend-swatch"
-                      style="background: #f2f2f2"
-                    ></span
-                    >Published consumer payload</span
-                  >
-                </span>
-              </div>
-
-              <div class="diagram-scroll">
-                <svg
-                  class="diagram-svg"
-                  viewBox="0 0 880 265"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  role="img"
-                  aria-label="Diagram showing how CI filters the main development branch into the clean consumer dist branch and GitHub Pages site"
-                >
-                  <!-- main branch container -->
-                  <rect
-                    x="12"
-                    y="16"
-                    width="255"
-                    height="232"
-                    rx="14"
-                    fill="#060606"
-                    stroke="#2f2f2f"
-                    stroke-width="1.5"
-                  />
-                  <text
-                    x="32"
-                    y="44"
-                    fill="#ececec"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="13"
-                    font-weight="500"
-                  >
-                    main (development)
-                  </text>
-                  <line
-                    x1="32"
-                    y1="56"
-                    x2="247"
-                    y2="56"
-                    stroke="#1b1b1b"
-                    stroke-width="1"
-                  />
-
-                  <!-- Runtime files block inside main -->
-                  <rect
-                    x="28"
-                    y="68"
-                    width="223"
-                    height="92"
-                    rx="8"
-                    fill="#171717"
-                    stroke="#929292"
-                    stroke-width="1"
-                  />
-                  <text
-                    x="40"
-                    y="89"
-                    fill="#f2f2f2"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    plugin.json · .claude-plugin/
-                  </text>
-                  <text
-                    x="40"
-                    y="108"
-                    fill="#f2f2f2"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    .cursor-plugin/ · gemini-ext
-                  </text>
-                  <text
-                    x="40"
-                    y="127"
-                    fill="#ececec"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    skills/ (with bundled assets/)
-                  </text>
-                  <text
-                    x="40"
-                    y="146"
-                    fill="#bdbdbd"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    templates/ · assets/ · README
-                  </text>
-
-                  <!-- Dev-only files block inside main -->
-                  <rect
-                    x="28"
-                    y="170"
-                    width="223"
-                    height="64"
-                    rx="8"
-                    fill="#0e0e0e"
-                    stroke="#2f2f2f"
-                    stroke-dasharray="4 3"
-                  />
-                  <text
-                    x="40"
-                    y="191"
-                    fill="#9a9a9a"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    ROADMAP.md · AGENTS.md
-                  </text>
-                  <text
-                    x="40"
-                    y="209"
-                    fill="#9a9a9a"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    .agents/ · scripts/ · .github/
-                  </text>
-                  <text
-                    x="40"
-                    y="225"
-                    fill="#bdbdbd"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    site/ (this onboarding guide)
-                  </text>
-
-                  <!-- Connectors from main to CI -->
-                  <path
-                    d="M267 114 H340"
-                    stroke="#f2f2f2"
-                    stroke-width="2"
-                  />
-                  <polygon points="340,114 332,109 332,119" fill="#f2f2f2" />
-                  <path
-                    d="M267 214 H340"
-                    stroke="#7c7c7c"
-                    stroke-width="1.5"
-                    stroke-dasharray="4 3"
-                  />
-                  <polygon points="340,214 332,209 332,219" fill="#7c7c7c" />
-
-                  <!-- CI Publish Dist box -->
-                  <rect
-                    x="342"
-                    y="66"
-                    width="186"
-                    height="96"
-                    rx="12"
-                    fill="#0e0e0e"
-                    stroke="#bdbdbd"
-                    stroke-width="1.5"
-                  />
-                  <text
-                    x="360"
-                    y="93"
-                    fill="#9a9a9a"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="10"
-                  >
-                    GITHUB ACTIONS
-                  </text>
-                  <text
-                    x="360"
-                    y="115"
-                    fill="#ececec"
-                    font-family="'Geist', system-ui, sans-serif"
-                    font-size="15"
-                    font-weight="500"
-                  >
-                    Validate &amp; Publish
-                  </text>
-                  <text
-                    x="360"
-                    y="136"
-                    fill="#bdbdbd"
-                    font-family="'Geist', system-ui, sans-serif"
-                    font-size="12"
-                  >
-                    Checks manifests, links,
-                  </text>
-                  <text
-                    x="360"
-                    y="152"
-                    fill="#bdbdbd"
-                    font-family="'Geist', system-ui, sans-serif"
-                    font-size="12"
-                  >
-                    and copies runtime files only
-                  </text>
-
-                  <!-- CI Pages box -->
-                  <rect
-                    x="342"
-                    y="180"
-                    width="186"
-                    height="68"
-                    rx="12"
-                    fill="#0e0e0e"
-                    stroke="#2f2f2f"
-                    stroke-width="1.5"
-                  />
-                  <text
-                    x="360"
-                    y="204"
-                    fill="#9a9a9a"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="10"
-                  >
-                    GITHUB ACTIONS
-                  </text>
-                  <text
-                    x="360"
-                    y="226"
-                    fill="#ececec"
-                    font-family="'Geist', system-ui, sans-serif"
-                    font-size="14"
-                    font-weight="500"
-                  >
-                    Deploy GitHub Pages
-                  </text>
-
-                  <!-- Connectors from CI to outputs -->
-                  <path
-                    d="M528 114 H598"
-                    stroke="#f2f2f2"
-                    stroke-width="2"
-                  />
-                  <polygon points="598,114 590,109 590,119" fill="#f2f2f2" />
-                  <path
-                    d="M528 214 H598"
-                    stroke="#929292"
-                    stroke-width="1.5"
-                  />
-                  <polygon points="598,214 590,209 590,219" fill="#929292" />
-
-                  <!-- dist branch output -->
-                  <rect
-                    x="600"
-                    y="38"
-                    width="268"
-                    height="130"
-                    rx="14"
-                    fill="#171717"
-                    stroke="#f2f2f2"
-                    stroke-width="1.75"
-                  />
-                  <circle cx="622" cy="64" r="5" fill="#f2f2f2" />
-                  <text
-                    x="636"
-                    y="68"
-                    fill="#f2f2f2"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="13"
-                    font-weight="500"
-                  >
-                    dist (clean consumer)
-                  </text>
-                  <text
-                    x="620"
-                    y="96"
-                    fill="#bdbdbd"
-                    font-family="'Geist', system-ui, sans-serif"
-                    font-size="13"
-                  >
-                    Only manifests, skills/, assets/,
-                  </text>
-                  <text
-                    x="620"
-                    y="115"
-                    fill="#bdbdbd"
-                    font-family="'Geist', system-ui, sans-serif"
-                    font-size="13"
-                  >
-                    templates/, README, and LICENSE.
-                  </text>
-                  <text
-                    x="620"
-                    y="147"
-                    fill="#9a9a9a"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    Safe for submodules &amp; extensions
-                  </text>
-
-                  <!-- GitHub Pages output -->
-                  <rect
-                    x="600"
-                    y="180"
-                    width="268"
-                    height="68"
-                    rx="14"
-                    fill="#060606"
-                    stroke="#7c7c7c"
-                    stroke-width="1.5"
-                  />
-                  <text
-                    x="620"
-                    y="206"
-                    fill="#ececec"
-                    font-family="'Geist', system-ui, sans-serif"
-                    font-size="15"
-                    font-weight="500"
-                  >
-                    Onboarding website
-                  </text>
-                  <text
-                    x="620"
-                    y="229"
-                    fill="#9a9a9a"
-                    font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
-                  >
-                    Published live from site/
-                  </text>
-                </svg>
-              </div>
-              <figcaption class="caption">
-                Git-based installs track the <code>dist</code> branch so
-                Project Skills' own dev files and website never enter your
-                repository.
-              </figcaption>
-            </figure>
-          </div>
+          <p class="note">
+            <strong>How do these generic skills learn your project's own rules?</strong>
+            They stay reusable on purpose. Section 03 shows how you add
+            project-specific rules — such as Rust safety checks or your test
+            commands — using <strong>project overlays</strong> and
+            <strong>local skills</strong>.
+          </p>
         </section>
 
         <!-- ================================================================
              SECTION 03: CORE SKILLS VS OVERLAYS VS LOCAL SKILLS
              ================================================================ -->
         <section class="section" id="overlays" aria-labelledby="overlays-title">
-          <p class="eyebrow">03 · Customisation Architecture</p>
+          <p class="eyebrow">03 · Customising for Your Project</p>
           <h2 id="overlays-title">
-            Core skills, overlays, and local skills — how they differ.
+            Core skills, project overlays, and local skills.
           </h2>
           <p class="section-intro">
-            An <strong>overlay</strong> is a short Markdown file in your
-            repository that teaches Project Skills about your project — such as
-            which tests to run or which code checks matter most. Your agent can
-            create overlays for you during setup, keeping your custom rules
-            separate from Project Skills itself across three clear layers.
+            Project Skills gives you six shared workflows that behave the same
+            way in every repository. When a project needs its own rules or extra
+            jobs, three separate pieces work together — each with one clear
+            purpose.
           </p>
 
-          <!-- Visualisation 5: Three-Layer Architecture Stack + Safety Precedence Rail -->
+          <!-- Visualisation: Concrete /review-changes Example -->
           <figure class="diagram-frame">
             <div class="diagram-head">
               <span class="diagram-title"
-                >Three-layer model &amp; safety precedence</span
+                >One real example · How /review-changes combines all three</span
               >
               <span class="diagram-legend">
                 <span class="legend-item"
@@ -1266,21 +911,21 @@
                     class="legend-swatch"
                     style="background: #f2f2f2"
                   ></span
-                  >Shared workflow mechanics</span
+                  >Shared process</span
                 >
                 <span class="legend-item"
                   ><span
                     class="legend-swatch"
                     style="background: #bdbdbd"
                   ></span
-                  >Repo rules &amp; triggers</span
+                  >Your repo rules</span
                 >
                 <span class="legend-item"
                   ><span
                     class="legend-swatch"
                     style="background: #7c7c7c"
                   ></span
-                  >Specialist repo runbooks</span
+                  >Standalone project skill</span
                 >
               </span>
             </div>
@@ -1288,369 +933,375 @@
             <div class="diagram-scroll">
               <svg
                 class="diagram-svg"
-                viewBox="0 0 880 350"
+                viewBox="0 0 880 282"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 role="img"
-                aria-label="Three-layer stack showing Core Plugin Skills at the foundation, Project Overlays in the middle, and Local Companion Skills at the top, guarded by a Safety Precedence rail"
+                aria-label="Concrete example showing how the core /review-changes skill, an optional review.md project overlay, and a standalone local security-audit skill combine during one review"
               >
-                <!-- Left vertical Safety Precedence Rail -->
+                <!-- Column 1: Core skill -->
                 <rect
                   x="14"
-                  y="20"
-                  width="180"
-                  height="310"
+                  y="14"
+                  width="266"
+                  height="168"
                   rx="14"
-                  fill="#060606"
+                  fill="#0e0e0e"
                   stroke="#f2f2f2"
-                  stroke-width="1.5"
+                  stroke-width="1.6"
                 />
                 <text
                   x="32"
-                  y="48"
+                  y="40"
                   fill="#f2f2f2"
                   font-family="'Geist Mono', ui-monospace, monospace"
-                  font-size="11"
-                  font-weight="500"
+                  font-size="10.5"
                 >
-                  SAFETY ALWAYS WINS
-                </text>
-                <line
-                  x1="32"
-                  y1="62"
-                  x2="176"
-                  y2="62"
-                  stroke="#2f2f2f"
-                  stroke-width="1"
-                />
-                <text
-                  x="32"
-                  y="88"
-                  fill="#ececec"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="13"
-                  font-weight="500"
-                >
-                  Core guarantees:
+                  1 · CORE SKILL (INCLUDED)
                 </text>
                 <text
                   x="32"
-                  y="114"
-                  fill="#bdbdbd"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  • Read-only reviews
-                </text>
-                <text
-                  x="32"
-                  y="136"
-                  fill="#bdbdbd"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  • Approval gates before
-                </text>
-                <text
-                  x="42"
-                  y="153"
-                  fill="#bdbdbd"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  editing or retiring files
-                </text>
-                <text
-                  x="32"
-                  y="177"
-                  fill="#bdbdbd"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  • Four-tier verdict rubric
-                </text>
-                <text
-                  x="32"
-                  y="199"
-                  fill="#bdbdbd"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  • Never commits, tags,
-                </text>
-                <text
-                  x="42"
-                  y="216"
-                  fill="#bdbdbd"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  or pushes unasked
-                </text>
-                <line
-                  x1="32"
-                  y1="240"
-                  x2="176"
-                  y2="240"
-                  stroke="#2f2f2f"
-                  stroke-width="1"
-                />
-                <text
-                  x="32"
-                  y="264"
-                  fill="#9a9a9a"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  Overlays and local skills
-                </text>
-                <text
-                  x="32"
-                  y="282"
-                  fill="#9a9a9a"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  add domain depth without
-                </text>
-                <text
-                  x="32"
-                  y="300"
-                  fill="#9a9a9a"
-                  font-family="'Geist', system-ui, sans-serif"
-                  font-size="12"
-                >
-                  weakening these rules.
-                </text>
-
-                <!-- Horizontal connectors from safety rail -->
-                <line
-                  x1="194"
-                  y1="70"
-                  x2="232"
-                  y2="70"
-                  stroke="#7c7c7c"
-                  stroke-width="1.5"
-                />
-                <line
-                  x1="194"
-                  y1="175"
-                  x2="232"
-                  y2="175"
-                  stroke="#bdbdbd"
-                  stroke-width="1.5"
-                />
-                <line
-                  x1="194"
-                  y1="280"
-                  x2="232"
-                  y2="280"
-                  stroke="#f2f2f2"
-                  stroke-width="2"
-                />
-
-                <!-- Layer 3 (Top): Local Companion Skills -->
-                <rect
-                  x="232"
-                  y="20"
-                  width="634"
-                  height="94"
-                  rx="14"
-                  fill="#060606"
-                  stroke="#7c7c7c"
-                  stroke-width="1.5"
-                />
-                <text
-                  x="256"
-                  y="46"
-                  fill="#9a9a9a"
-                  font-family="'Geist Mono', ui-monospace, monospace"
-                  font-size="11"
-                >
-                  LAYER 3 · LOCAL SKILLS (.agents/skills/, .claude/skills/, etc.)
-                </text>
-                <text
-                  x="256"
-                  y="71"
+                  y="65"
                   fill="#ececec"
                   font-family="'Geist', system-ui, sans-serif"
                   font-size="16"
                   font-weight="500"
                 >
-                  Standalone specialist runbooks
+                  /review-changes
                 </text>
                 <text
-                  x="256"
-                  y="95"
+                  x="32"
+                  y="90"
                   fill="#bdbdbd"
                   font-family="'Geist', system-ui, sans-serif"
-                  font-size="13"
+                  font-size="12.5"
                 >
-                  Domain security audits, E2E smoke tests, local deploy scripts, or site syncs. Stay directly invokable.
+                  • Runs git diff &amp; reads nearby code
+                </text>
+                <text
+                  x="32"
+                  y="110"
+                  fill="#bdbdbd"
+                  font-family="'Geist', system-ui, sans-serif"
+                  font-size="12.5"
+                >
+                  • Never edits files or runs fixes
+                </text>
+                <text
+                  x="32"
+                  y="130"
+                  fill="#bdbdbd"
+                  font-family="'Geist', system-ui, sans-serif"
+                  font-size="12.5"
+                >
+                  • Grades issues: Blockers → Nits
+                </text>
+                <text
+                  x="32"
+                  y="164"
+                  fill="#9a9a9a"
+                  font-family="'Geist Mono', ui-monospace, monospace"
+                  font-size="10.5"
+                >
+                  Same in every project
                 </text>
 
-                <!-- Vertical connection arrow 3 -> 2 -->
-                <line
-                  x1="549"
-                  y1="114"
-                  x2="549"
-                  y2="128"
-                  stroke="#bdbdbd"
-                  stroke-width="1.5"
-                />
+                <!-- Plus 1 -->
+                <circle cx="298" cy="98" r="12" fill="#171717" stroke="#2f2f2f" />
+                <text
+                  x="298"
+                  y="103"
+                  fill="#ececec"
+                  font-family="'Geist Mono', ui-monospace, monospace"
+                  font-size="15"
+                  text-anchor="middle"
+                >
+                  +
+                </text>
 
-                <!-- Layer 2 (Middle): Project Overlays -->
+                <!-- Column 2: Project overlay -->
                 <rect
-                  x="232"
-                  y="128"
-                  width="634"
-                  height="94"
+                  x="316"
+                  y="14"
+                  width="256"
+                  height="168"
                   rx="14"
                   fill="#171717"
                   stroke="#bdbdbd"
                   stroke-width="1.5"
                 />
                 <text
-                  x="256"
-                  y="154"
+                  x="334"
+                  y="40"
                   fill="#bdbdbd"
                   font-family="'Geist Mono', ui-monospace, monospace"
-                  font-size="11"
+                  font-size="10.5"
                 >
-                  LAYER 2 · PROJECT OVERLAYS (.agents/project-skills/*.md)
+                  2 · PROJECT OVERLAY (OPTIONAL)
                 </text>
                 <text
-                  x="256"
-                  y="179"
+                  x="334"
+                  y="65"
                   fill="#ececec"
                   font-family="'Geist', system-ui, sans-serif"
                   font-size="16"
                   font-weight="500"
                 >
-                  Four optional per-workflow adapters
+                  review.md
                 </text>
                 <text
-                  x="256"
-                  y="203"
+                  x="334"
+                  y="90"
                   fill="#bdbdbd"
                   font-family="'Geist', system-ui, sans-serif"
-                  font-size="13"
+                  font-size="12.5"
                 >
-                  config.md · review.md · plan.md · release.md — inject your invariants, CI checks, and skill triggers.
+                  • Flag unwrap() on network input
+                </text>
+                <text
+                  x="334"
+                  y="110"
+                  fill="#bdbdbd"
+                  font-family="'Geist', system-ui, sans-serif"
+                  font-size="12.5"
+                >
+                  • Check // SAFETY: on unsafe code
+                </text>
+                <text
+                  x="334"
+                  y="130"
+                  fill="#bdbdbd"
+                  font-family="'Geist', system-ui, sans-serif"
+                  font-size="12.5"
+                >
+                  • Link security skill for crypto/
+                </text>
+                <text
+                  x="334"
+                  y="164"
+                  fill="#9a9a9a"
+                  font-family="'Geist Mono', ui-monospace, monospace"
+                  font-size="10.5"
+                >
+                  .agents/project-skills/review.md
                 </text>
 
-                <!-- Vertical connection arrow 2 -> 1 -->
-                <line
-                  x1="549"
-                  y1="222"
-                  x2="549"
-                  y2="236"
-                  stroke="#f2f2f2"
-                  stroke-width="1.75"
-                />
+                <!-- Plus 2 -->
+                <circle cx="590" cy="98" r="12" fill="#171717" stroke="#2f2f2f" />
+                <text
+                  x="590"
+                  y="103"
+                  fill="#ececec"
+                  font-family="'Geist Mono', ui-monospace, monospace"
+                  font-size="15"
+                  text-anchor="middle"
+                >
+                  +
+                </text>
 
-                <!-- Layer 1 (Foundation): Core Project Skills -->
+                <!-- Column 3: Local skill -->
                 <rect
-                  x="232"
-                  y="236"
-                  width="634"
-                  height="94"
+                  x="608"
+                  y="14"
+                  width="258"
+                  height="168"
                   rx="14"
-                  fill="#0e0e0e"
-                  stroke="#f2f2f2"
-                  stroke-width="1.75"
+                  fill="#060606"
+                  stroke="#7c7c7c"
+                  stroke-width="1.5"
                 />
                 <text
-                  x="256"
-                  y="262"
-                  fill="#f2f2f2"
+                  x="626"
+                  y="40"
+                  fill="#9a9a9a"
                   font-family="'Geist Mono', ui-monospace, monospace"
-                  font-size="11"
+                  font-size="10.5"
                 >
-                  LAYER 1 · CORE PLUGIN (project-skills on dist)
+                  3 · LOCAL SKILL (STANDALONE)
                 </text>
                 <text
-                  x="256"
-                  y="287"
+                  x="626"
+                  y="65"
                   fill="#ececec"
                   font-family="'Geist', system-ui, sans-serif"
                   font-size="16"
                   font-weight="500"
                 >
-                  Reusable delivery engine across all your projects
+                  /security-audit
                 </text>
                 <text
-                  x="256"
-                  y="311"
+                  x="626"
+                  y="90"
                   fill="#bdbdbd"
                   font-family="'Geist', system-ui, sans-serif"
-                  font-size="13"
+                  font-size="12.5"
                 >
-                  Owns the six workflow skills, phased execution loops, read-only review sandbox, and approval gates.
+                  • Your own specialist command
+                </text>
+                <text
+                  x="626"
+                  y="110"
+                  fill="#bdbdbd"
+                  font-family="'Geist', system-ui, sans-serif"
+                  font-size="12.5"
+                >
+                  • Run directly whenever you want
+                </text>
+                <text
+                  x="626"
+                  y="130"
+                  fill="#bdbdbd"
+                  font-family="'Geist', system-ui, sans-serif"
+                  font-size="12.5"
+                >
+                  • Auto-triggered by review.md
+                </text>
+                <text
+                  x="626"
+                  y="164"
+                  fill="#9a9a9a"
+                  font-family="'Geist Mono', ui-monospace, monospace"
+                  font-size="10.5"
+                >
+                  .agents/skills/security-audit/
+                </text>
+
+                <!-- Merge lines into bottom bar -->
+                <path
+                  d="M147 182 V202 H737 V182 M444 182 V216"
+                  stroke="#929292"
+                  stroke-width="1.5"
+                />
+                <polygon points="444,218 439,210 449,210" fill="#f2f2f2" />
+
+                <!-- Result bar -->
+                <rect
+                  x="14"
+                  y="218"
+                  width="852"
+                  height="50"
+                  rx="12"
+                  fill="#171717"
+                  stroke="#f2f2f2"
+                  stroke-width="1.4"
+                />
+                <text
+                  x="440"
+                  y="248"
+                  fill="#ececec"
+                  font-family="'Geist', system-ui, sans-serif"
+                  font-size="13.5"
+                  text-anchor="middle"
+                >
+                  One read-only review that checks Git changes, Rust safety rules, and crypto checks — without editing files.
                 </text>
               </svg>
             </div>
             <figcaption class="caption">
-              Project overlays live outside the plugin folder, so pulling
-              upstream updates to Project Skills never overwrites your
-              repository rules.
+              Core skills supply the repeatable process, overlays add your
+              project's rules to that process, and local skills handle separate
+              specialist jobs.
             </figcaption>
           </figure>
 
-          <!-- Comparison Table -->
+          <!-- Direct answers to the two most common questions -->
+          <div class="grid-2">
+            <article class="card card-raised">
+              <span class="card-tag">Common question 01</span>
+              <h3>Do project overlays exist automatically?</h3>
+              <p>
+                <strong>No.</strong> Installing Project Skills gives you only
+                the six core skills. Overlays are optional files that you — or
+                your agent via <code>/configure-project-skills</code> — create
+                inside your own repository under
+                <code>.agents/project-skills/</code> only when your project
+                needs custom rules.
+              </p>
+              <p>
+                Because overlays live in your repository rather than inside the
+                plugin, updating Project Skills never overwrites your rules.
+              </p>
+            </article>
+            <article class="card card-raised">
+              <span class="card-tag">Common question 02</span>
+              <h3>Why have local skills if we have overlays?</h3>
+              <p>
+                <strong>An overlay cannot run on its own.</strong> You never
+                type <code>/review.md</code> — it only tunes how
+                <code>/review-changes</code> behaves in this repository.
+              </p>
+              <p>
+                A <strong>local skill</strong> is your own standalone command
+                for a job that Project Skills does not cover — such as taking
+                screenshots, deploying locally, or syncing your website. You can
+                run it directly anytime, or point an overlay at it so it runs at
+                the right stage.
+              </p>
+            </article>
+          </div>
+
+          <!-- Quick "Which one do I need?" decision table -->
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Layer</th>
+                  <th scope="col">If you want to...</th>
+                  <th scope="col">Use a...</th>
                   <th scope="col">Where it lives</th>
-                  <th scope="col">What you put there</th>
-                  <th scope="col">Updates with plugin?</th>
+                  <th scope="col">Real example</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Core skills</th>
-                  <td>Plugin install (<code>dist</code>)</td>
+                  <th scope="row">Run a standard delivery step</th>
+                  <td><strong>Core skill</strong> (included)</td>
+                  <td>Installed plugin</td>
                   <td>
-                    The six reusable workflows that work identically in every
-                    repository.
+                    <code>/init-roadmap</code>,
+                    <code>/plan-roadmap-milestone</code>,
+                    <code>/review-changes</code>
                   </td>
-                  <td>Yes — pulls cleanly from upstream.</td>
                 </tr>
                 <tr>
-                  <th scope="row">Project overlays</th>
+                  <th scope="row">Add repo rules to a core skill</th>
+                  <td><strong>Project overlay</strong> (optional)</td>
                   <td><code>.agents/project-skills/</code></td>
                   <td>
-                    Your roadmap path, test commands, project-specific review
-                    rules, and triggers for local skills.
+                    <code>review.md</code> adding Rust checks;
+                    <code>config.md</code> listing <code>cargo test</code>
                   </td>
-                  <td>No — tracked directly in your repo.</td>
                 </tr>
                 <tr>
-                  <th scope="row">Local skills</th>
+                  <th scope="row">Run a separate project-specific job</th>
+                  <td><strong>Local skill</strong> (optional)</td>
+                  <td><code>.agents/skills/</code>, <code>.claude/skills/</code></td>
                   <td>
-                    <code>.agents/skills/</code>, <code>.claude/skills/</code>,
-                    etc.
+                    <code>/security-audit</code>,
+                    <code>/deploy-local</code>,
+                    <code>/site-sync</code>
                   </td>
-                  <td>
-                    Repo-specific tasks such as E2E QA runbooks, deployment
-                    scripts, or domain audits.
-                  </td>
-                  <td>No — owned and invoked in your repo.</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
+          <p class="note">
+            <strong>Safety rules always win:</strong> Overlays and local skills
+            add your project's own checks, but they can never turn off Project
+            Skills' core safeguards. Even if a local skill mentions running
+            tests or formatting code, <code>/review-changes</code> still refuses
+            to edit files and lists those checks under
+            <strong>Verification Gaps</strong> instead.
+          </p>
+
           <!-- Interactive Overlay Explorer -->
           <div class="subsection">
-            <h3>What goes inside each overlay file</h3>
+            <h3>The four optional overlay files</h3>
             <p>
-              All four files under <code>.agents/project-skills/</code> are
-              optional. Create only the files that add real project-specific
-              rules — for example, checking Rust safety invariants during code
-              review.
+              You do not need all four files under
+              <code>.agents/project-skills/</code> — and you do not have to
+              write them by hand. Your agent can create only the files that add
+              real value for your repository.
             </p>
 
             <div data-tabs="overlays">
@@ -1850,18 +1501,18 @@ cargo test --workspace
 
           <!-- Visualisation 6: Local Skill Triage Decision Tree -->
           <div class="subsection">
-            <h3>How existing local skills are handled cleanly</h3>
+            <h3>Already have local skills in an existing project?</h3>
             <p>
               When you add Project Skills to an existing repository,
               <code>/configure-project-skills</code> inspects your local skill
-              folders read-only and sorts each repo-authored skill into one of
-              three buckets before asking for approval.
+              folders without editing anything, sorts each skill into one of
+              three simple buckets, and asks before making any changes.
             </p>
 
             <figure class="diagram-frame">
               <div class="diagram-head">
                 <span class="diagram-title"
-                  >Local skill triage · /configure-project-skills</span
+                  >How /configure-project-skills sorts existing local skills</span
                 >
                 <span class="diagram-legend">
                   <span class="legend-item"
@@ -1869,7 +1520,7 @@ cargo test --workspace
                       class="legend-swatch"
                       style="background: #f2f2f2"
                     ></span
-                    >Approval required before edits</span
+                    >Asks before making changes</span
                   >
                 </span>
               </div>
@@ -1961,7 +1612,7 @@ cargo test --workspace
                     font-size="14"
                     font-weight="500"
                   >
-                    Overlapping workflow
+                    Does the same job
                   </text>
                   <text
                     x="322"
@@ -2007,9 +1658,9 @@ cargo test --workspace
                     y="38"
                     fill="#f2f2f2"
                     font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
+                    font-size="10.5"
                   >
-                    EXTRACT &amp; RETIRE (RECOMMENDED)
+                    MOVE RULES TO OVERLAY &amp; RETIRE
                   </text>
                   <text
                     x="584"
@@ -2018,7 +1669,7 @@ cargo test --workspace
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12.5"
                   >
-                    Move unique rules into overlays and retire the
+                    Copy unique rules into an overlay and retire the
                   </text>
                   <text
                     x="584"
@@ -2027,10 +1678,10 @@ cargo test --workspace
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12"
                   >
-                    duplicate wrapper (or Bridge for other agents).
+                    duplicate skill (or bridge it for other tools).
                   </text>
 
-                  <!-- Branch 2: Companion / Hook -->
+                  <!-- Branch 2: Specialist skill -->
                   <rect
                     x="304"
                     y="107"
@@ -2049,7 +1700,7 @@ cargo test --workspace
                     font-size="14"
                     font-weight="500"
                   >
-                    Companion / hook skill
+                    Specialist project skill
                   </text>
                   <text
                     x="322"
@@ -2095,9 +1746,9 @@ cargo test --workspace
                     y="131"
                     fill="#bdbdbd"
                     font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
+                    font-size="10.5"
                   >
-                    KEEP STANDALONE + WIRE TRIGGER
+                    KEEP STANDALONE + LINK IT
                   </text>
                   <text
                     x="584"
@@ -2106,7 +1757,7 @@ cargo test --workspace
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12.5"
                   >
-                    Keep the skill untouched and wire its path or
+                    Keep it as its own command and link it in
                   </text>
                   <text
                     x="584"
@@ -2115,7 +1766,7 @@ cargo test --workspace
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12"
                   >
-                    stage trigger in review.md, plan.md, or release.md.
+                    review.md, plan.md, or release.md when needed.
                   </text>
 
                   <!-- Branch 3: Unrelated -->
@@ -2137,7 +1788,7 @@ cargo test --workspace
                     font-size="14"
                     font-weight="500"
                   >
-                    Unrelated standalone
+                    Unrelated helper
                   </text>
                   <text
                     x="322"
@@ -2183,9 +1834,9 @@ cargo test --workspace
                     y="224"
                     fill="#9a9a9a"
                     font-family="'Geist Mono', ui-monospace, monospace"
-                    font-size="11"
+                    font-size="10.5"
                   >
-                    LEAVE UNTOUCHED
+                    LEAVE IT ALONE
                   </text>
                   <text
                     x="584"
@@ -2194,7 +1845,7 @@ cargo test --workspace
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12.5"
                   >
-                    Never moved, edited, or wired into your delivery
+                    Never moved, edited, or linked into your
                   </text>
                   <text
                     x="584"
@@ -2208,9 +1859,9 @@ cargo test --workspace
                 </svg>
               </div>
               <figcaption class="caption">
-                Workspace skills shadow plugin skills when names match, so
-                Extract &amp; Retire prevents accidental collisions while
-                preserving your domain rules.
+                Local skills with the same name override installed plugins, so
+                retiring duplicate wrappers keeps Project Skills working cleanly
+                while preserving your project's own rules.
               </figcaption>
             </figure>
           </div>
@@ -2425,22 +2076,30 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                 </div>
               </div>
             </div>
+            <p class="note">
+              <strong>Why install commands mention <code>dist</code>:</strong>
+              Project Skills keeps its own roadmap, tests, and this website on
+              <code>main</code>, while automated CI publishes only the skills
+              and plugin manifests to <code>dist</code>. Tracking
+              <code>dist</code> keeps those extra files out of your repository.
+            </p>
           </div>
 
-          <!-- Visualisation 7: Runtime Discovery & Read-Only Subagent Propagation -->
+          <!-- Visualisation: Automatic Review Handoff -->
           <div class="subsection">
-            <h3>How overlays and local skills wire into reviews automatically</h3>
+            <h3>What happens automatically when a review runs</h3>
             <p>
-              Whenever a milestone phase or release diff is ready for review,
-              your parent agent gathers your overlays and triggered companion
-              skills, then passes them across a read-only boundary to a fresh
-              review subagent.
+              Whenever a milestone phase or release is ready to check, your main
+              agent gathers your overlays and matching local skills, then hands
+              them to a fresh reviewer that cannot edit files. Even if you have
+              not created overlays yet, your agent still looks for relevant
+              local skills automatically.
             </p>
 
             <figure class="diagram-frame">
               <div class="diagram-head">
                 <span class="diagram-title"
-                  >Two-tier discovery &amp; read-only subagent handoff</span
+                  >Automatic handoff to a fresh read-only reviewer</span
                 >
                 <span class="diagram-legend">
                   <span class="legend-item"
@@ -2448,7 +2107,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                       class="legend-swatch"
                       style="background: #f2f2f2"
                     ></span
-                    >Read-only sandbox</span
+                    >Cannot edit files</span
                   >
                 </span>
               </div>
@@ -2460,7 +2119,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                   role="img"
-                  aria-label="Diagram showing how the parent agent gathers overlays and triggered companion skills and hands them to a fresh read-only review subagent"
+                  aria-label="Diagram showing how your main agent gathers your overlays and matching local skills and hands them to a fresh read-only reviewer"
                 >
                   <!-- Left column: Context sources -->
                   <rect
@@ -2480,7 +2139,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist Mono', ui-monospace, monospace"
                     font-size="10.5"
                   >
-                    TIER 1 · OVERLAYS
+                    PROJECT OVERLAYS
                   </text>
                   <text
                     x="32"
@@ -2509,7 +2168,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist Mono', ui-monospace, monospace"
                     font-size="10.5"
                   >
-                    COMPANION SKILLS
+                    LOCAL SKILLS
                   </text>
                   <text
                     x="32"
@@ -2518,7 +2177,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12.5"
                   >
-                    Triggered by touched paths
+                    Matched to changed files
                   </text>
                   <text
                     x="32"
@@ -2527,7 +2186,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="11"
                   >
-                    (or Tier-2 local fallback)
+                    (auto-found if no overlay exists)
                   </text>
 
                   <rect
@@ -2547,7 +2206,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist Mono', ui-monospace, monospace"
                     font-size="10.5"
                   >
-                    SCOPE &amp; ROADMAP
+                    CHANGES &amp; ROADMAP
                   </text>
                   <text
                     x="32"
@@ -2567,7 +2226,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                   />
                   <polygon points="320,138 312,133 312,143" fill="#ececec" />
 
-                  <!-- Middle: Parent agent -->
+                  <!-- Middle: Main agent -->
                   <rect
                     x="322"
                     y="76"
@@ -2585,7 +2244,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist Mono', ui-monospace, monospace"
                     font-size="10.5"
                   >
-                    PARENT AGENT
+                    YOUR MAIN AGENT
                   </text>
                   <text
                     x="340"
@@ -2595,7 +2254,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-size="15"
                     font-weight="500"
                   >
-                    Assembles handoff
+                    Hands over context
                   </text>
                   <text
                     x="340"
@@ -2604,7 +2263,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12"
                   >
-                    Forwards rubric, overlays,
+                    Sends checklist, overlays,
                   </text>
                   <text
                     x="340"
@@ -2613,7 +2272,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12"
                   >
-                    companion skills &amp; diff
+                    local skills &amp; changed files
                   </text>
                   <text
                     x="340"
@@ -2622,7 +2281,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="11"
                   >
-                    (falls back in-context if needed)
+                    (reviews directly if no subagents)
                   </text>
 
                   <!-- Forward arrow across Read-Only Sandbox Boundary -->
@@ -2696,7 +2355,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist Mono', ui-monospace, monospace"
                     font-size="11"
                   >
-                    FRESH REVIEW SUBAGENT
+                    FRESH REVIEWER
                   </text>
                   <text
                     x="616"
@@ -2715,7 +2374,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12.5"
                   >
-                    Inspects code without author bias.
+                    Checks code with fresh eyes.
                   </text>
                   <text
                     x="616"
@@ -2724,7 +2383,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     font-family="'Geist', system-ui, sans-serif"
                     font-size="12.5"
                   >
-                    Cannot edit files or run mutations.
+                    Cannot edit files or run fixes.
                   </text>
                   <line
                     x1="616"
@@ -2755,8 +2414,8 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                 </svg>
               </div>
               <figcaption class="caption">
-                Fresh review subagents catch issues without author bias while
-                still applying your repository's exact domain checks.
+                A separate read-only reviewer checks changes with fresh eyes
+                while still enforcing your project's exact rules.
               </figcaption>
             </figure>
           </div>
@@ -2911,10 +2570,10 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     <span class="actor-pill is-gate">Human approval gate</span>
                   </div>
                   <p>
-                    Review the phases, touched files, invariants, and test
+                    Review the phases, touched files, project checks, and test
                     plan. Once you confirm, your agent builds one phase at a
-                    time — running verification and a read-only review loop
-                    until every phase and the final holistic review return
+                    time — running tests and a read-only review loop until every
+                    phase and the final milestone review return
                     <code>APPROVE</code>.
                   </p>
                 </div>
@@ -2986,7 +2645,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     type="button"
                     data-loop-step="4"
                   >
-                    5. Final Holistic Review
+                    5. Final Milestone Review
                   </button>
                 </div>
 
@@ -3344,7 +3003,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                       font-size="14"
                       font-weight="500"
                     >
-                      Holistic Review
+                      Final Review
                     </text>
                     <text
                       x="708"
