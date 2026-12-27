@@ -725,16 +725,15 @@
       },
       {
         stepIndex: 2,
-        coachTag: 'Step 3 of 6 · Define Milestone 1',
-        coachTitle: 'Initialise your project roadmap',
+        coachTag: 'Step 3 of 6 · Start your roadmap',
+        coachTitle: 'Just run /init-roadmap',
         coachDesc:
-          'Run /init-roadmap with your first goals. Your agent copies the starter layout from the skill’s assets/ folder, fills in real paths, and confirms before saving.',
+          'You do not need a roadmap written yet. Run /init-roadmap — your agent inspects your repo folders and asks what you want to build so you can shape it together.',
         actionLabel: 'Send /init-roadmap →',
-        prompt:
-          '/init-roadmap — Milestone 1: encrypted packet parser and CLI status command.',
-        runningStatus: 'Drafting ROADMAP.md…',
-        doneStatus: 'Roadmap PASS ✓',
-        doneMode: 'ok',
+        prompt: '/init-roadmap',
+        runningStatus: 'Inspecting repository…',
+        doneStatus: 'Waiting for your goals',
+        doneMode: 'gate',
         layers: {
           core: 'Core: /init-roadmap',
           overlay: 'Overlay: config.md',
@@ -755,14 +754,62 @@
                 outcome: 'layers: net, cli',
               },
               {
+                verb: 'CHECK',
+                target: 'ROADMAP.md',
+                outcome: 'not found (scaffold mode)',
+              },
+            ],
+          },
+          {
+            type: 'agent',
+            paragraphs: [
+              'I inspected your repository (`crates/net`, `crates/cli`) and found no `ROADMAP.md` yet.',
+              '**What are your goals for the first few milestones?** Share a rough outline and we will turn it into a numbered roadmap before I save anything.',
+            ],
+          },
+        ],
+      },
+      {
+        stepIndex: 2,
+        isGateStep: true,
+        coachTag: 'Step 3 of 6 · Shape your roadmap',
+        coachTitle: 'Share your goals to generate ROADMAP.md',
+        coachDesc:
+          'Reply in plain English with your priorities. Your agent uses the starter template in assets/ to draft a 3-milestone ROADMAP.md, shows it to you, and saves it once confirmed.',
+        actionLabel: 'Share goals & create roadmap →',
+        prompt:
+          "Let's plan 3 milestones: 1) encrypted packet parser & CLI status, 2) auto-reconnect & session resume, 3) signed release binaries.",
+        runningStatus: 'Drafting & verifying ROADMAP.md…',
+        doneStatus: 'Roadmap PASS ✓',
+        doneMode: 'ok',
+        layers: {
+          core: 'Core: /init-roadmap',
+          overlay: 'Overlay: config.md',
+        },
+        events: [
+          {
+            type: 'trace',
+            rows: [
+              {
                 verb: 'ASSET',
                 target: 'init-roadmap/assets/ROADMAP.md',
                 outcome: 'starter template',
               },
               {
+                verb: 'DRAFT',
+                target: '3 milestones · real crate layers',
+                outcome: '0 placeholders',
+              },
+              {
                 verb: 'WRITE',
-                target: 'ROADMAP.md (Milestone 1)',
-                outcome: 'audit PASS ✓',
+                target: 'ROADMAP.md',
+                outcome: 'confirmed & saved ✓',
+                ok: true,
+              },
+              {
+                verb: 'AUDIT',
+                target: 'ROADMAP.md contract check',
+                outcome: 'PASS ✓',
                 ok: true,
               },
             ],
@@ -770,8 +817,39 @@
           {
             type: 'agent',
             paragraphs: [
-              'Created `ROADMAP.md` from your actual `crates/` layout with two Milestone 1 checkboxes (`[ ]`) and zero placeholders. Ready whenever you want to plan Milestone 1.',
+              'Generated and verified `ROADMAP.md` from our discussion:',
             ],
+            roadmap: {
+              file: 'ROADMAP.md · my-rust-app (v0.1.0)',
+              status: 'PASS ✓',
+              milestones: [
+                {
+                  heading: '1. Encrypted Transport & CLI Status',
+                  tag: '(Next Up)',
+                  items: [
+                    'Encrypted packet parser & unit tests (crates/net)',
+                    'CLI status command & docs (crates/cli)',
+                  ],
+                },
+                {
+                  heading: '2. Resilience & Session Resume',
+                  tag: '(Planned)',
+                  items: [
+                    'Auto-reconnect with exponential backoff (crates/net)',
+                    'Resume interrupted sessions cleanly (crates/net)',
+                  ],
+                },
+                {
+                  heading: '3. Packaging & Release Automation',
+                  tag: '(Planned)',
+                  items: [
+                    'Signed release binaries & SHA-256 checksums (infra)',
+                  ],
+                },
+              ],
+            },
+            closing:
+              'Run `/plan-roadmap-milestone 1` whenever you are ready to plan Milestone 1.',
           },
         ],
       },
@@ -830,6 +908,7 @@
       },
       {
         stepIndex: 3,
+        isGateStep: true,
         coachTag: 'Step 4 of 6 · Human Approval Gate',
         coachTitle: 'Approve the plan & watch auto-review',
         coachDesc:
@@ -1105,7 +1184,7 @@
         coachBox.classList.toggle('is-done', isComplete);
         coachBox.classList.toggle(
           'is-gate',
-          !isComplete && nextBeatIndex === 4,
+          !isComplete && Boolean(upcoming.isGateStep),
         );
       }
 
@@ -1288,6 +1367,60 @@
           ul.appendChild(li);
         }
         bubble.appendChild(ul);
+      }
+
+      if (event.roadmap) {
+        const preview = document.createElement('div');
+        preview.className = 'roadmap-preview';
+
+        const bar = document.createElement('div');
+        bar.className = 'roadmap-preview-bar';
+        const fileSpan = document.createElement('span');
+        fileSpan.textContent = event.roadmap.file;
+        const badgeSpan = document.createElement('span');
+        badgeSpan.className = 'roadmap-preview-badge';
+        badgeSpan.textContent = event.roadmap.status;
+        bar.append(fileSpan, badgeSpan);
+
+        const body = document.createElement('div');
+        body.className = 'roadmap-preview-body';
+
+        for (const ms of event.roadmap.milestones) {
+          const group = document.createElement('div');
+          const heading = document.createElement('div');
+          heading.className = 'roadmap-ms-title';
+          heading.textContent = `## ${ms.heading} `;
+          const tag = document.createElement('span');
+          tag.className = 'roadmap-ms-tag';
+          tag.textContent = ms.tag;
+          heading.appendChild(tag);
+          group.appendChild(heading);
+
+          const list = document.createElement('ul');
+          list.className = 'roadmap-ms-items';
+          for (const item of ms.items) {
+            const li = document.createElement('li');
+            const box = document.createElement('span');
+            box.className = 'roadmap-check';
+            box.textContent = '[ ]';
+            const text = document.createElement('span');
+            text.textContent = item;
+            li.append(box, text);
+            list.appendChild(li);
+          }
+          group.appendChild(list);
+          body.appendChild(group);
+        }
+
+        preview.append(bar, body);
+        bubble.appendChild(preview);
+      }
+
+      if (event.closing) {
+        const p = document.createElement('p');
+        p.style.marginTop = '0.6rem';
+        setRichText(p, event.closing);
+        bubble.appendChild(p);
       }
 
       if (event.gate) {

@@ -1962,6 +1962,68 @@ pre code {
   margin-top: 0.25rem;
 }
 
+/* Compact rendered ROADMAP.md preview inside simulated chat */
+.roadmap-preview {
+  margin-top: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #070707;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.roadmap-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.75rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-size: 0.74rem;
+}
+
+.roadmap-preview-badge {
+  color: var(--soft-green);
+}
+
+.roadmap-preview-body {
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.roadmap-ms-title {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.roadmap-ms-tag {
+  color: var(--soft-blue);
+  font-weight: 400;
+}
+
+.roadmap-ms-items {
+  list-style: none;
+  margin: 0.15rem 0 0;
+  padding-left: 0.9rem;
+  color: var(--text-2);
+}
+
+.roadmap-ms-items li {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.roadmap-check {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
 /* Harness activity log rows */
 .harness-log {
   border: 1px solid var(--line-soft);
