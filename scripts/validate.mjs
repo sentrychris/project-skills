@@ -19,6 +19,81 @@ export const ALLOWED_MANIFEST_FIELDS = Object.freeze([
   'disabled',
 ]);
 
+export const ALLOWED_CLAUDE_MANIFEST_FIELDS = Object.freeze([
+  'name',
+  'displayName',
+  'version',
+  'description',
+  'author',
+  'homepage',
+  'repository',
+  'license',
+  'keywords',
+  'skills',
+  'commands',
+  'agents',
+  'hooks',
+  'mcpServers',
+]);
+
+export const ALLOWED_CLAUDE_MARKETPLACE_FIELDS = Object.freeze([
+  '$schema',
+  'name',
+  'owner',
+  'metadata',
+  'plugins',
+]);
+
+export const ALLOWED_CLAUDE_MARKETPLACE_METADATA_FIELDS = Object.freeze([
+  'description',
+  'version',
+  'pluginRoot',
+]);
+
+export const ALLOWED_CLAUDE_MARKETPLACE_PLUGIN_FIELDS = Object.freeze([
+  'name',
+  'source',
+  'description',
+  'version',
+  'author',
+  'homepage',
+  'repository',
+  'license',
+  'keywords',
+  'skills',
+]);
+
+export const ALLOWED_CURSOR_MANIFEST_FIELDS = Object.freeze([
+  '$schema',
+  'name',
+  'displayName',
+  'version',
+  'description',
+  'author',
+  'publisher',
+  'homepage',
+  'repository',
+  'license',
+  'logo',
+  'keywords',
+  'skills',
+  'rules',
+  'agents',
+  'commands',
+  'hooks',
+  'variables',
+  'minClientVersions',
+]);
+
+export const ALLOWED_GEMINI_EXTENSION_FIELDS = Object.freeze([
+  'name',
+  'version',
+  'description',
+  'contextFileName',
+  'mcpServers',
+  'settings',
+]);
+
 export const ALLOWED_LOGO_EXTENSIONS = Object.freeze([
   '.png',
   '.svg',
@@ -28,6 +103,9 @@ export const ALLOWED_LOGO_EXTENSIONS = Object.freeze([
 ]);
 
 export const DIST_ALLOWLIST_TYPES = Object.freeze({
+  '.claude-plugin': 'dir',
+  '.cursor-plugin': 'dir',
+  'gemini-extension.json': 'file',
   'plugin.json': 'file',
   LICENSE: 'file',
   'README.md': 'file',
@@ -43,6 +121,19 @@ export const OVERLAY_TEMPLATE_FILES = Object.freeze([
   'plan.md',
   'release.md',
   'review.md',
+]);
+
+export const SKILL_TEMPLATE_SYNC_PAIRS = Object.freeze([
+  Object.freeze({
+    canonical: 'templates/ROADMAP.md',
+    bundled: 'skills/init-roadmap/assets/ROADMAP.md',
+  }),
+  ...OVERLAY_TEMPLATE_FILES.map((fileName) =>
+    Object.freeze({
+      canonical: `templates/project-skills/${fileName}`,
+      bundled: `skills/configure-project-skills/assets/project-skills/${fileName}`,
+    }),
+  ),
 ]);
 
 export const JUNK_FILE_PATTERNS = Object.freeze([
@@ -181,12 +272,12 @@ function extractSvgAttr(attrsText, attrName) {
   return match[1] !== undefined ? match[1] : match[2];
 }
 
-function validateSvgLogo(svgPath, errors) {
+function validateSvgLogo(manifestLabel, svgPath, errors) {
   const content = normaliseNewlines(fs.readFileSync(svgPath, 'utf8'));
   const openTagMatch = /<svg\b([^>]*)>/i.exec(content);
   if (!openTagMatch || !/<\/svg>\s*$/i.test(content.trim())) {
     errors.push(
-      `plugin.json: logo SVG '${path.basename(svgPath)}' is missing a valid <svg>...</svg> root element`,
+      `${manifestLabel}: logo SVG '${path.basename(svgPath)}' is missing a valid <svg>...</svg> root element`,
     );
     return;
   }
@@ -198,7 +289,7 @@ function validateSvgLogo(svgPath, errors) {
 
   if (widthRaw === null && heightRaw === null && viewBoxRaw === null) {
     errors.push(
-      'plugin.json: logo SVG must define square width/height or a square viewBox',
+      `${manifestLabel}: logo SVG must define square width/height or a square viewBox`,
     );
     return;
   }
@@ -206,34 +297,293 @@ function validateSvgLogo(svgPath, errors) {
   if (widthRaw !== null || heightRaw !== null) {
     if (widthRaw === null || heightRaw === null) {
       errors.push(
-        'plugin.json: logo SVG must specify both width and height when either is set',
+        `${manifestLabel}: logo SVG must specify both width and height when either is set`,
       );
     } else {
       const width = parseSvgNumericAttr(widthRaw);
       const height = parseSvgNumericAttr(heightRaw);
       if (width === null || height === null) {
         errors.push(
-          'plugin.json: logo SVG width/height must be positive numbers',
+          `${manifestLabel}: logo SVG width/height must be positive numbers`,
         );
       } else if (width !== height) {
         errors.push(
-          `plugin.json: logo SVG must be square (got ${width}x${height})`,
+          `${manifestLabel}: logo SVG must be square (got ${width}x${height})`,
         );
       }
     }
   }
 
   if (viewBoxRaw !== null) {
-    const tokens = viewBoxRaw.trim() === '' ? [] : viewBoxRaw.trim().split(/[\s,]+/);
+    const tokens =
+      viewBoxRaw.trim() === '' ? [] : viewBoxRaw.trim().split(/[\s,]+/);
     const parts = tokens.map(Number);
     if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
-      errors.push(`plugin.json: logo SVG has invalid viewBox '${viewBoxRaw}'`);
+      errors.push(
+        `${manifestLabel}: logo SVG has invalid viewBox '${viewBoxRaw}'`,
+      );
     } else if (parts[2] <= 0 || parts[3] <= 0 || parts[2] !== parts[3]) {
       errors.push(
-        `plugin.json: logo SVG viewBox must be square with positive dimensions (got ${parts[2]}x${parts[3]})`,
+        `${manifestLabel}: logo SVG viewBox must be square with positive dimensions (got ${parts[2]}x${parts[3]})`,
       );
     }
   }
+}
+
+function validateLogoField(
+  manifestLabel,
+  logo,
+  rootDir,
+  realRootDir,
+  existsWithExactCase,
+  errors,
+) {
+  if (!isNonEmptyString(logo)) {
+    errors.push(
+      `${manifestLabel}: "logo" must be a non-empty relative path string`,
+    );
+    return;
+  }
+  const segments = logo.split('/');
+  const ext = path.extname(logo).toLowerCase();
+  if (logo.includes('\\')) {
+    errors.push(
+      `${manifestLabel}: "logo" must use forward slashes '/' rather than backslashes (got '${logo}')`,
+    );
+  } else if (
+    WINDOWS_DRIVE_RE.test(logo) ||
+    URI_SCHEME_RE.test(logo) ||
+    logo.startsWith('/') ||
+    segments.includes('..')
+  ) {
+    errors.push(
+      `${manifestLabel}: "logo" must be a relative path inside the plugin (got '${logo}')`,
+    );
+  } else if (!ALLOWED_LOGO_EXTENSIONS.includes(ext)) {
+    errors.push(
+      `${manifestLabel}: "logo" has unsupported extension '${ext}' (allowed: ${ALLOWED_LOGO_EXTENSIONS.join(', ')})`,
+    );
+  } else {
+    const resolvedLogo = path.resolve(rootDir, logo);
+    if (
+      !isSubpath(rootDir, resolvedLogo) ||
+      !existsWithExactCase(resolvedLogo) ||
+      !isRegularFile(resolvedLogo) ||
+      !isRealSubpath(realRootDir, resolvedLogo)
+    ) {
+      errors.push(`${manifestLabel}: "logo" asset does not exist at '${logo}'`);
+    } else if (ext === '.svg') {
+      validateSvgLogo(manifestLabel, resolvedLogo, errors);
+    }
+  }
+}
+
+function validateAuthorField(
+  manifestLabel,
+  author,
+  errors,
+  { allowEmail = false, allowString = true, fieldName = 'author' } = {},
+) {
+  if (allowString && typeof author === 'string') {
+    if (!isNonEmptyString(author)) {
+      errors.push(`${manifestLabel}: "${fieldName}" string must be non-empty`);
+    }
+    return;
+  }
+  if (!isPlainObject(author)) {
+    const shape = allowString
+      ? allowEmail
+        ? 'a string or an object { name, email?, url? }'
+        : 'a string or an object { name, url? }'
+      : allowEmail
+        ? 'an object { name, email?, url? }'
+        : 'an object { name, url? }';
+    errors.push(`${manifestLabel}: "${fieldName}" must be ${shape}`);
+    return;
+  }
+  const allowedKeys = allowEmail
+    ? new Set(['name', 'email', 'url'])
+    : new Set(['name', 'url']);
+  const unknownKeys = Object.keys(author).filter((k) => !allowedKeys.has(k));
+  if (unknownKeys.length > 0) {
+    errors.push(
+      `${manifestLabel}: "${fieldName}" has unsupported fields: ${unknownKeys.join(', ')}`,
+    );
+  }
+  if (!isNonEmptyString(author.name)) {
+    errors.push(`${manifestLabel}: "${fieldName}.name" must be a non-empty string`);
+  }
+  if (
+    allowEmail &&
+    author.email !== undefined &&
+    !isNonEmptyString(author.email)
+  ) {
+    errors.push(
+      `${manifestLabel}: "${fieldName}.email" must be a non-empty string`,
+    );
+  }
+  if (author.url !== undefined && !isHttpsUrl(author.url)) {
+    errors.push(
+      `${manifestLabel}: "${fieldName}.url" must be an https:// URL (got '${author.url}')`,
+    );
+  }
+}
+
+function validateRepositoryField(
+  manifestLabel,
+  repository,
+  errors,
+  { allowObject = true } = {},
+) {
+  if (typeof repository === 'string') {
+    if (!isHttpsUrl(repository)) {
+      errors.push(
+        `${manifestLabel}: "repository" must be an https:// URL (got '${repository}')`,
+      );
+    }
+  } else if (allowObject && isPlainObject(repository)) {
+    const unknownRepoKeys = Object.keys(repository).filter(
+      (k) => k !== 'type' && k !== 'url',
+    );
+    if (unknownRepoKeys.length > 0) {
+      errors.push(
+        `${manifestLabel}: "repository" has unsupported fields: ${unknownRepoKeys.join(', ')}`,
+      );
+    }
+    if (repository.type !== 'git') {
+      errors.push(
+        `${manifestLabel}: "repository.type" must be "git" (got '${repository.type}')`,
+      );
+    }
+    if (!isHttpsUrl(repository.url)) {
+      errors.push(
+        `${manifestLabel}: "repository.url" must be an https:// URL (got '${repository.url}')`,
+      );
+    }
+  } else {
+    errors.push(
+      allowObject
+        ? `${manifestLabel}: "repository" must be an https:// URL or { type: "git", url }`
+        : `${manifestLabel}: "repository" must be an https:// URL string`,
+    );
+  }
+}
+
+function validateKeywordsField(manifestLabel, keywords, errors) {
+  if (!Array.isArray(keywords) || keywords.length === 0) {
+    errors.push(
+      `${manifestLabel}: "keywords" must be a non-empty array of strings`,
+    );
+    return;
+  }
+  const seen = new Set();
+  keywords.forEach((kw, idx) => {
+    if (!isNonEmptyString(kw)) {
+      errors.push(
+        `${manifestLabel}: "keywords[${idx}]" must be a non-empty string`,
+      );
+    } else if (seen.has(kw)) {
+      errors.push(`${manifestLabel}: duplicate keyword '${kw}'`);
+    } else {
+      seen.add(kw);
+    }
+  });
+}
+
+function extractAuthorName(author) {
+  if (typeof author === 'string') return author.trim();
+  if (isPlainObject(author) && typeof author.name === 'string') {
+    return author.name.trim();
+  }
+  return null;
+}
+
+function extractAuthorUrl(author) {
+  if (isPlainObject(author) && typeof author.url === 'string') {
+    return author.url.trim();
+  }
+  return null;
+}
+
+function extractRepositoryUrl(repository) {
+  if (typeof repository === 'string') return repository.trim();
+  if (isPlainObject(repository) && typeof repository.url === 'string') {
+    return repository.url.trim();
+  }
+  return null;
+}
+
+function readStrictJsonObject(
+  relPath,
+  rootDir,
+  realRootDir,
+  existsWithExactCase,
+  errors,
+) {
+  const filePath = path.join(rootDir, relPath);
+  if (!existsWithExactCase(filePath)) {
+    errors.push(`${relPath}: file is missing`);
+    return null;
+  }
+  if (!isRegularFile(filePath) || !isRealSubpath(realRootDir, filePath)) {
+    errors.push(`${relPath}: expected a regular file inside the repository`);
+    return null;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(stripBom(fs.readFileSync(filePath, 'utf8')));
+  } catch (err) {
+    errors.push(`${relPath}: invalid JSON (${err.message})`);
+    return null;
+  }
+
+  if (!isPlainObject(parsed)) {
+    errors.push(`${relPath}: top-level value must be a JSON object`);
+    return null;
+  }
+  return parsed;
+}
+
+function validateStrictDirEntries(
+  dirRelPath,
+  expectedNames,
+  rootDir,
+  realRootDir,
+  existsWithExactCase,
+  dist,
+  errors,
+) {
+  const dirPath = path.join(rootDir, dirRelPath);
+  if (!existsWithExactCase(dirPath)) {
+    errors.push(`${dirRelPath}/: directory is missing`);
+    return false;
+  }
+  if (!isDirectory(dirPath) || !isRealSubpath(realRootDir, dirPath)) {
+    errors.push(`${dirRelPath}/: expected a directory inside the repository`);
+    return false;
+  }
+
+  const expectedSet = new Set(expectedNames);
+  const entries = fs
+    .readdirSync(dirPath, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    if (entry.isFile() && isJunkFileName(entry.name)) {
+      if (!dist) {
+        errors.push(
+          `${dirRelPath}/${entry.name}: junk file must not be present in ${dirRelPath}/`,
+        );
+      }
+      continue;
+    }
+    if (!expectedSet.has(entry.name)) {
+      errors.push(
+        `${dirRelPath}/${entry.name}: unexpected entry inside ${dirRelPath}/`,
+      );
+    }
+  }
+  return true;
 }
 
 export function validateManifest(rootDir, errors, checks, ctx = {}) {
@@ -241,23 +591,15 @@ export function validateManifest(rootDir, errors, checks, ctx = {}) {
   const existsWithExactCase =
     ctx.existsWithExactCase ?? createExactCaseChecker(rootDir);
 
-  const manifestPath = path.join(rootDir, 'plugin.json');
-  if (!existsWithExactCase(manifestPath) || !isRegularFile(manifestPath)) {
-    errors.push('plugin.json: file is missing');
-    return;
-  }
-
-  let manifest;
-  try {
-    manifest = JSON.parse(stripBom(fs.readFileSync(manifestPath, 'utf8')));
-  } catch (err) {
-    errors.push(`plugin.json: invalid JSON (${err.message})`);
-    return;
-  }
-
-  if (!isPlainObject(manifest)) {
-    errors.push('plugin.json: top-level value must be a JSON object');
-    return;
+  const manifest = readStrictJsonObject(
+    'plugin.json',
+    rootDir,
+    realRootDir,
+    existsWithExactCase,
+    errors,
+  );
+  if (!manifest) {
+    return null;
   }
 
   const allowedSet = new Set(ALLOWED_MANIFEST_FIELDS);
@@ -289,45 +631,14 @@ export function validateManifest(rootDir, errors, checks, ctx = {}) {
   }
 
   if (manifest.logo !== undefined) {
-    if (!isNonEmptyString(manifest.logo)) {
-      errors.push(
-        'plugin.json: "logo" must be a non-empty relative path string',
-      );
-    } else {
-      const logo = manifest.logo;
-      const segments = logo.split('/');
-      const ext = path.extname(logo).toLowerCase();
-      if (logo.includes('\\')) {
-        errors.push(
-          `plugin.json: "logo" must use forward slashes '/' rather than backslashes (got '${logo}')`,
-        );
-      } else if (
-        WINDOWS_DRIVE_RE.test(logo) ||
-        URI_SCHEME_RE.test(logo) ||
-        logo.startsWith('/') ||
-        segments.includes('..')
-      ) {
-        errors.push(
-          `plugin.json: "logo" must be a relative path inside the plugin (got '${logo}')`,
-        );
-      } else if (!ALLOWED_LOGO_EXTENSIONS.includes(ext)) {
-        errors.push(
-          `plugin.json: "logo" has unsupported extension '${ext}' (allowed: ${ALLOWED_LOGO_EXTENSIONS.join(', ')})`,
-        );
-      } else {
-        const resolvedLogo = path.resolve(rootDir, logo);
-        if (
-          !isSubpath(rootDir, resolvedLogo) ||
-          !existsWithExactCase(resolvedLogo) ||
-          !isRegularFile(resolvedLogo) ||
-          !isRealSubpath(realRootDir, resolvedLogo)
-        ) {
-          errors.push(`plugin.json: "logo" asset does not exist at '${logo}'`);
-        } else if (ext === '.svg') {
-          validateSvgLogo(resolvedLogo, errors);
-        }
-      }
-    }
+    validateLogoField(
+      'plugin.json',
+      manifest.logo,
+      rootDir,
+      realRootDir,
+      existsWithExactCase,
+      errors,
+    );
   }
 
   if (manifest.suggestedPrompts !== undefined) {
@@ -364,35 +675,9 @@ export function validateManifest(rootDir, errors, checks, ctx = {}) {
   }
 
   if (manifest.author !== undefined) {
-    if (typeof manifest.author === 'string') {
-      if (!isNonEmptyString(manifest.author)) {
-        errors.push('plugin.json: "author" string must be non-empty');
-      }
-    } else if (isPlainObject(manifest.author)) {
-      const unknownAuthorKeys = Object.keys(manifest.author).filter(
-        (k) => k !== 'name' && k !== 'url',
-      );
-      if (unknownAuthorKeys.length > 0) {
-        errors.push(
-          `plugin.json: "author" has unsupported fields: ${unknownAuthorKeys.join(', ')}`,
-        );
-      }
-      if (!isNonEmptyString(manifest.author.name)) {
-        errors.push('plugin.json: "author.name" must be a non-empty string');
-      }
-      if (
-        manifest.author.url !== undefined &&
-        !isHttpsUrl(manifest.author.url)
-      ) {
-        errors.push(
-          `plugin.json: "author.url" must be an https:// URL (got '${manifest.author.url}')`,
-        );
-      }
-    } else {
-      errors.push(
-        'plugin.json: "author" must be a string or an object { name, url? }',
-      );
-    }
+    validateAuthorField('plugin.json', manifest.author, errors, {
+      allowEmail: false,
+    });
   }
 
   if (manifest.homepage !== undefined && !isHttpsUrl(manifest.homepage)) {
@@ -402,36 +687,7 @@ export function validateManifest(rootDir, errors, checks, ctx = {}) {
   }
 
   if (manifest.repository !== undefined) {
-    if (typeof manifest.repository === 'string') {
-      if (!isHttpsUrl(manifest.repository)) {
-        errors.push(
-          `plugin.json: "repository" must be an https:// URL (got '${manifest.repository}')`,
-        );
-      }
-    } else if (isPlainObject(manifest.repository)) {
-      const unknownRepoKeys = Object.keys(manifest.repository).filter(
-        (k) => k !== 'type' && k !== 'url',
-      );
-      if (unknownRepoKeys.length > 0) {
-        errors.push(
-          `plugin.json: "repository" has unsupported fields: ${unknownRepoKeys.join(', ')}`,
-        );
-      }
-      if (manifest.repository.type !== 'git') {
-        errors.push(
-          `plugin.json: "repository.type" must be "git" (got '${manifest.repository.type}')`,
-        );
-      }
-      if (!isHttpsUrl(manifest.repository.url)) {
-        errors.push(
-          `plugin.json: "repository.url" must be an https:// URL (got '${manifest.repository.url}')`,
-        );
-      }
-    } else {
-      errors.push(
-        'plugin.json: "repository" must be an https:// URL or { type: "git", url }',
-      );
-    }
+    validateRepositoryField('plugin.json', manifest.repository, errors);
   }
 
   if (
@@ -442,6 +698,720 @@ export function validateManifest(rootDir, errors, checks, ctx = {}) {
   }
 
   checks.push(`plugin.json (${plural(Object.keys(manifest).length, 'field')})`);
+  return manifest;
+}
+
+function checkManifestParity(
+  manifestLabel,
+  candidate,
+  rootManifest,
+  errors,
+  options = {},
+) {
+  if (!rootManifest) return;
+
+  const {
+    checkName = true,
+    checkVersion = true,
+    checkDescription = true,
+    checkDisplayName = false,
+    requireDisplayName = false,
+    checkLogo = false,
+    requireLogo = false,
+    checkAuthor = false,
+    checkRepository = false,
+  } = options;
+
+  if (
+    checkName &&
+    isNonEmptyString(rootManifest.name) &&
+    isNonEmptyString(candidate.name) &&
+    candidate.name !== rootManifest.name
+  ) {
+    errors.push(
+      `${manifestLabel}: "name" ('${candidate.name}') must match plugin.json ('${rootManifest.name}')`,
+    );
+  }
+
+  if (
+    checkVersion &&
+    isNonEmptyString(rootManifest.version) &&
+    isNonEmptyString(candidate.version) &&
+    candidate.version !== rootManifest.version
+  ) {
+    errors.push(
+      `${manifestLabel}: "version" ('${candidate.version}') must match plugin.json ('${rootManifest.version}')`,
+    );
+  }
+
+  if (
+    checkDescription &&
+    isNonEmptyString(rootManifest.description) &&
+    isNonEmptyString(candidate.description) &&
+    candidate.description !== rootManifest.description
+  ) {
+    errors.push(`${manifestLabel}: "description" must match plugin.json`);
+  }
+
+  if (checkDisplayName && isNonEmptyString(rootManifest.displayName)) {
+    if (candidate.displayName === undefined) {
+      if (requireDisplayName) {
+        errors.push(
+          `${manifestLabel}: "displayName" is missing (must match plugin.json '${rootManifest.displayName}')`,
+        );
+      }
+    } else if (
+      isNonEmptyString(candidate.displayName) &&
+      candidate.displayName !== rootManifest.displayName
+    ) {
+      errors.push(
+        `${manifestLabel}: "displayName" ('${candidate.displayName}') must match plugin.json ('${rootManifest.displayName}')`,
+      );
+    }
+  }
+
+  if (checkLogo && isNonEmptyString(rootManifest.logo)) {
+    if (candidate.logo === undefined) {
+      if (requireLogo) {
+        errors.push(
+          `${manifestLabel}: "logo" is missing (must match plugin.json '${rootManifest.logo}')`,
+        );
+      }
+    } else if (
+      isNonEmptyString(candidate.logo) &&
+      candidate.logo !== rootManifest.logo
+    ) {
+      errors.push(
+        `${manifestLabel}: "logo" ('${candidate.logo}') must match plugin.json ('${rootManifest.logo}')`,
+      );
+    }
+  }
+
+  if (checkAuthor && rootManifest.author !== undefined) {
+    const rootAuthor = extractAuthorName(rootManifest.author);
+    const rootAuthorUrl = extractAuthorUrl(rootManifest.author);
+    if (candidate.author === undefined) {
+      if (rootAuthor) {
+        errors.push(
+          `${manifestLabel}: "author" is missing (must match plugin.json '${rootAuthor}')`,
+        );
+      }
+    } else {
+      const candAuthor = extractAuthorName(candidate.author);
+      const candAuthorUrl = extractAuthorUrl(candidate.author);
+      if (rootAuthor && candAuthor && candAuthor !== rootAuthor) {
+        errors.push(
+          `${manifestLabel}: "author.name" ('${candAuthor}') must match plugin.json ('${rootAuthor}')`,
+        );
+      }
+      if (
+        isPlainObject(candidate.author) &&
+        rootAuthorUrl &&
+        candAuthorUrl !== rootAuthorUrl
+      ) {
+        errors.push(
+          `${manifestLabel}: "author.url" (${candAuthorUrl ? `'${candAuthorUrl}'` : 'missing'}) must match plugin.json ('${rootAuthorUrl}')`,
+        );
+      }
+    }
+  }
+
+  if (checkRepository && rootManifest.repository !== undefined) {
+    const rootRepo = extractRepositoryUrl(rootManifest.repository);
+    if (candidate.repository === undefined) {
+      if (rootRepo) {
+        errors.push(
+          `${manifestLabel}: "repository" is missing (must match plugin.json '${rootRepo}')`,
+        );
+      }
+    } else {
+      const candRepo = extractRepositoryUrl(candidate.repository);
+      if (rootRepo && candRepo && candRepo !== rootRepo) {
+        errors.push(
+          `${manifestLabel}: "repository" ('${candRepo}') must match plugin.json ('${rootRepo}')`,
+        );
+      }
+    }
+  }
+}
+
+export function validateProviderManifests(
+  rootDir,
+  rootManifest,
+  errors,
+  checks,
+  ctx = {},
+) {
+  const realRootDir = ctx.realRootDir ?? fs.realpathSync(rootDir);
+  const existsWithExactCase =
+    ctx.existsWithExactCase ?? createExactCaseChecker(rootDir);
+  const dist = Boolean(ctx.dist);
+  const checkedLabels = [];
+
+  // 1. Claude Code plugin + marketplace manifests (.claude-plugin/)
+  const claudeDirOk = validateStrictDirEntries(
+    '.claude-plugin',
+    ['marketplace.json', 'plugin.json'],
+    rootDir,
+    realRootDir,
+    existsWithExactCase,
+    dist,
+    errors,
+  );
+
+  if (claudeDirOk) {
+    const claudePlugin = readStrictJsonObject(
+      '.claude-plugin/plugin.json',
+      rootDir,
+      realRootDir,
+      existsWithExactCase,
+      errors,
+    );
+    if (claudePlugin) {
+      const allowed = new Set(ALLOWED_CLAUDE_MANIFEST_FIELDS);
+      for (const key of Object.keys(claudePlugin)) {
+        if (!allowed.has(key)) {
+          errors.push(
+            `.claude-plugin/plugin.json: unsupported top-level field '${key}'`,
+          );
+        }
+      }
+      if (!isNonEmptyString(claudePlugin.name)) {
+        errors.push(
+          '.claude-plugin/plugin.json: required field "name" must be a non-empty string',
+        );
+      } else if (!KEBAB_CASE_RE.test(claudePlugin.name)) {
+        errors.push(
+          `.claude-plugin/plugin.json: "name" must be lowercase kebab-case (got '${claudePlugin.name}')`,
+        );
+      }
+      if (
+        claudePlugin.displayName !== undefined &&
+        !isNonEmptyString(claudePlugin.displayName)
+      ) {
+        errors.push(
+          '.claude-plugin/plugin.json: "displayName" must be a non-empty string',
+        );
+      }
+      if (
+        typeof claudePlugin.version !== 'string' ||
+        !SEMVER_RE.test(claudePlugin.version)
+      ) {
+        errors.push(
+          `.claude-plugin/plugin.json: required field "version" must be a valid semantic version (got '${claudePlugin.version}')`,
+        );
+      }
+      if (!isNonEmptyString(claudePlugin.description)) {
+        errors.push(
+          '.claude-plugin/plugin.json: required field "description" must be a non-empty string',
+        );
+      }
+      if (claudePlugin.author !== undefined) {
+        validateAuthorField(
+          '.claude-plugin/plugin.json',
+          claudePlugin.author,
+          errors,
+          { allowEmail: true, allowString: false },
+        );
+      }
+      if (
+        claudePlugin.homepage !== undefined &&
+        !isHttpsUrl(claudePlugin.homepage)
+      ) {
+        errors.push(
+          `.claude-plugin/plugin.json: "homepage" must be an https:// URL (got '${claudePlugin.homepage}')`,
+        );
+      }
+      if (claudePlugin.repository !== undefined) {
+        validateRepositoryField(
+          '.claude-plugin/plugin.json',
+          claudePlugin.repository,
+          errors,
+          { allowObject: false },
+        );
+      }
+      if (
+        claudePlugin.license !== undefined &&
+        !isNonEmptyString(claudePlugin.license)
+      ) {
+        errors.push(
+          '.claude-plugin/plugin.json: "license" must be a non-empty string',
+        );
+      }
+      if (claudePlugin.keywords !== undefined) {
+        validateKeywordsField(
+          '.claude-plugin/plugin.json',
+          claudePlugin.keywords,
+          errors,
+        );
+      }
+      checkManifestParity(
+        '.claude-plugin/plugin.json',
+        claudePlugin,
+        rootManifest,
+        errors,
+        {
+          checkDisplayName: true,
+          requireDisplayName: false,
+          checkAuthor: true,
+          checkRepository: true,
+        },
+      );
+      checkedLabels.push('.claude-plugin/plugin.json');
+    }
+
+    const claudeMarketplace = readStrictJsonObject(
+      '.claude-plugin/marketplace.json',
+      rootDir,
+      realRootDir,
+      existsWithExactCase,
+      errors,
+    );
+    if (claudeMarketplace) {
+      const allowed = new Set(ALLOWED_CLAUDE_MARKETPLACE_FIELDS);
+      for (const key of Object.keys(claudeMarketplace)) {
+        if (!allowed.has(key)) {
+          errors.push(
+            `.claude-plugin/marketplace.json: unsupported top-level field '${key}'`,
+          );
+        }
+      }
+      if (
+        claudeMarketplace.$schema !== undefined &&
+        !isHttpsUrl(claudeMarketplace.$schema)
+      ) {
+        errors.push(
+          `.claude-plugin/marketplace.json: "$schema" must be an https:// URL (got '${claudeMarketplace.$schema}')`,
+        );
+      }
+      if (!isNonEmptyString(claudeMarketplace.name)) {
+        errors.push(
+          '.claude-plugin/marketplace.json: required field "name" must be a non-empty string',
+        );
+      } else if (!KEBAB_CASE_RE.test(claudeMarketplace.name)) {
+        errors.push(
+          `.claude-plugin/marketplace.json: "name" must be lowercase kebab-case (got '${claudeMarketplace.name}')`,
+        );
+      }
+      checkManifestParity(
+        '.claude-plugin/marketplace.json',
+        claudeMarketplace,
+        rootManifest,
+        errors,
+        { checkVersion: false, checkDescription: false },
+      );
+
+      if (claudeMarketplace.owner === undefined) {
+        errors.push(
+          '.claude-plugin/marketplace.json: required field "owner" is missing',
+        );
+      } else {
+        validateAuthorField(
+          '.claude-plugin/marketplace.json',
+          claudeMarketplace.owner,
+          errors,
+          { allowEmail: true, allowString: false, fieldName: 'owner' },
+        );
+        const rootAuthor = extractAuthorName(rootManifest?.author);
+        const rootAuthorUrl = extractAuthorUrl(rootManifest?.author);
+        const ownerName = extractAuthorName(claudeMarketplace.owner);
+        const ownerUrl = extractAuthorUrl(claudeMarketplace.owner);
+        if (rootAuthor && ownerName && ownerName !== rootAuthor) {
+          errors.push(
+            `.claude-plugin/marketplace.json: "owner.name" ('${ownerName}') must match plugin.json ('${rootAuthor}')`,
+          );
+        }
+        if (
+          isPlainObject(claudeMarketplace.owner) &&
+          rootAuthorUrl &&
+          ownerUrl !== rootAuthorUrl
+        ) {
+          errors.push(
+            `.claude-plugin/marketplace.json: "owner.url" (${ownerUrl ? `'${ownerUrl}'` : 'missing'}) must match plugin.json ('${rootAuthorUrl}')`,
+          );
+        }
+      }
+
+      if (!isPlainObject(claudeMarketplace.metadata)) {
+        errors.push(
+          '.claude-plugin/marketplace.json: required field "metadata" must be a JSON object',
+        );
+      } else {
+        const meta = claudeMarketplace.metadata;
+        const metaAllowed = new Set(ALLOWED_CLAUDE_MARKETPLACE_METADATA_FIELDS);
+        for (const key of Object.keys(meta)) {
+          if (!metaAllowed.has(key)) {
+            errors.push(
+              `.claude-plugin/marketplace.json: metadata has unsupported field '${key}'`,
+            );
+          }
+        }
+        if (!isNonEmptyString(meta.description)) {
+          errors.push(
+            '.claude-plugin/marketplace.json: metadata.description must be a non-empty string',
+          );
+        }
+        if (typeof meta.version !== 'string' || !SEMVER_RE.test(meta.version)) {
+          errors.push(
+            `.claude-plugin/marketplace.json: metadata.version must be a valid semantic version (got '${meta.version}')`,
+          );
+        }
+        if (meta.pluginRoot !== undefined) {
+          if (
+            !isNonEmptyString(meta.pluginRoot) ||
+            meta.pluginRoot.includes('\\') ||
+            !meta.pluginRoot.startsWith('./') ||
+            meta.pluginRoot.split('/').includes('..')
+          ) {
+            errors.push(
+              `.claude-plugin/marketplace.json: metadata.pluginRoot must be a safe './...' repository-relative path (got '${meta.pluginRoot}')`,
+            );
+          } else {
+            const resolvedPluginRoot = path.resolve(rootDir, meta.pluginRoot);
+            if (
+              !isSubpath(rootDir, resolvedPluginRoot) ||
+              !existsWithExactCase(resolvedPluginRoot) ||
+              !isDirectory(resolvedPluginRoot) ||
+              !isRealSubpath(realRootDir, resolvedPluginRoot)
+            ) {
+              errors.push(
+                `.claude-plugin/marketplace.json: metadata.pluginRoot directory does not exist at '${meta.pluginRoot}'`,
+              );
+            }
+          }
+        }
+        checkManifestParity(
+          '.claude-plugin/marketplace.json (metadata)',
+          meta,
+          rootManifest,
+          errors,
+          { checkName: false },
+        );
+      }
+
+      if (
+        !Array.isArray(claudeMarketplace.plugins) ||
+        claudeMarketplace.plugins.length === 0
+      ) {
+        errors.push(
+          '.claude-plugin/marketplace.json: required field "plugins" must be a non-empty array',
+        );
+      } else {
+        const pluginAllowed = new Set(ALLOWED_CLAUDE_MARKETPLACE_PLUGIN_FIELDS);
+        const seenPluginNames = new Set();
+        let matchedRootPlugin = false;
+        claudeMarketplace.plugins.forEach((entry, idx) => {
+          const entryLabel = `.claude-plugin/marketplace.json: plugins[${idx}]`;
+          if (!isPlainObject(entry)) {
+            errors.push(`${entryLabel} must be a JSON object`);
+            return;
+          }
+          for (const key of Object.keys(entry)) {
+            if (!pluginAllowed.has(key)) {
+              errors.push(`${entryLabel}: unsupported field '${key}'`);
+            }
+          }
+          if (!isNonEmptyString(entry.name)) {
+            errors.push(
+              `${entryLabel}: required field "name" must be a non-empty string`,
+            );
+          } else {
+            if (!KEBAB_CASE_RE.test(entry.name)) {
+              errors.push(
+                `${entryLabel}: "name" must be lowercase kebab-case (got '${entry.name}')`,
+              );
+            }
+            if (seenPluginNames.has(entry.name)) {
+              errors.push(
+                `${entryLabel}: duplicate plugin name '${entry.name}'`,
+              );
+            }
+            seenPluginNames.add(entry.name);
+          }
+          if (!isNonEmptyString(entry.source)) {
+            errors.push(
+              `${entryLabel}: required field "source" must be a non-empty relative path`,
+            );
+          } else if (
+            entry.source.includes('\\') ||
+            !entry.source.startsWith('./') ||
+            entry.source.split('/').includes('..')
+          ) {
+            errors.push(
+              `${entryLabel}: "source" must be a safe './...' repository-relative path (got '${entry.source}')`,
+            );
+          } else {
+            const resolvedSrc = path.resolve(rootDir, entry.source);
+            if (
+              !isSubpath(rootDir, resolvedSrc) ||
+              !existsWithExactCase(resolvedSrc) ||
+              !isDirectory(resolvedSrc) ||
+              !isRealSubpath(realRootDir, resolvedSrc)
+            ) {
+              errors.push(
+                `${entryLabel}: "source" directory does not exist at '${entry.source}'`,
+              );
+            }
+          }
+          if (
+            typeof entry.version !== 'string' ||
+            !SEMVER_RE.test(entry.version)
+          ) {
+            errors.push(
+              `${entryLabel}: required field "version" must be a valid semantic version (got '${entry.version}')`,
+            );
+          }
+          if (!isNonEmptyString(entry.description)) {
+            errors.push(
+              `${entryLabel}: required field "description" must be a non-empty string`,
+            );
+          }
+          if (entry.author !== undefined) {
+            validateAuthorField(entryLabel, entry.author, errors, {
+              allowEmail: true,
+              allowString: false,
+            });
+          }
+          if (entry.homepage !== undefined && !isHttpsUrl(entry.homepage)) {
+            errors.push(
+              `${entryLabel}: "homepage" must be an https:// URL (got '${entry.homepage}')`,
+            );
+          }
+          if (entry.repository !== undefined) {
+            validateRepositoryField(entryLabel, entry.repository, errors, {
+              allowObject: false,
+            });
+          }
+          if (entry.license !== undefined && !isNonEmptyString(entry.license)) {
+            errors.push(`${entryLabel}: "license" must be a non-empty string`);
+          }
+          if (entry.keywords !== undefined) {
+            validateKeywordsField(entryLabel, entry.keywords, errors);
+          }
+
+          if (
+            isNonEmptyString(rootManifest?.name) &&
+            entry.name === rootManifest.name &&
+            entry.source === './'
+          ) {
+            matchedRootPlugin = true;
+            checkManifestParity(entryLabel, entry, rootManifest, errors, {
+              checkAuthor: true,
+              checkRepository: true,
+            });
+          }
+        });
+
+        if (isNonEmptyString(rootManifest?.name) && !matchedRootPlugin) {
+          errors.push(
+            `.claude-plugin/marketplace.json: "plugins" must include an entry for '${rootManifest.name}' with "source": "./"`,
+          );
+        }
+      }
+      checkedLabels.push('.claude-plugin/marketplace.json');
+    }
+  }
+
+  // 2. Gemini CLI extension manifest (gemini-extension.json)
+  const geminiExt = readStrictJsonObject(
+    'gemini-extension.json',
+    rootDir,
+    realRootDir,
+    existsWithExactCase,
+    errors,
+  );
+  if (geminiExt) {
+    const allowed = new Set(ALLOWED_GEMINI_EXTENSION_FIELDS);
+    for (const key of Object.keys(geminiExt)) {
+      if (!allowed.has(key)) {
+        errors.push(
+          `gemini-extension.json: unsupported top-level field '${key}'`,
+        );
+      }
+    }
+    if (!isNonEmptyString(geminiExt.name)) {
+      errors.push(
+        'gemini-extension.json: required field "name" must be a non-empty string',
+      );
+    } else if (!KEBAB_CASE_RE.test(geminiExt.name)) {
+      errors.push(
+        `gemini-extension.json: "name" must be lowercase kebab-case (got '${geminiExt.name}')`,
+      );
+    }
+    if (
+      typeof geminiExt.version !== 'string' ||
+      !SEMVER_RE.test(geminiExt.version)
+    ) {
+      errors.push(
+        `gemini-extension.json: required field "version" must be a valid semantic version (got '${geminiExt.version}')`,
+      );
+    }
+    if (!isNonEmptyString(geminiExt.description)) {
+      errors.push(
+        'gemini-extension.json: required field "description" must be a non-empty string',
+      );
+    }
+    if (
+      geminiExt.contextFileName !== undefined &&
+      !isNonEmptyString(geminiExt.contextFileName)
+    ) {
+      errors.push(
+        'gemini-extension.json: "contextFileName" must be a non-empty string',
+      );
+    }
+    checkManifestParity(
+      'gemini-extension.json',
+      geminiExt,
+      rootManifest,
+      errors,
+    );
+    checkedLabels.push('gemini-extension.json');
+  }
+
+  // 3. Cursor plugin manifest (.cursor-plugin/plugin.json)
+  const cursorDirOk = validateStrictDirEntries(
+    '.cursor-plugin',
+    ['plugin.json'],
+    rootDir,
+    realRootDir,
+    existsWithExactCase,
+    dist,
+    errors,
+  );
+
+  if (cursorDirOk) {
+    const cursorPlugin = readStrictJsonObject(
+      '.cursor-plugin/plugin.json',
+      rootDir,
+      realRootDir,
+      existsWithExactCase,
+      errors,
+    );
+    if (cursorPlugin) {
+      const allowed = new Set(ALLOWED_CURSOR_MANIFEST_FIELDS);
+      for (const key of Object.keys(cursorPlugin)) {
+        if (!allowed.has(key)) {
+          errors.push(
+            `.cursor-plugin/plugin.json: unsupported top-level field '${key}'`,
+          );
+        }
+      }
+      if (
+        cursorPlugin.$schema !== undefined &&
+        !isHttpsUrl(cursorPlugin.$schema)
+      ) {
+        errors.push(
+          `.cursor-plugin/plugin.json: "$schema" must be an https:// URL (got '${cursorPlugin.$schema}')`,
+        );
+      }
+      if (!isNonEmptyString(cursorPlugin.name)) {
+        errors.push(
+          '.cursor-plugin/plugin.json: required field "name" must be a non-empty string',
+        );
+      } else if (!KEBAB_CASE_RE.test(cursorPlugin.name)) {
+        errors.push(
+          `.cursor-plugin/plugin.json: "name" must be lowercase kebab-case (got '${cursorPlugin.name}')`,
+        );
+      }
+      if (
+        cursorPlugin.displayName !== undefined &&
+        !isNonEmptyString(cursorPlugin.displayName)
+      ) {
+        errors.push(
+          '.cursor-plugin/plugin.json: "displayName" must be a non-empty string',
+        );
+      }
+      if (
+        cursorPlugin.publisher !== undefined &&
+        !isNonEmptyString(cursorPlugin.publisher)
+      ) {
+        errors.push(
+          '.cursor-plugin/plugin.json: "publisher" must be a non-empty string',
+        );
+      }
+      if (
+        typeof cursorPlugin.version !== 'string' ||
+        !SEMVER_RE.test(cursorPlugin.version)
+      ) {
+        errors.push(
+          `.cursor-plugin/plugin.json: required field "version" must be a valid semantic version (got '${cursorPlugin.version}')`,
+        );
+      }
+      if (!isNonEmptyString(cursorPlugin.description)) {
+        errors.push(
+          '.cursor-plugin/plugin.json: required field "description" must be a non-empty string',
+        );
+      }
+      if (cursorPlugin.author !== undefined) {
+        validateAuthorField(
+          '.cursor-plugin/plugin.json',
+          cursorPlugin.author,
+          errors,
+          { allowEmail: true, allowString: false },
+        );
+      }
+      if (
+        cursorPlugin.homepage !== undefined &&
+        !isHttpsUrl(cursorPlugin.homepage)
+      ) {
+        errors.push(
+          `.cursor-plugin/plugin.json: "homepage" must be an https:// URL (got '${cursorPlugin.homepage}')`,
+        );
+      }
+      if (cursorPlugin.repository !== undefined) {
+        validateRepositoryField(
+          '.cursor-plugin/plugin.json',
+          cursorPlugin.repository,
+          errors,
+          { allowObject: false },
+        );
+      }
+      if (
+        cursorPlugin.license !== undefined &&
+        !isNonEmptyString(cursorPlugin.license)
+      ) {
+        errors.push(
+          '.cursor-plugin/plugin.json: "license" must be a non-empty string',
+        );
+      }
+      if (cursorPlugin.logo !== undefined) {
+        validateLogoField(
+          '.cursor-plugin/plugin.json',
+          cursorPlugin.logo,
+          rootDir,
+          realRootDir,
+          existsWithExactCase,
+          errors,
+        );
+      }
+      if (cursorPlugin.keywords !== undefined) {
+        validateKeywordsField(
+          '.cursor-plugin/plugin.json',
+          cursorPlugin.keywords,
+          errors,
+        );
+      }
+      checkManifestParity(
+        '.cursor-plugin/plugin.json',
+        cursorPlugin,
+        rootManifest,
+        errors,
+        {
+          checkDisplayName: true,
+          requireDisplayName: true,
+          checkLogo: true,
+          requireLogo: true,
+          checkAuthor: true,
+          checkRepository: true,
+        },
+      );
+      checkedLabels.push('.cursor-plugin/plugin.json');
+    }
+  }
+
+  checks.push(
+    `provider manifests (${plural(checkedLabels.length, 'manifest')} checked)`,
+  );
 }
 
 export function validateWorkspaceSkillsConfig(
@@ -1151,6 +2121,8 @@ export function validateMarkdownLinks(rootDir, errors, checks, ctx = {}) {
     ctx.existsWithExactCase ?? createExactCaseChecker(rootDir);
   const allFiles =
     ctx.allFiles ?? collectFiles(rootDir, { dist: false, errors, realRootDir });
+  const skillsDir = path.join(rootDir, 'skills');
+  const realSkillsDir = isDirectory(skillsDir) ? fs.realpathSync(skillsDir) : null;
 
   const mdFiles = allFiles.filter((f) => f.toLowerCase().endsWith('.md'));
   let linkCount = 0;
@@ -1222,6 +2194,14 @@ export function validateMarkdownLinks(rootDir, errors, checks, ctx = {}) {
         !isRealSubpath(realRootDir, resolved)
       ) {
         errors.push(`${relSource}: broken relative link '${dest}'`);
+      } else if (
+        relSource.startsWith('skills/') &&
+        (!isSubpath(skillsDir, resolved) ||
+          (realSkillsDir !== null && !isRealSubpath(realSkillsDir, resolved)))
+      ) {
+        errors.push(
+          `${relSource}: relative link '${dest}' escapes skills/; keep skill links inside skills/ for standalone portability`,
+        );
       }
     }
   }
@@ -1314,39 +2294,22 @@ export function validateOverlayTemplates(rootDir, errors, checks, ctx = {}) {
   const realRootDir = ctx.realRootDir ?? fs.realpathSync(rootDir);
   const existsWithExactCase =
     ctx.existsWithExactCase ?? createExactCaseChecker(rootDir);
+  const dist = Boolean(ctx.dist);
+
+  const overlayDirOk = validateStrictDirEntries(
+    'templates/project-skills',
+    OVERLAY_TEMPLATE_FILES,
+    rootDir,
+    realRootDir,
+    existsWithExactCase,
+    dist,
+    errors,
+  );
+  if (!overlayDirOk) {
+    return;
+  }
 
   const overlayDir = path.join(rootDir, 'templates', 'project-skills');
-  if (!existsWithExactCase(overlayDir)) {
-    errors.push('templates/project-skills/: directory is missing');
-    return;
-  }
-  if (!isDirectory(overlayDir) || !isRealSubpath(realRootDir, overlayDir)) {
-    errors.push(
-      'templates/project-skills/: expected a directory inside the repository',
-    );
-    return;
-  }
-
-  const expectedSet = new Set(OVERLAY_TEMPLATE_FILES);
-  const entries = fs
-    .readdirSync(overlayDir, { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name));
-  for (const entry of entries) {
-    if (entry.isFile() && isJunkFileName(entry.name)) {
-      if (!ctx.dist) {
-        errors.push(
-          `templates/project-skills/${entry.name}: junk file must not be present in templates/project-skills/`,
-        );
-      }
-      continue;
-    }
-    if (!expectedSet.has(entry.name)) {
-      errors.push(
-        `templates/project-skills/${entry.name}: unexpected entry inside templates/project-skills/`,
-      );
-    }
-  }
-
   for (const fileName of OVERLAY_TEMPLATE_FILES) {
     const filePath = path.join(overlayDir, fileName);
     const relPath = `templates/project-skills/${fileName}`;
@@ -1372,6 +2335,90 @@ export function validateOverlayTemplates(rootDir, errors, checks, ctx = {}) {
 
   checks.push(
     `templates/project-skills (${plural(OVERLAY_TEMPLATE_FILES.length, 'template')})`,
+  );
+}
+
+export function validateSkillAssetTemplates(rootDir, errors, checks, ctx = {}) {
+  const realRootDir = ctx.realRootDir ?? fs.realpathSync(rootDir);
+  const existsWithExactCase =
+    ctx.existsWithExactCase ?? createExactCaseChecker(rootDir);
+  const dist = Boolean(ctx.dist);
+
+  const initAssetsOk = validateStrictDirEntries(
+    'skills/init-roadmap/assets',
+    ['ROADMAP.md'],
+    rootDir,
+    realRootDir,
+    existsWithExactCase,
+    dist,
+    errors,
+  );
+
+  const cfgAssetsOk = validateStrictDirEntries(
+    'skills/configure-project-skills/assets',
+    ['project-skills'],
+    rootDir,
+    realRootDir,
+    existsWithExactCase,
+    dist,
+    errors,
+  );
+
+  const cfgOverlayAssetsOk = cfgAssetsOk
+    ? validateStrictDirEntries(
+        'skills/configure-project-skills/assets/project-skills',
+        OVERLAY_TEMPLATE_FILES,
+        rootDir,
+        realRootDir,
+        existsWithExactCase,
+        dist,
+        errors,
+      )
+    : false;
+
+  for (const { canonical, bundled } of SKILL_TEMPLATE_SYNC_PAIRS) {
+    if (bundled.startsWith('skills/init-roadmap/assets/') && !initAssetsOk) {
+      continue;
+    }
+    if (
+      bundled.startsWith('skills/configure-project-skills/assets/project-skills/') &&
+      !cfgOverlayAssetsOk
+    ) {
+      continue;
+    }
+
+    const bundledPath = path.join(rootDir, bundled);
+    if (!existsWithExactCase(bundledPath)) {
+      errors.push(`${bundled}: file is missing`);
+      continue;
+    }
+    if (!isRegularFile(bundledPath) || !isRealSubpath(realRootDir, bundledPath)) {
+      errors.push(`${bundled}: expected a regular file inside the repository`);
+      continue;
+    }
+
+    const canonicalPath = path.join(rootDir, canonical);
+    if (
+      existsWithExactCase(canonicalPath) &&
+      isRegularFile(canonicalPath) &&
+      isRealSubpath(realRootDir, canonicalPath)
+    ) {
+      const canonicalContent = normaliseNewlines(
+        fs.readFileSync(canonicalPath, 'utf8'),
+      );
+      const bundledContent = normaliseNewlines(
+        fs.readFileSync(bundledPath, 'utf8'),
+      );
+      if (canonicalContent !== bundledContent) {
+        errors.push(
+          `${bundled}: content does not match canonical template '${canonical}'`,
+        );
+      }
+    }
+  }
+
+  checks.push(
+    `skill asset templates (${plural(SKILL_TEMPLATE_SYNC_PAIRS.length, 'synced template')})`,
   );
 }
 
@@ -1458,7 +2505,8 @@ export function validateRepository({ rootDir, dist = false }) {
     validateWorkspaceSkillsConfig(resolvedRoot, errors, checks, ctx);
   }
 
-  validateManifest(resolvedRoot, errors, checks, ctx);
+  const rootManifest = validateManifest(resolvedRoot, errors, checks, ctx);
+  validateProviderManifests(resolvedRoot, rootManifest, errors, checks, ctx);
   validateSkills(resolvedRoot, errors, checks, ctx);
   validateMarkdownLinks(resolvedRoot, errors, checks, ctx);
   validateRoadmapFile(
@@ -1470,6 +2518,7 @@ export function validateRepository({ rootDir, dist = false }) {
     ctx,
   );
   validateOverlayTemplates(resolvedRoot, errors, checks, ctx);
+  validateSkillAssetTemplates(resolvedRoot, errors, checks, ctx);
 
   if (!dist) {
     validateRoadmapFile(

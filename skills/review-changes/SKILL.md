@@ -42,9 +42,10 @@ triggers, and safety-contract precedence.
   only its read-only inspection checklists and record the unrun commands under
   **Verification Gaps**.
 - When this skill is invoked from a parent agent (such as
-  `plan-roadmap-milestone` or `prepare-release`), running inside a read-only
-  `research` subagent is preferred so the sandbox enforces read-only execution
-  as well.
+  `plan-roadmap-milestone` or `prepare-release`), running inside a fresh
+  read-only review/research subagent (such as `research`, `Explore`, or an
+  equivalent read-only agent) is preferred so the sandbox enforces read-only
+  execution as well.
 
 ## Procedure
 
@@ -77,12 +78,14 @@ triggers, and safety-contract precedence.
      **Verification Gaps** rather than fabricating rules.
    - **Tier 2 (Zero-config fallback):** If `.agents/project-skills/review.md`
      does not exist (and no review overlay was passed by a parent agent),
-     inspect local `.agents/skills/*/SKILL.md`, `.agents/skills.json` entries
-     (excluding `project-skills`'s own skills when dogfooding), legacy
-     `.agent/` / `_agents/` directories, and workspace plugins under
-     `.agents/plugins/` (excluding `project-skills` itself) for domain review
-     or audit skills covering the modified areas, extracting only their
-     read-only inspection checklists and invariants.
+     inspect local `.agents/skills/*/SKILL.md`, `.agents/skills.json` entries,
+     provider-specific local skill directories (`.claude/skills/`,
+     `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, `.github/skills/`),
+     legacy `.agent/` / `_agents/` directories, and workspace plugins under
+     `.agents/plugins/` (excluding `project-skills` itself and installed copies
+     of its bundled skills) for domain review or audit skills covering the
+     modified areas, extracting only their read-only inspection checklists and
+     invariants.
    - Relevant roadmap section when reviewing milestone or release work,
      resolving the roadmap path per
      [overlay-contract.md](../configure-project-skills/references/overlay-contract.md):

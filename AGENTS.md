@@ -17,10 +17,13 @@ Before modifying any files, inspect the target repository's current state:
 1. Check Git status and remote setup (`git status --short`,
    `git branch --show-current`). Never overwrite or stage unrelated uncommitted
    work.
-2. Check existing customisations under `.agents/`, `.agent/`, `_agents/`,
-   `AGENTS.md`, `GEMINI.md`, and `CLAUDE.md`.
-   - Classify any existing project-specific skills per
-     [overlay-contract.md](./skills/configure-project-skills/references/overlay-contract.md):
+2. Check existing customisations under `.agents/`, `.claude/skills/`,
+   `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, `.github/skills/`,
+   legacy `.agent/` / `_agents/`, `AGENTS.md`, `GEMINI.md`, and `CLAUDE.md`.
+   - Classify any repo-authored project-specific skills per
+     [overlay-contract.md](./skills/configure-project-skills/references/overlay-contract.md)
+     (excluding unmodified installed copies of `project-skills`'s own bundled
+     skills):
      - **Overlapping workflow skills** (duplicating `init-roadmap`,
        `plan-roadmap-milestone`, `review-changes`, `prepare-release`, or
        `content-formatting`):
@@ -28,11 +31,13 @@ Before modifying any files, inspect the target repository's current state:
        into `.agents/project-skills/{config,review,plan,release}.md` and retire
        the duplicate wrapper after explicit approval), or offer **Bridge** for
        multi-agent repositories (noting that workspace skills in
-       `.agents/skills/` shadow plugins on identical skill names, so exact
-       name collisions require **Extract & Retire** or renaming).
+       `.agents/skills/` or provider-specific skill directories shadow plugins
+       on identical skill names, so exact name collisions require **Extract &
+       Retire** or renaming).
      - **Companion / hook skills** (domain audits, QA/smoke runbooks,
-       screenshots, deployment, or sync): keep standalone in `.agents/skills/`
-       and wire trigger conditions into `.agents/project-skills/*.md`.
+       screenshots, deployment, or sync): keep standalone in their local skill
+       directory (such as `.agents/skills/` or `.claude/skills/`) and wire
+       trigger conditions into `.agents/project-skills/*.md`.
      - **Unrelated standalone skills** (ops, debugging, etc.): leave untouched.
    - Confirm no plugin directory already claims `"name": "project-skills"`.
 3. Check whether a roadmap already exists at the repo root (`ROADMAP.md` or
@@ -42,16 +47,16 @@ Before modifying any files, inspect the target repository's current state:
    (`.github/workflows/`, `Makefile`, `package.json`, `Cargo.toml`,
    `pyproject.toml`, `go.mod`, etc.).
 
-### Step 2: Add the plugin to the target project
+### Step 2: Add `project-skills` to the target project
 
-Always pull from the **`dist`** branch (the clean consumer distribution
-published automatically from `main`, excluding `project-skills`'s own
-`ROADMAP.md`, `AGENTS.md`, `CHANGELOG.md`, `.agents/`, `.github/`,
-`.gitignore`, and `scripts/`). Choose the integration method requested by the
-user; if none was specified, default to **Option A (Git submodule)** inside a
-Git repository:
+For Git-based installs, always pull from the **`dist`** branch (the clean
+consumer distribution published automatically from `main`, excluding
+`project-skills`'s own `ROADMAP.md`, `AGENTS.md`, `CHANGELOG.md`, `.agents/`,
+`.github/`, `.gitignore`, and `scripts/`). Choose the integration method
+matching the user's coding agent (if none was specified inside an Antigravity
+Git workspace, default to **Option A — Git submodule**):
 
-- **Option A — Per-project Git submodule (default for shared repos):**
+- **Option A — Antigravity per-project Git submodule (default for shared Antigravity repos):**
   - Prefer the HTTPS URL for public or team repos (clones cleanly without SSH
     keys), or the SSH URL (`git@github.com:sentrychris/project-skills.git`)
     when the repository already uses SSH submodules or the user specifies SSH:
@@ -60,15 +65,30 @@ Git repository:
     ```
   - Note: CI build workflows do **not** need `submodules: true` unless CI
     explicitly inspects `.agents/`.
-- **Option B — Per-project Git subtree (zero submodule setup on clone):**
+- **Option B — Antigravity per-project Git subtree (zero submodule setup on clone):**
   ```sh
   git subtree add --prefix .agents/plugins/project-skills https://github.com/sentrychris/project-skills.git dist --squash
   ```
-- **Option C — Machine-global plugin (applies to all projects on this host):**
+- **Option C — Antigravity machine-global plugin (applies to all projects on this host):**
   ```sh
   git clone --branch dist https://github.com/sentrychris/project-skills.git ~/.gemini/config/plugins/project-skills
   ```
   *(On Windows PowerShell: `"$env:USERPROFILE\.gemini\config\plugins\project-skills"`.)*
+- **Option D — Claude Code plugin / marketplace:**
+  ```text
+  # One-step install (Claude Code 2.1.275+)
+  /plugin install project-skills --marketplace sentrychris/project-skills
+  ```
+  *(Or two-step: `/plugin marketplace add sentrychris/project-skills` followed by `/plugin install project-skills@project-skills`.)*
+- **Option E — Gemini CLI extension:**
+  ```sh
+  gemini extensions install https://github.com/sentrychris/project-skills --ref dist
+  ```
+- **Option F — Cursor, OpenAI Codex, GitHub Copilot & other Agent Skills clients:**
+  ```sh
+  npx skills add sentrychris/project-skills
+  ```
+  *(Installs the six self-contained skills into `.agents/skills/` or the chosen client's skill directory; Cursor plugin setups can also load `.cursor-plugin/plugin.json` from the repo root or `dist`.)*
 
 ### Step 3: Ensure `ROADMAP.md` exists and matches the contract
 
@@ -78,7 +98,8 @@ Git repository:
 and read-only contract audit workflow):
 
 - **If `ROADMAP.md` does not exist:**
-  1. Start from [templates/ROADMAP.md](./templates/ROADMAP.md).
+  1. Start from [skills/init-roadmap/assets/ROADMAP.md](./skills/init-roadmap/assets/ROADMAP.md)
+     (identical to [templates/ROADMAP.md](./templates/ROADMAP.md)).
   2. Replace `<Project Name>` and the current release version with the target
      project's actual values from its `README.md` or manifest.
   3. Populate **Architecture Layers** from the target repository's real
@@ -100,15 +121,15 @@ and read-only contract audit workflow):
 ### Step 4: Configure optional project overlays & wire `AGENTS.md` (optional, recommended)
 
 If the target repository has domain-specific review lenses, non-root roadmap
-paths, custom release rules, or existing local `.agents/skills/*`, run
+paths, custom release rules, or existing repo-authored local skills, run
 [configure-project-skills](./skills/configure-project-skills/SKILL.md)
 (`/configure-project-skills`) behind an explicit approval gate to scaffold or
 migrate optional per-workflow overlays under `.agents/project-skills/`
 (`config.md`, `review.md`, `plan.md`, `release.md`).
 
-If the target repository has an `AGENTS.md` (or `GEMINI.md`) — or the user
-wants one created — add a short pointer block so future sessions immediately
-know the milestone workflow and verification commands:
+If the target repository has an `AGENTS.md` (or `GEMINI.md` / `CLAUDE.md`) —
+or the user wants one created — add a short pointer block so future sessions
+immediately know the milestone workflow and verification commands:
 
 ```markdown
 ## Roadmap & Review Workflow
@@ -116,9 +137,9 @@ know the milestone workflow and verification commands:
 - Track prioritised milestones in [ROADMAP.md](ROADMAP.md) using numbered
   `## <n>.` sections and `[ ]` / `[~]` / `[x]` checkboxes (scaffold or audit
   with `/init-roadmap`).
-- Plan and execute milestones with `/plan @ROADMAP.md <n>` (phased plan with
-  approval gate, per-phase read-only review/fix/re-review loops, and final
-  verification).
+- Plan and execute milestones with `/plan-roadmap-milestone <n>` (or
+  `/plan @ROADMAP.md <n>` where supported; phased plan with approval gate,
+  per-phase read-only review/fix/re-review loops, and final verification).
 - Run standalone read-only reviews with `/review-changes`.
 - Polish or audit human-facing docs, READMEs, and release notes with
   `/content-formatting`.
@@ -141,15 +162,20 @@ If you added a Git submodule (Option A), also check whether the target repo's
 
 Before finishing, verify:
 
-1. `.agents/plugins/project-skills/plugin.json` exists and parses cleanly (for
-   workspace installs) or `~/.gemini/config/plugins/project-skills/plugin.json`
-   exists (for global installs).
+1. The installed provider manifest parses cleanly (`.agents/plugins/project-skills/plugin.json`
+   or `~/.gemini/config/plugins/project-skills/plugin.json` for Antigravity;
+   `.claude-plugin/plugin.json` for Claude Code; `gemini-extension.json` for
+   Gemini CLI; `.cursor-plugin/plugin.json` for Cursor) — or, for standalone
+   Agent Skills installs, the six skill folders exist under `.agents/skills/`
+   (or the target provider's skill directory).
 2. All six bundled skills exist at
-   `skills/init-roadmap/SKILL.md`, `skills/plan-roadmap-milestone/SKILL.md`,
-   `skills/review-changes/SKILL.md`, `skills/content-formatting/SKILL.md`,
-   `skills/prepare-release/SKILL.md`, and
-   `skills/configure-project-skills/SKILL.md`, along with `templates/ROADMAP.md`
-   and `templates/project-skills/{config,review,plan,release}.md`.
+   `init-roadmap/SKILL.md` (with `assets/ROADMAP.md`),
+   `plan-roadmap-milestone/SKILL.md`, `review-changes/SKILL.md`,
+   `content-formatting/SKILL.md`, `prepare-release/SKILL.md`, and
+   `configure-project-skills/SKILL.md` (with
+   `assets/project-skills/{config,review,plan,release}.md`), plus root
+   `templates/ROADMAP.md` and `templates/project-skills/` for full-bundle
+   installs.
 3. The canonical roadmap (`ROADMAP.md` or configured non-root path) exists,
    contains no `<Project Name>` / `Initial Deliverable` placeholders, and has
    at least one numbered `## 1.` milestone. If `.agents/project-skills/*.md`
@@ -158,8 +184,10 @@ Before finishing, verify:
 4. `git status --short` shows only the intended integration changes.
 5. Do **not** commit or push the target repository's changes unless the user
    asked you to. Report what was added and show the user how to run
-   `/init-roadmap`, `/configure-project-skills`, `/plan @ROADMAP.md 1`,
-   `/review-changes`, `/content-formatting`, and `/prepare-release`.
+   `/init-roadmap`, `/configure-project-skills`, `/plan-roadmap-milestone 1`
+   (or `/plan @ROADMAP.md 1`), `/review-changes`, `/content-formatting`, and
+   `/prepare-release` (noting `/project-skills:<skill>` namespacing in Claude
+   Code plugins).
 
 ---
 
@@ -170,10 +198,22 @@ Follow these rules when editing files inside `project-skills`:
 - **Keep it strictly project-agnostic.** Never hardcode language-specific
   toolchains, framework names, or repository-specific paths/docs inside skills
   or templates; rely on runtime project discovery instead.
-- **Keep `plugin.json` valid.** Use only supported top-level Antigravity
-  manifest fields (`name`, `displayName`, `description`, `logo`,
-  `suggestedPrompts`, `version`, `author`, `homepage`, `repository`,
-  `disabled`) — unknown fields are silently discarded.
+- **Keep all provider manifests valid and in strict parity.**
+  - `plugin.json` (Antigravity) must use only supported top-level fields
+    (`name`, `displayName`, `description`, `logo`, `suggestedPrompts`,
+    `version`, `author`, `homepage`, `repository`, `disabled`) — unknown fields
+    are silently discarded.
+  - Keep `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
+    `gemini-extension.json`, and `.cursor-plugin/plugin.json` valid against
+    their provider schemas and in exact metadata/version parity with
+    `plugin.json`.
+- **Keep bundled skill assets synced and `skills/` self-contained.** Maintain
+  exact content parity between `templates/ROADMAP.md` ↔
+  `skills/init-roadmap/assets/ROADMAP.md` and `templates/project-skills/*.md`
+  ↔ `skills/configure-project-skills/assets/project-skills/*.md`, and keep
+  every relative Markdown link inside `skills/` resolving within `skills/` so
+  standalone installs (`npx skills add`, `.agents/skills/`, `.claude/skills/`)
+  never break.
 - **Preserve progressive disclosure.** Keep each `SKILL.md` focused and move
   detailed schemas or rubrics into `references/`. Do not add an always-on
   `rules/AGENTS.md` inside the plugin unless there is a compelling reason for
@@ -189,7 +229,8 @@ Follow these rules when editing files inside `project-skills`:
 - **Keep consumer distribution clean (`main` vs `dist`).** `main` is the
   development branch; `.github/workflows/publish-dist.yml` builds (via
   `scripts/build-dist.mjs`) and publishes only the strict allowlist defined in
-  `scripts/validate.mjs` (`DIST_ALLOWLIST_TYPES`: `plugin.json`, `LICENSE`,
+  `scripts/validate.mjs` (`DIST_ALLOWLIST_TYPES`: `.claude-plugin/`,
+  `.cursor-plugin/`, `gemini-extension.json`, `plugin.json`, `LICENSE`,
   `README.md`, `assets/`, `skills/`, `templates/`) to `dist` via incremental
   fast-forward commits (skipping empty diffs when only dev files change). Keep
   runtime plugin files free of development-only references so `dist` always
@@ -198,13 +239,15 @@ Follow these rules when editing files inside `project-skills`:
   itself in [ROADMAP.md](./ROADMAP.md) (`.agents/skills.json` exposes `skills/`
   directly inside this workspace and `.agents/project-skills/` holds local
   workflow overlays on `main`, so `/init-roadmap`, `/configure-project-skills`,
-  `/plan @ROADMAP.md <n>`, `/review-changes`, `/content-formatting`, and
-  `/prepare-release` work natively here).
+  `/plan-roadmap-milestone <n>` / `/plan @ROADMAP.md <n>`, `/review-changes`,
+  `/content-formatting`, and `/prepare-release` work natively here).
 - **Run all validation checks before committing.** Run the commands under
-  **Checks** below so `plugin.json`, `assets/logo.svg`, `.agents/skills.json`,
-  `SKILL.md` frontmatter, relative Markdown links, overlay starter templates,
-  roadmap contracts, and the dry-run `dist` build match
-  `.github/workflows/validate.yml`.
+  **Checks** below so all provider manifests, `assets/logo.svg`,
+  `.agents/skills.json`, `SKILL.md` frontmatter, relative Markdown links
+  (including `skills/` containment), synced starter templates, roadmap
+  contracts, and the dry-run `dist` build match
+  `.github/workflows/validate.yml`. When Claude Code CLI is installed locally,
+  `claude plugin validate .` provides an extra live manifest check.
 
 ### Checks
 

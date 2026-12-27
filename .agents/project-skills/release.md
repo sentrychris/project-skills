@@ -10,12 +10,12 @@ Loaded on demand by `prepare-release`. `prepare-release` keeps its approval gate
 
 ## Owned Version Files & Artefacts
 
-- **Version-bearing files:** `plugin.json` (`version`), `ROADMAP.md` (header `current release` version and shipped milestone status annotations), `CHANGELOG.md` (Keep a Changelog release heading and comparison links)
-- **Consumer distribution payload:** Assembled automatically onto the `dist` branch by `.github/workflows/publish-dist.yml` from `DIST_ALLOWLIST_TYPES` in `scripts/validate.mjs` (`plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`).
+- **Version-bearing files:** `plugin.json` (`version`), `.claude-plugin/plugin.json` (`version`), `.claude-plugin/marketplace.json` (`metadata.version` and `plugins[0].version`), `gemini-extension.json` (`version`), `.cursor-plugin/plugin.json` (`version`), `ROADMAP.md` (header `current release` version and shipped milestone status annotations), `CHANGELOG.md` (Keep a Changelog release heading and comparison links)
+- **Consumer distribution payload:** Assembled automatically onto the `dist` branch by `.github/workflows/publish-dist.yml` from `DIST_ALLOWLIST_TYPES` in `scripts/validate.mjs` (`.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`).
 
 ## Required Release Notes Callouts
 
-- Call out newly added, renamed, or retired bundled skills, new templates shipped on `dist`, and any breaking or additive changes to `.agents/project-skills/` overlays or `ROADMAP.md` contracts.
+- Call out newly added, renamed, or retired bundled skills, new or updated provider manifests and supported client integrations, new templates shipped on `dist`, and any breaking or additive changes to `.agents/project-skills/` overlays or `ROADMAP.md` contracts.
 
 ## Companion Release Hooks
 

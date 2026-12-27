@@ -12,9 +12,9 @@ This document tracks prioritised milestones and deliverables for **project-skill
 
 ## Architecture Layers
 
-- **`manifest`** — Plugin manifest, metadata, and visual assets (`plugin.json`, `assets/`).
-- **`skills`** — Reusable Antigravity skills and reference rubrics (`skills/`).
-- **`templates`** — Starter templates for consuming repositories (`templates/`).
+- **`manifest`** — Multi-provider plugin and extension manifests, metadata, and visual assets (`plugin.json`, `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `assets/`).
+- **`skills`** — Reusable multi-provider Agent Skills, bundled template assets, and reference rubrics (`skills/`).
+- **`templates`** — Root starter templates kept in sync with bundled skill assets (`templates/`).
 - **`docs`** — Human and agent documentation (`README.md`, `AGENTS.md`, `ROADMAP.md`, `CHANGELOG.md`).
 - **`ci`** — Automated validation and clean `dist` branch publishing (`.github/workflows/`, `scripts/`).
 
@@ -76,3 +76,20 @@ This document tracks prioritised milestones and deliverables for **project-skill
 - `[x]` **Onboarding Docs, Validation & `dist` Coverage**
   - **Target layers:** `docs`, `manifest`, `ci`
   - **Scope:** Update `AGENTS.md` (bundled-skill checklist and workflow pointers), `README.md` (What's Included table and usage section), and `plugin.json` metadata for all six bundled skills. Verify `scripts/validate.mjs`, `scripts/*.test.mjs`, and dry-run `dist` validation cover `skills/content-formatting/` cleanly with zero broken relative links and confirm `.agents/project-skills/` remains excluded from `dist`.
+
+---
+
+## 5. Multi-Provider Support & Portable Skill Packaging *(In Progress)*
+
+- `[~]` **Multi-Provider Plugin & Extension Manifests**
+  - **Target layers:** `manifest`, `ci`
+  - **Scope:** Ship verified native manifests alongside Antigravity's root `plugin.json` on both `main` and `dist`: `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` for Claude Code, `gemini-extension.json` for Gemini CLI, and `.cursor-plugin/plugin.json` for Cursor. Keep root `plugin.json` strictly within Antigravity's supported field allowlist, and enforce strict schema validation and metadata/version parity across all provider manifests in `scripts/validate.mjs` and `scripts/*.test.mjs`.
+- `[~]` **Self-Contained Skill Assets & Template Parity**
+  - **Target layers:** `skills`, `templates`, `ci`
+  - **Scope:** Bundle starter template copies inside skill `assets/` directories (`skills/init-roadmap/assets/ROADMAP.md` and `skills/configure-project-skills/assets/project-skills/{config,review,plan,release}.md`) per the open Agent Skills specification so standalone installations via `npx skills add`, `.agents/skills/`, or `.claude/skills/` resolve templates without escaping `skills/`. Keep root `templates/` intact for backwards compatibility and enforce content parity between root `templates/` and skill `assets/` in `scripts/validate.mjs`.
+- `[~]` **Provider-Agnostic Skill Contracts & Multi-Harness Discovery**
+  - **Target layers:** `skills`, `templates`
+  - **Scope:** Generalise Antigravity-specific wording across `skills/*/SKILL.md` and `skills/*/references/*.md` (approval-gate artefacts, read-only review subagent delegation with in-context fallback, and provider-safe slash-command invocation) while keeping every core safety contract intact. Expand multi-provider local skill discovery in Tier-2 fallback and `configure-project-skills` across `.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, and `.github/skills/` while excluding installed copies of `project-skills`'s own bundled skills.
+- `[~]` **Multi-Provider Docs, Validation & `dist` Coverage**
+  - **Target layers:** `docs`, `manifest`, `ci`
+  - **Scope:** Add `.claude-plugin`, `.cursor-plugin`, and `gemini-extension.json` to `DIST_ALLOWLIST_TYPES`, extend unit and live `dist` tests, and confirm dev-only files (including `.agents/`) stay excluded from `dist`. Update `README.md` (applying `content-formatting` clarity rules), `AGENTS.md`, `ROADMAP.md`, and `.agents/project-skills/` overlays to document multi-provider setup, maintenance, and releases across Antigravity, Claude Code, Gemini CLI, Cursor, Codex, GitHub Copilot, and `npx skills`.

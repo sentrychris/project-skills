@@ -25,4 +25,4 @@ node scripts/build-dist.mjs --out "$TMP_DIST" && node scripts/validate.mjs --roo
 ## Repository Conventions
 
 - **Primary agent & contributor docs:** `AGENTS.md`, `ROADMAP.md`, `README.md`, `CHANGELOG.md`
-- **Spelling & copy style:** British English (`initialise`, `customise`, `licence`, `prioritised`, `normalise`). Apply `skills/content-formatting/SKILL.md` to human-facing docs (`README.md`, `CHANGELOG.md`, and `plugin.json` `description`), and keep agent-facing contract files (`skills/*/SKILL.md`, `skills/*/references/*.md`, `AGENTS.md`, `.agents/project-skills/*.md`) exact and concise.
+- **Spelling & copy style:** British English (`initialise`, `customise`, `licence`, `prioritised`, `normalise`). Apply `skills/content-formatting/SKILL.md` to human-facing docs (`README.md`, `CHANGELOG.md`, and manifest `description` fields across `plugin.json`, `.claude-plugin/`, `gemini-extension.json`, and `.cursor-plugin/`), and keep agent-facing contract files (`skills/*/SKILL.md`, `skills/*/references/*.md`, `AGENTS.md`, `.agents/project-skills/*.md`) exact and concise.

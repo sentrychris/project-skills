@@ -12,7 +12,7 @@ This document tracks prioritised milestones and deliverables for **<Project Name
 
 ## Architecture Layers *(Optional)*
 
-List the primary subsystems or layers in this repository so milestones can declare which areas they touch (and match any local `.agents/skills/`):
+List the primary subsystems or layers in this repository so milestones can declare which areas they touch (and match any local skills):
 
 - **`core`** — Domain logic, data model, storage, and public API (`src/`).
 - **`ui`** — Frontend or desktop interface (`web/`, `ui/`).

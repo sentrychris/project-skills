@@ -7,16 +7,17 @@ Canonical specification for optional per-workflow project overlays under
 ## 1. Per-Workflow Overlay Layout
 
 Consuming repositories may optionally add `.agents/project-skills/` at the
-repository root (outside `.agents/plugins/project-skills/` so upstream plugin
-updates never conflict with local customisations). Every file is optional —
-create only the files that add real project-specific value:
+repository root (outside any installed plugin or provider skill directory so
+upstream updates never conflict with local customisations, and shared cleanly
+across all coding agents). Every file is optional — create only the files that
+add real project-specific value:
 
 | Overlay file | Loaded by | Purpose | Starter template |
 |---|---|---|---|
-| `.agents/project-skills/config.md` | All workflows | Shared repo settings: non-default roadmap path, branch/commit conventions, canonical verification commands, and doc/spelling conventions. | [config.md](../../../templates/project-skills/config.md) |
-| `.agents/project-skills/review.md` | `review-changes` (and review subagents) | Domain review lenses by subsystem/layer, path-conditional companion audit skills, and domain verification gaps to report read-only. | [review.md](../../../templates/project-skills/review.md) |
-| `.agents/project-skills/plan.md` | `plan-roadmap-milestone` (and optionally `init-roadmap` Mode A for **Architecture Layers**) | Layer-to-path/doc/skill map, domain planning constraints, and per-phase vs milestone-end QA companion hooks. | [plan.md](../../../templates/project-skills/plan.md) |
-| `.agents/project-skills/release.md` | `prepare-release` | Release branch/PR policy, owned version files and artefact mapping, required release-notes callouts, and pre-tag/post-release companion hooks. | [release.md](../../../templates/project-skills/release.md) |
+| `.agents/project-skills/config.md` | All workflows | Shared repo settings: non-default roadmap path, branch/commit conventions, canonical verification commands, and doc/spelling conventions. | [config.md](../assets/project-skills/config.md) |
+| `.agents/project-skills/review.md` | `review-changes` (and review subagents) | Domain review lenses by subsystem/layer, path-conditional companion audit skills, and domain verification gaps to report read-only. | [review.md](../assets/project-skills/review.md) |
+| `.agents/project-skills/plan.md` | `plan-roadmap-milestone` (and optionally `init-roadmap` Mode A for **Architecture Layers**) | Layer-to-path/doc/skill map, domain planning constraints, and per-phase vs milestone-end QA companion hooks. | [plan.md](../assets/project-skills/plan.md) |
+| `.agents/project-skills/release.md` | `prepare-release` | Release branch/PR policy, owned version files and artefact mapping, required release-notes callouts, and pre-tag/post-release companion hooks. | [release.md](../assets/project-skills/release.md) |
 
 Keep overlays concise and non-duplicative: reference `AGENTS.md` or existing
 design docs for broad coding rules, and put only workflow-specific lenses,
@@ -78,19 +79,23 @@ yet:
      demand.
 - **Tier 2 (Zero-config fallback):**
   - When no matching workflow overlay exists, inspect local
-    `.agents/skills/*/SKILL.md`, `.agents/skills.json` entries (excluding
-    `project-skills`'s own skills when dogfooding), legacy `.agent/` /
-    `_agents/` skill directories, and workspace plugins (excluding
-    `project-skills` itself) for skills covering domain review/auditing,
+    `.agents/skills/*/SKILL.md`, `.agents/skills.json` entries,
+    provider-specific local skill directories (`.claude/skills/`,
+    `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, `.github/skills/`),
+    legacy `.agent/` / `_agents/` skill directories, and workspace plugins
+    under `.agents/plugins/` (excluding `project-skills` itself and installed
+    copies of its six bundled skills: `init-roadmap`, `plan-roadmap-milestone`,
+    `review-changes`, `prepare-release`, `configure-project-skills`,
+    `content-formatting`) for skills covering domain review/auditing,
     verification/QA, or release packaging.
   - Extract only their domain invariants, checklists, and verification/release
     specifics while keeping the core `project-skills` safety contract and
     output format authoritative.
 - **Subagent propagation (required for delegated reviews):**
   - Whenever `plan-roadmap-milestone` (phase review or final holistic review)
-    or `prepare-release` (release-prep diff review) spawns a read-only
-    `research` subagent running `review-changes`, the parent MUST explicitly
-    pass:
+    or `prepare-release` (release-prep diff review) spawns a fresh read-only
+    review/research subagent (such as `research`, `Explore`, or an equivalent
+    read-only agent) running `review-changes`, the parent MUST explicitly pass:
     1. The resolved path to `review-changes`'s `SKILL.md` (and
        `references/review-rubric.md`).
     2. `.agents/project-skills/config.md` and `.agents/project-skills/review.md`
@@ -101,6 +106,8 @@ yet:
     4. The review scope, touched files, resolved roadmap path (when reviewing
        milestone or release work), and relevant invariants from
        `AGENTS.md`/docs.
+  - When the client does not support subagents, perform the review directly in
+    context strictly read-only using items 1–4 before making any edits.
   - On re-reviews after fixes, reuse items 1–4 and refresh the touched-file
     list plus any newly triggered companion audit skills if fixes expanded the
     diff.
@@ -141,7 +148,7 @@ skill, resolve conflicts using these strict precedence rules:
    - Reference plugin-bundled skills (such as `content-formatting`) and
      machine-global skills by skill name rather than a machine-local or
      install-specific filesystem path so overlays stay portable across
-     submodule, subtree, and global plugin installs.
+     submodule, subtree, standalone skill, and global plugin installs.
    - If a referenced companion skill (repo-local, plugin-bundled, or
      machine-global) or doc does not exist or is unavailable, never guess or
      fabricate its rules — report the missing reference explicitly in
@@ -150,13 +157,17 @@ skill, resolve conflicts using these strict precedence rules:
 
 ## 5. Local Skill Classification Rubric
 
-When onboarding `project-skills` into a repository with existing
-`.agents/skills/*`, classify each local skill into one of three categories:
+When onboarding `project-skills` into a repository with existing local skills
+(under `.agents/skills/*` or provider-specific directories such as
+`.claude/skills/*`, `.cursor/skills/*`, `.codex/skills/*`, `.gemini/skills/*`,
+or `.github/skills/*`), exclude unmodified installed copies of
+`project-skills`'s own bundled skills and classify each repo-authored skill
+into one of three categories:
 
 | Category | Signals | Recommended handling |
 |---|---|---|
-| **Overlapping workflow skill** | Duplicates end-to-end scope of `init-roadmap`, `plan-roadmap-milestone`, `review-changes`, `prepare-release`, or `content-formatting` (for example, a repo-specific diff/PR review, release wrapper, or general human-readable writing skill). | **Extract & Retire (Recommended default):** Extract unique domain lenses, checklists, and release specifics into `.agents/project-skills/{config,review,plan,release}.md`, then retire the redundant wrapper skill *after explicit user approval* to eliminate trigger collisions and conflicting contracts (checking `AGENTS.md`, `README.md`, CI, and other skills for references to clean up in the same proposal).<br>**Bridge (Multi-agent option):** For repos also used by coding agents that do not load `project-skills`, keep the local skill as a companion — either pointing it at `.agents/project-skills/*.md` as the single source of truth or referencing its domain-only section from the overlay — and document `project-skills` entrypoints as primary in `AGENTS.md`. **Exact name collisions:** Workspace skills in `.agents/skills/` shadow plugins on identical names (`init-roadmap`, `plan-roadmap-milestone`, `review-changes`, `prepare-release`, `configure-project-skills`, `content-formatting`), so **Extract & Retire** (or renaming the bridged local skill) is required for the bundled skill to remain invokable. Overlapping skills inside third-party workspace plugins under `.agents/plugins/` should be flagged rather than edited or retired inside the plugin tree. |
-| **Companion / hook skill** | Performs a distinct specialised check or procedure useful at a workflow milestone (security audit, smoke/E2E QA runbook, domain brand/style or docs compliance audit, screenshot capture, deployment, site sync). | **Keep standalone + wire trigger:** Leave the skill untouched in `.agents/skills/` so it stays directly invokable, and reference it from `.agents/project-skills/{review,plan,release}.md` with explicit trigger conditions. Plugin-bundled skills such as `content-formatting` can also be wired by name in `review.md` (read-only clarity lens for human-facing docs/copy) and `release.md` (user-facing release-notes polish). |
+| **Overlapping workflow skill** | Duplicates end-to-end scope of `init-roadmap`, `plan-roadmap-milestone`, `review-changes`, `prepare-release`, or `content-formatting` (for example, a repo-specific diff/PR review, release wrapper, or general human-readable writing skill). | **Extract & Retire (Recommended default):** Extract unique domain lenses, checklists, and release specifics into `.agents/project-skills/{config,review,plan,release}.md`, then retire the redundant wrapper skill *after explicit user approval* to eliminate trigger collisions and conflicting contracts (checking `AGENTS.md`, `README.md`, CI, and other skills for references to clean up in the same proposal).<br>**Bridge (Multi-agent option):** For repos also used by coding agents that do not load `project-skills`, keep the local skill as a companion — either pointing it at `.agents/project-skills/*.md` as the single source of truth or referencing its domain-only section from the overlay — and document `project-skills` entrypoints as primary in `AGENTS.md`. **Exact name collisions:** Repo-authored workspace skills in `.agents/skills/` (or provider-specific skill directories such as `.claude/skills/`) can shadow plugin-bundled skills on identical names (`init-roadmap`, `plan-roadmap-milestone`, `review-changes`, `prepare-release`, `configure-project-skills`, `content-formatting`), so **Extract & Retire** (or renaming the bridged local skill) is required for the bundled skill to remain invokable. Never retire unmodified installed copies of `project-skills` itself. Overlapping skills inside third-party workspace plugins under `.agents/plugins/` should be flagged rather than edited or retired inside the plugin tree. |
+| **Companion / hook skill** | Performs a distinct specialised check or procedure useful at a workflow milestone (security audit, smoke/E2E QA runbook, domain brand/style or docs compliance audit, screenshot capture, deployment, site sync). | **Keep standalone + wire trigger:** Leave the skill untouched in its local skill directory (such as `.agents/skills/` or `.claude/skills/`) so it stays directly invokable, and reference it from `.agents/project-skills/{review,plan,release}.md` with explicit trigger conditions. Plugin-bundled skills such as `content-formatting` can also be wired by name in `review.md` (read-only clarity lens for human-facing docs/copy) and `release.md` (user-facing release-notes polish). |
 | **Unrelated standalone skill** | Handles domain operations unrelated to roadmap/plan/review/release workflows (for example, service debugging or local troubleshooting). | **Leave untouched:** Do not move, edit, or wire unless the user explicitly asks. |
 
 ## 6. Overlay Audit Rubric & Report Template
@@ -198,9 +209,11 @@ post-write verification check in **Mode A**.
 
 ### Advisory Hygiene (Non-Blocking)
 
-- **Unmapped local skills:** Local `.agents/skills/*` entries that appear to
-  overlap with core workflows or serve as useful companion hooks but are not yet
-  classified or wired into `.agents/project-skills/*.md`.
+- **Unmapped local skills:** Repo-authored local skills (under `.agents/skills/*`
+  or provider-specific skill directories, excluding installed copies of
+  `project-skills`'s own bundled skills) that appear to overlap with core
+  workflows or serve as useful companion hooks but are not yet classified or
+  wired into `.agents/project-skills/*.md`.
 - **Command or path drift:** Verification commands, branch names, roadmap
   paths, layer paths, verification hooks, path triggers, or verification gaps
   across `config.md`, `plan.md`, `review.md`, and `release.md` that have

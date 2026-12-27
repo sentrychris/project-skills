@@ -76,9 +76,78 @@ This document tracks prioritised milestones for **project-skills**.
 - \`[ ]\` **Add validation workflow**
 `;
 
+const VALID_CLAUDE_MANIFEST = {
+  name: 'project-skills',
+  version: '1.0.0',
+  description: 'Reusable roadmap and review skills.',
+  author: {
+    name: 'Chris Rowles',
+    url: 'https://github.com/sentrychris',
+  },
+  repository: 'https://github.com/sentrychris/project-skills',
+  license: 'MIT',
+  keywords: ['agent-skills', 'roadmap'],
+};
+
+const VALID_CLAUDE_MARKETPLACE = {
+  name: 'project-skills',
+  owner: {
+    name: 'Chris Rowles',
+    url: 'https://github.com/sentrychris',
+  },
+  metadata: {
+    description: 'Reusable roadmap and review skills.',
+    version: '1.0.0',
+  },
+  plugins: [
+    {
+      name: 'project-skills',
+      source: './',
+      description: 'Reusable roadmap and review skills.',
+      version: '1.0.0',
+      author: {
+        name: 'Chris Rowles',
+        url: 'https://github.com/sentrychris',
+      },
+      repository: 'https://github.com/sentrychris/project-skills',
+      license: 'MIT',
+      keywords: ['agent-skills', 'roadmap'],
+    },
+  ],
+};
+
+const VALID_GEMINI_EXTENSION = {
+  name: 'project-skills',
+  version: '1.0.0',
+  description: 'Reusable roadmap and review skills.',
+};
+
+const VALID_CURSOR_MANIFEST = {
+  name: 'project-skills',
+  displayName: 'Project Skills',
+  version: '1.0.0',
+  description: 'Reusable roadmap and review skills.',
+  author: {
+    name: 'Chris Rowles',
+    url: 'https://github.com/sentrychris',
+  },
+  repository: 'https://github.com/sentrychris/project-skills',
+  license: 'MIT',
+  logo: 'assets/logo.svg',
+  keywords: ['agent-skills', 'roadmap'],
+};
+
 function baseDistFiles(overrides = {}) {
   const files = {
     'plugin.json': JSON.stringify(VALID_MANIFEST, null, 2),
+    '.claude-plugin/plugin.json': JSON.stringify(VALID_CLAUDE_MANIFEST, null, 2),
+    '.claude-plugin/marketplace.json': JSON.stringify(
+      VALID_CLAUDE_MARKETPLACE,
+      null,
+      2,
+    ),
+    'gemini-extension.json': JSON.stringify(VALID_GEMINI_EXTENSION, null, 2),
+    '.cursor-plugin/plugin.json': JSON.stringify(VALID_CURSOR_MANIFEST, null, 2),
     LICENSE: 'MIT License\n',
     'README.md': '# Project Skills\n\nSee [template](./templates/ROADMAP.md).\n',
     'assets/logo.svg': VALID_SVG,
@@ -92,10 +161,23 @@ function baseDistFiles(overrides = {}) {
       '',
       '# Sample Skill',
       '',
-      'See [ref](./references/doc.md).',
+      'See [ref](./references/doc.md) and [sibling](../init-roadmap/assets/ROADMAP.md).',
       '',
     ].join('\n'),
     'skills/sample-skill/references/doc.md': '# Reference\n',
+    'skills/init-roadmap/SKILL.md':
+      '---\nname: init-roadmap\ndescription: Init roadmap.\n---\n# Init\n',
+    'skills/init-roadmap/assets/ROADMAP.md': VALID_TEMPLATE_ROADMAP,
+    'skills/configure-project-skills/SKILL.md':
+      '---\nname: configure-project-skills\ndescription: Configure overlays.\n---\n# Configure\n',
+    'skills/configure-project-skills/assets/project-skills/config.md':
+      '# Project Skills Configuration\n',
+    'skills/configure-project-skills/assets/project-skills/review.md':
+      '# Project Review Overlay\n',
+    'skills/configure-project-skills/assets/project-skills/plan.md':
+      '# Project Milestone Planning Overlay\n',
+    'skills/configure-project-skills/assets/project-skills/release.md':
+      '# Project Release Overlay\n',
     'templates/ROADMAP.md': VALID_TEMPLATE_ROADMAP,
     'templates/project-skills/config.md': '# Project Skills Configuration\n',
     'templates/project-skills/review.md': '# Project Review Overlay\n',
@@ -137,13 +219,25 @@ test('validateRepository passes for valid main and dist fixtures (including .git
   assert.equal(mainRes.ok, true, mainRes.errors.join('\n'));
   assert.ok(mainRes.checks.some((c) => c.includes('1 entry')));
   assert.ok(
+    mainRes.checks.some((c) => c.includes('provider manifests (4 manifests checked)')),
+  );
+  assert.ok(
     mainRes.checks.some((c) => c.includes('templates/project-skills (4 templates)')),
+  );
+  assert.ok(
+    mainRes.checks.some((c) => c.includes('skill asset templates (5 synced templates)')),
   );
 
   const distRes = validateRepository({ rootDir: distDir, dist: true });
   assert.equal(distRes.ok, true, distRes.errors.join('\n'));
   assert.ok(
+    distRes.checks.some((c) => c.includes('provider manifests (4 manifests checked)')),
+  );
+  assert.ok(
     distRes.checks.some((c) => c.includes('templates/project-skills (4 templates)')),
+  );
+  assert.ok(
+    distRes.checks.some((c) => c.includes('skill asset templates (5 synced templates)')),
   );
 });
 
@@ -381,6 +475,16 @@ test('validateMarkdownLinks catches broken, escaping, Windows, file:, backslash,
         'Malformed [bad](%ZZ.md).',
         'Case mismatch [case](./license).',
       ].join('\n'),
+      'skills/sample-skill/SKILL.md': [
+        '---',
+        'name: sample-skill',
+        'description: Skill with link escaping skills/.',
+        '---',
+        '',
+        'See [root template](../../templates/ROADMAP.md).',
+      ].join('\n'),
+      'skills/sample-skill/references/doc.md':
+        '# Ref\n\nSee [root template](../../../templates/ROADMAP.md).\n',
     }),
   );
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -395,6 +499,53 @@ test('validateMarkdownLinks catches broken, escaping, Windows, file:, backslash,
   assert.ok(res.errors.some((e) => e.includes('forward slashes')));
   assert.ok(res.errors.some((e) => e.includes('malformed URI encoding')));
   assert.ok(res.errors.some((e) => e.includes("broken relative link './license'")));
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes("skills/sample-skill/SKILL.md: relative link '../../templates/ROADMAP.md' escapes skills/"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes("skills/sample-skill/references/doc.md: relative link '../../../templates/ROADMAP.md' escapes skills/"),
+    ),
+  );
+});
+
+test('validateMarkdownLinks rejects in-repo symlinks inside skills/ that resolve outside skills/', (t) => {
+  const dir = makeTempFixture(
+    baseMainFiles({
+      'skills/sample-skill/SKILL.md': [
+        '---',
+        'name: sample-skill',
+        'description: Skill linking to symlink resolving outside skills/.',
+        '---',
+        '',
+        'See [linked](./linked-template.md).',
+      ].join('\n'),
+    }),
+  );
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  try {
+    fs.symlinkSync(
+      path.join(dir, 'templates/ROADMAP.md'),
+      path.join(dir, 'skills/sample-skill/linked-template.md'),
+    );
+  } catch (err) {
+    if (err.code === 'EPERM' || err.code === 'EACCES') {
+      t.skip('symlinks require elevated privileges on this OS');
+      return;
+    }
+    throw err;
+  }
+
+  const res = validateRepository({ rootDir: dir, dist: false });
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes("skills/sample-skill/SKILL.md: relative link './linked-template.md' escapes skills/"),
+    ),
+  );
 });
 
 test('validateRoadmapFile rejects placeholders, non-sequential headings, missing legend, and empty milestones', (t) => {
@@ -441,6 +592,8 @@ test('validateOverlayTemplates enforces required templates, exact casing, regula
   const validBomCrlfDir = makeTempFixture(
     baseMainFiles({
       'templates/project-skills/config.md':
+        '\uFEFF\r\n\r\n# Project Skills Configuration\r\n\r\nBody.\r\n',
+      'skills/configure-project-skills/assets/project-skills/config.md':
         '\uFEFF\r\n\r\n# Project Skills Configuration\r\n\r\nBody.\r\n',
     }),
   );
@@ -745,4 +898,637 @@ test('parseCliArgs and CLI entrypoint handle flags, help, and error exit codes',
   );
   assert.equal(fileRun.status, 1);
   assert.match(fileRun.stderr, /root path is not an existing directory/);
+});
+
+test('validateProviderManifests rejects invalid fields, strict author/repository shapes, metadata/source errors, duplicates, stray files, and parity drift', (t) => {
+  const dir = makeTempFixture(
+    baseMainFiles({
+      '.claude-plugin/plugin.json': JSON.stringify({
+        ...VALID_CLAUDE_MANIFEST,
+        displayName: 'Wrong Claude Display',
+        version: '9.9.9',
+        description: 'Drifted description.',
+        author: 'Plain String Author',
+        repository: { type: 'git', url: 'https://github.com/sentrychris/project-skills' },
+        keywords: ['dup', 'dup'],
+        unknownKey: true,
+      }),
+      '.claude-plugin/marketplace.json': JSON.stringify({
+        ...VALID_CLAUDE_MARKETPLACE,
+        description: 'Top-level description not allowed',
+        owner: { name: 'Someone Else', url: 'http://bad-url' },
+        metadata: {
+          description: 'Drifted metadata description.',
+          version: '2.0.0',
+          pluginRoot: '../escape',
+          extraMeta: true,
+        },
+        plugins: [
+          {
+            ...VALID_CLAUDE_MARKETPLACE.plugins[0],
+            source: '../escape',
+            version: '2.0.0',
+          },
+          {
+            ...VALID_CLAUDE_MARKETPLACE.plugins[0],
+            source: './',
+            version: '2.0.0',
+          },
+        ],
+      }),
+      '.claude-plugin/extra.json': '{}\n',
+      'gemini-extension.json': JSON.stringify({
+        name: 'other-name',
+        version: 'bad-ver',
+        description: 'Wrong description.',
+        contextFileName: '',
+        extra: 1,
+      }),
+      '.cursor-plugin/plugin.json': JSON.stringify({
+        ...VALID_CURSOR_MANIFEST,
+        $schema: 'http://insecure.example.com/schema.json',
+        publisher: '   ',
+        displayName: 'Wrong Name',
+        version: '1.0.1',
+        author: 'String Author',
+        repository: { type: 'git', url: 'https://github.com/sentrychris/project-skills' },
+        logo: 'assets/missing.svg',
+        bogus: true,
+      }),
+      '.cursor-plugin/stray.txt': 'oops\n',
+    }),
+  );
+
+  const parityDir = makeTempFixture(
+    baseMainFiles({
+      '.claude-plugin/plugin.json': JSON.stringify({
+        name: 'project-skills',
+        version: '1.0.0',
+        description: 'Reusable roadmap and review skills.',
+        author: { name: 'Chris Rowles', url: 'https://github.com/other' },
+      }),
+      '.claude-plugin/marketplace.json': JSON.stringify({
+        ...VALID_CLAUDE_MARKETPLACE,
+        owner: { name: 'Chris Rowles' },
+        plugins: [
+          {
+            ...VALID_CLAUDE_MARKETPLACE.plugins[0],
+            description: 'Plugin entry drifted.',
+            version: '1.0.2',
+            author: { name: 'Chris Rowles', url: 'https://github.com/other' },
+            repository: 'https://github.com/sentrychris/other-repo',
+          },
+        ],
+      }),
+      '.cursor-plugin/plugin.json': JSON.stringify({
+        name: 'project-skills',
+        version: '1.0.0',
+        description: 'Reusable roadmap and review skills.',
+      }),
+    }),
+  );
+
+  const missingAndDistJunkDir = makeTempFixture(
+    baseDistFiles({
+      '.claude-plugin/plugin.json': undefined,
+      '.claude-plugin/marketplace.json': undefined,
+      '.cursor-plugin/plugin.json': undefined,
+      'gemini-extension.json': undefined,
+    }),
+  );
+
+  const distJunkDir = makeTempFixture(
+    baseDistFiles({
+      '.claude-plugin/.DS_Store': 'junk',
+      '.cursor-plugin/.DS_Store': 'junk',
+    }),
+  );
+
+  const missingRootPluginEntryDir = makeTempFixture(
+    baseMainFiles({
+      '.claude-plugin/marketplace.json': JSON.stringify({
+        ...VALID_CLAUDE_MARKETPLACE,
+        plugins: [
+          {
+            ...VALID_CLAUDE_MARKETPLACE.plugins[0],
+            name: 'other-plugin',
+          },
+        ],
+      }),
+    }),
+  );
+
+  t.after(() => {
+    for (const d of [
+      dir,
+      parityDir,
+      missingAndDistJunkDir,
+      distJunkDir,
+      missingRootPluginEntryDir,
+    ]) {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  const res = validateRepository({ rootDir: dir, dist: false });
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/plugin.json: unsupported top-level field 'unknownKey'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/plugin.json: \"displayName\" ('Wrong Claude Display') must match plugin.json"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.claude-plugin/plugin.json: "author" must be an object { name, email?, url? }'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.claude-plugin/plugin.json: "repository" must be an https:// URL string'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/plugin.json: duplicate keyword 'dup'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/plugin.json: \"version\" ('9.9.9') must match plugin.json ('1.0.0')"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.claude-plugin/plugin.json: "description" must match plugin.json'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.claude-plugin/extra.json: unexpected entry inside .claude-plugin/'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/marketplace.json: unsupported top-level field 'description'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json: "owner.url" must be an https:// URL'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/marketplace.json: \"owner.name\" ('Someone Else') must match plugin.json"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/marketplace.json: metadata has unsupported field 'extraMeta'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json: metadata.pluginRoot must be a safe'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/marketplace.json (metadata): \"version\" ('2.0.0') must match plugin.json ('1.0.0')"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json (metadata): "description" must match plugin.json'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/marketplace.json: plugins[0]: \"source\" must be a safe './...' repository-relative path"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/marketplace.json: plugins[1]: duplicate plugin name 'project-skills'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes("gemini-extension.json: unsupported top-level field 'extra'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('gemini-extension.json: "contextFileName" must be a non-empty string'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes("gemini-extension.json: \"name\" ('other-name') must match plugin.json ('project-skills')"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('gemini-extension.json: required field "version" must be a valid semantic version'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".cursor-plugin/plugin.json: unsupported top-level field 'bogus'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "$schema" must be an https:// URL'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "publisher" must be a non-empty string'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "author" must be an object { name, email?, url? }'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "repository" must be an https:// URL string'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".cursor-plugin/plugin.json: \"displayName\" ('Wrong Name') must match plugin.json ('Project Skills')"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".cursor-plugin/plugin.json: \"version\" ('1.0.1') must match plugin.json ('1.0.0')"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "logo" asset does not exist at \'assets/missing.svg\''),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.cursor-plugin/stray.txt: unexpected entry inside .cursor-plugin/'),
+    ),
+  );
+
+  const parityRes = validateRepository({ rootDir: parityDir, dist: false });
+  assert.equal(parityRes.ok, false);
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.claude-plugin/plugin.json: "author.url" (\'https://github.com/other\') must match plugin.json'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.claude-plugin/plugin.json: "repository" is missing'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json: "owner.url" (missing) must match plugin.json'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json: plugins[0]: "version" (\'1.0.2\') must match plugin.json'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json: plugins[0]: "description" must match plugin.json'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json: plugins[0]: "author.url" (\'https://github.com/other\') must match plugin.json'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json: plugins[0]: "repository" (\'https://github.com/sentrychris/other-repo\') must match plugin.json'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "displayName" is missing'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "logo" is missing'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "author" is missing'),
+    ),
+  );
+  assert.ok(
+    parityRes.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "repository" is missing'),
+    ),
+  );
+
+  const missingRes = validateRepository({
+    rootDir: missingAndDistJunkDir,
+    dist: true,
+  });
+  assert.equal(missingRes.ok, false);
+  assert.ok(
+    missingRes.errors.some((e) => e.includes('.claude-plugin/: directory is missing')),
+  );
+  assert.ok(
+    missingRes.errors.some((e) => e.includes('.cursor-plugin/: directory is missing')),
+  );
+  assert.ok(
+    missingRes.errors.some((e) => e.includes('gemini-extension.json: file is missing')),
+  );
+
+  const distJunkRes = validateRepository({ rootDir: distJunkDir, dist: true });
+  assert.equal(distJunkRes.ok, false);
+  assert.equal(
+    distJunkRes.errors.filter((e) => e.includes('.claude-plugin/.DS_Store')).length,
+    1,
+  );
+  assert.equal(
+    distJunkRes.errors.filter((e) => e.includes('.cursor-plugin/.DS_Store')).length,
+    1,
+  );
+
+  const missingRootPluginRes = validateRepository({
+    rootDir: missingRootPluginEntryDir,
+    dist: false,
+  });
+  assert.equal(missingRootPluginRes.ok, false);
+  assert.ok(
+    missingRootPluginRes.errors.some((e) =>
+      e.includes('.claude-plugin/marketplace.json: "plugins" must include an entry for \'project-skills\' with "source": "./"'),
+    ),
+  );
+});
+
+test('validateProviderManifests rejects escaping/dangling symlinks in manifests and marketplace source', (t) => {
+  const outer = fs.mkdtempSync(path.join(os.tmpdir(), 'project-skills-prov-sym-'));
+  const outsideDir = path.join(outer, 'outside-dir');
+  fs.mkdirSync(outsideDir, { recursive: true });
+  const outsideJson = path.join(outer, 'outside.json');
+  fs.writeFileSync(
+    outsideJson,
+    JSON.stringify(VALID_GEMINI_EXTENSION, null, 2),
+    'utf8',
+  );
+
+  const repoDir = path.join(outer, 'repo');
+  writeTree(
+    repoDir,
+    baseMainFiles({
+      '.claude-plugin/marketplace.json': JSON.stringify({
+        ...VALID_CLAUDE_MARKETPLACE,
+        plugins: [
+          ...VALID_CLAUDE_MARKETPLACE.plugins,
+          {
+            ...VALID_CLAUDE_MARKETPLACE.plugins[0],
+            name: 'linked-plugin',
+            source: './linked-src',
+          },
+        ],
+      }),
+    }),
+  );
+  fs.rmSync(path.join(repoDir, 'gemini-extension.json'));
+  fs.rmSync(path.join(repoDir, '.cursor-plugin/plugin.json'));
+  t.after(() => fs.rmSync(outer, { recursive: true, force: true }));
+
+  const dirLinkType = process.platform === 'win32' ? 'junction' : 'dir';
+  try {
+    fs.symlinkSync(outsideJson, path.join(repoDir, 'gemini-extension.json'));
+    fs.symlinkSync(
+      path.join(repoDir, 'missing.json'),
+      path.join(repoDir, '.cursor-plugin/plugin.json'),
+    );
+    fs.symlinkSync(outsideDir, path.join(repoDir, 'linked-src'), dirLinkType);
+  } catch (err) {
+    if (err.code === 'EPERM' || err.code === 'EACCES') {
+      t.skip('symlinks require elevated privileges on this OS');
+      return;
+    }
+    throw err;
+  }
+
+  const res = validateRepository({ rootDir: repoDir, dist: false });
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('gemini-extension.json: expected a regular file inside the repository'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: expected a regular file inside the repository'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(".claude-plugin/marketplace.json: plugins[1]: \"source\" directory does not exist at './linked-src'"),
+    ),
+  );
+});
+
+test('validateSkillAssetTemplates catches missing assets/dirs, case mismatches, non-regular files, content drift, stray files, and dist junk deduplication', (t) => {
+  const driftDir = makeTempFixture(
+    baseMainFiles({
+      'skills/init-roadmap/assets/ROADMAP.md': '# Drifted Roadmap\n',
+      'skills/init-roadmap/assets/extra.md': '# Stray\n',
+      'skills/configure-project-skills/assets/project-skills/review.md':
+        '# Drifted Review Overlay\n',
+      'skills/configure-project-skills/assets/project-skills/release.md': undefined,
+      'skills/configure-project-skills/assets/project-skills/Release.md':
+        '# Wrong Case\n',
+      'skills/configure-project-skills/assets/stray.txt': 'oops\n',
+    }),
+  );
+  // Replace config.md with a directory to verify regular-file enforcement
+  fs.rmSync(
+    path.join(
+      driftDir,
+      'skills/configure-project-skills/assets/project-skills/config.md',
+    ),
+  );
+  fs.mkdirSync(
+    path.join(
+      driftDir,
+      'skills/configure-project-skills/assets/project-skills/config.md',
+    ),
+  );
+
+  const missingAssetDirs = makeTempFixture(
+    baseMainFiles({
+      'skills/init-roadmap/assets/ROADMAP.md': undefined,
+      'skills/configure-project-skills/assets/project-skills/config.md': undefined,
+      'skills/configure-project-skills/assets/project-skills/review.md': undefined,
+      'skills/configure-project-skills/assets/project-skills/plan.md': undefined,
+      'skills/configure-project-skills/assets/project-skills/release.md': undefined,
+    }),
+  );
+
+  const distJunkAssetsDir = makeTempFixture(
+    baseDistFiles({
+      'skills/init-roadmap/assets/.DS_Store': 'junk',
+      'skills/configure-project-skills/assets/project-skills/.DS_Store': 'junk',
+    }),
+  );
+
+  t.after(() => {
+    for (const d of [driftDir, missingAssetDirs, distJunkAssetsDir]) {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  const res = validateRepository({ rootDir: driftDir, dist: false });
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes("skills/init-roadmap/assets/ROADMAP.md: content does not match canonical template 'templates/ROADMAP.md'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('skills/init-roadmap/assets/extra.md: unexpected entry inside skills/init-roadmap/assets/'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('skills/configure-project-skills/assets/project-skills/config.md: expected a regular file inside the repository'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes("skills/configure-project-skills/assets/project-skills/review.md: content does not match canonical template 'templates/project-skills/review.md'"),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('skills/configure-project-skills/assets/project-skills/release.md: file is missing'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('skills/configure-project-skills/assets/project-skills/Release.md: unexpected entry'),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes('skills/configure-project-skills/assets/stray.txt: unexpected entry inside skills/configure-project-skills/assets/'),
+    ),
+  );
+
+  const missingDirRes = validateRepository({
+    rootDir: missingAssetDirs,
+    dist: false,
+  });
+  assert.equal(missingDirRes.ok, false);
+  assert.ok(
+    missingDirRes.errors.some((e) =>
+      e.includes('skills/init-roadmap/assets/: directory is missing'),
+    ),
+  );
+  assert.ok(
+    !missingDirRes.errors.some((e) =>
+      e.includes('skills/init-roadmap/assets/ROADMAP.md: file is missing'),
+    ),
+  );
+  assert.ok(
+    missingDirRes.errors.some((e) =>
+      e.includes('skills/configure-project-skills/assets/: directory is missing'),
+    ),
+  );
+  assert.ok(
+    !missingDirRes.errors.some((e) =>
+      e.includes('skills/configure-project-skills/assets/project-skills/config.md: file is missing'),
+    ),
+  );
+
+  const distJunkRes = validateRepository({
+    rootDir: distJunkAssetsDir,
+    dist: true,
+  });
+  assert.equal(distJunkRes.ok, false);
+  assert.equal(
+    distJunkRes.errors.filter((e) =>
+      e.includes('skills/init-roadmap/assets/.DS_Store'),
+    ).length,
+    1,
+  );
+  assert.equal(
+    distJunkRes.errors.filter((e) =>
+      e.includes('skills/configure-project-skills/assets/project-skills/.DS_Store'),
+    ).length,
+    1,
+  );
+});
+
+test('validateSkillAssetTemplates rejects escaping and dangling symlinks inside skill assets/', (t) => {
+  const outer = fs.mkdtempSync(path.join(os.tmpdir(), 'project-skills-assetsym-'));
+  const outsideFile = path.join(outer, 'outside.md');
+  fs.writeFileSync(outsideFile, VALID_TEMPLATE_ROADMAP, 'utf8');
+
+  const repoDir = path.join(outer, 'repo');
+  writeTree(repoDir, baseMainFiles());
+  fs.rmSync(path.join(repoDir, 'skills/init-roadmap/assets/ROADMAP.md'));
+  fs.rmSync(
+    path.join(
+      repoDir,
+      'skills/configure-project-skills/assets/project-skills/config.md',
+    ),
+  );
+  t.after(() => fs.rmSync(outer, { recursive: true, force: true }));
+
+  try {
+    fs.symlinkSync(
+      outsideFile,
+      path.join(repoDir, 'skills/init-roadmap/assets/ROADMAP.md'),
+    );
+    fs.symlinkSync(
+      path.join(repoDir, 'does-not-exist.md'),
+      path.join(
+        repoDir,
+        'skills/configure-project-skills/assets/project-skills/config.md',
+      ),
+    );
+  } catch (err) {
+    if (err.code === 'EPERM' || err.code === 'EACCES') {
+      t.skip('symlinks require elevated privileges on this OS');
+      return;
+    }
+    throw err;
+  }
+
+  const res = validateRepository({ rootDir: repoDir, dist: false });
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(
+        'skills/init-roadmap/assets/ROADMAP.md: expected a regular file inside the repository',
+      ),
+    ),
+  );
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(
+        'skills/configure-project-skills/assets/project-skills/config.md: expected a regular file inside the repository',
+      ),
+    ),
+  );
 });

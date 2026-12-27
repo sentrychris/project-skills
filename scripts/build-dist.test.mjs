@@ -30,12 +30,101 @@ function makeTempDir(prefix = 'project-skills-dist-test-') {
 
 function createSampleMainRepo() {
   const dir = makeTempDir('project-skills-src-');
+  const sampleRoadmapTemplate = [
+    '# Project Roadmap',
+    '- `[ ]` Planned',
+    '- `[~]` In Progress',
+    '- `[x]` Shipped',
+    '## 1. Initial',
+    '- `[ ]` **Initial Deliverable One**',
+  ].join('\n');
+
   writeTree(dir, {
     'plugin.json': JSON.stringify(
       {
         name: 'project-skills',
+        displayName: 'Project Skills',
+        version: '1.0.0',
         description: 'Reusable roadmap and review skills.',
         logo: 'assets/logo.svg',
+        author: {
+          name: 'Chris Rowles',
+          url: 'https://github.com/sentrychris',
+        },
+        repository: 'https://github.com/sentrychris/project-skills',
+      },
+      null,
+      2,
+    ),
+    '.claude-plugin/plugin.json': JSON.stringify(
+      {
+        name: 'project-skills',
+        version: '1.0.0',
+        description: 'Reusable roadmap and review skills.',
+        author: {
+          name: 'Chris Rowles',
+          url: 'https://github.com/sentrychris',
+        },
+        repository: 'https://github.com/sentrychris/project-skills',
+        license: 'MIT',
+        keywords: ['agent-skills'],
+      },
+      null,
+      2,
+    ),
+    '.claude-plugin/marketplace.json': JSON.stringify(
+      {
+        name: 'project-skills',
+        owner: {
+          name: 'Chris Rowles',
+          url: 'https://github.com/sentrychris',
+        },
+        metadata: {
+          description: 'Reusable roadmap and review skills.',
+          version: '1.0.0',
+        },
+        plugins: [
+          {
+            name: 'project-skills',
+            source: './',
+            description: 'Reusable roadmap and review skills.',
+            version: '1.0.0',
+            author: {
+              name: 'Chris Rowles',
+              url: 'https://github.com/sentrychris',
+            },
+            repository: 'https://github.com/sentrychris/project-skills',
+            license: 'MIT',
+            keywords: ['agent-skills'],
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+    'gemini-extension.json': JSON.stringify(
+      {
+        name: 'project-skills',
+        version: '1.0.0',
+        description: 'Reusable roadmap and review skills.',
+      },
+      null,
+      2,
+    ),
+    '.cursor-plugin/plugin.json': JSON.stringify(
+      {
+        name: 'project-skills',
+        displayName: 'Project Skills',
+        version: '1.0.0',
+        description: 'Reusable roadmap and review skills.',
+        author: {
+          name: 'Chris Rowles',
+          url: 'https://github.com/sentrychris',
+        },
+        repository: 'https://github.com/sentrychris/project-skills',
+        license: 'MIT',
+        logo: 'assets/logo.svg',
+        keywords: ['agent-skills'],
       },
       null,
       2,
@@ -55,14 +144,20 @@ function createSampleMainRepo() {
       '---\nname: demo-skill\ndescription: Demo skill.\n---\n# Demo\n',
     'skills/demo-skill/Thumbs.db': 'windows-junk',
     'skills/demo-skill/scratch.tmp': 'temp-junk',
-    'templates/ROADMAP.md': [
-      '# Project Roadmap',
-      '- `[ ]` Planned',
-      '- `[~]` In Progress',
-      '- `[x]` Shipped',
-      '## 1. Initial',
-      '- `[ ]` **Initial Deliverable One**',
-    ].join('\n'),
+    'skills/init-roadmap/SKILL.md':
+      '---\nname: init-roadmap\ndescription: Init roadmap.\n---\n# Init\n',
+    'skills/init-roadmap/assets/ROADMAP.md': sampleRoadmapTemplate,
+    'skills/configure-project-skills/SKILL.md':
+      '---\nname: configure-project-skills\ndescription: Configure overlays.\n---\n# Configure\n',
+    'skills/configure-project-skills/assets/project-skills/config.md':
+      '# Project Skills Configuration\n',
+    'skills/configure-project-skills/assets/project-skills/review.md':
+      '# Project Review Overlay\n',
+    'skills/configure-project-skills/assets/project-skills/plan.md':
+      '# Project Milestone Planning Overlay\n',
+    'skills/configure-project-skills/assets/project-skills/release.md':
+      '# Project Release Overlay\n',
+    'templates/ROADMAP.md': sampleRoadmapTemplate,
     'templates/project-skills/config.md': '# Project Skills Configuration\n',
     'templates/project-skills/review.md': '# Project Review Overlay\n',
     'templates/project-skills/plan.md': '# Project Milestone Planning Overlay\n',
@@ -181,6 +276,10 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
 
   const result = buildDist({ rootDir: REPO_ROOT, outDir });
   assert.ok(result.copiedFiles.includes('plugin.json'));
+  assert.ok(result.copiedFiles.includes('.claude-plugin/plugin.json'));
+  assert.ok(result.copiedFiles.includes('.claude-plugin/marketplace.json'));
+  assert.ok(result.copiedFiles.includes('gemini-extension.json'));
+  assert.ok(result.copiedFiles.includes('.cursor-plugin/plugin.json'));
   assert.ok(result.copiedFiles.includes('assets/logo.svg'));
   assert.ok(result.copiedFiles.includes('skills/init-roadmap/SKILL.md'));
   assert.ok(
@@ -188,6 +287,7 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
       'skills/init-roadmap/references/audit-checklist.md',
     ),
   );
+  assert.ok(result.copiedFiles.includes('skills/init-roadmap/assets/ROADMAP.md'));
   assert.ok(
     result.copiedFiles.includes('skills/plan-roadmap-milestone/SKILL.md'),
   );
@@ -220,6 +320,26 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
   assert.ok(
     result.copiedFiles.includes(
       'skills/configure-project-skills/references/overlay-contract.md',
+    ),
+  );
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/configure-project-skills/assets/project-skills/config.md',
+    ),
+  );
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/configure-project-skills/assets/project-skills/review.md',
+    ),
+  );
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/configure-project-skills/assets/project-skills/plan.md',
+    ),
+  );
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/configure-project-skills/assets/project-skills/release.md',
     ),
   );
   assert.ok(result.copiedFiles.includes('templates/project-skills/config.md'));

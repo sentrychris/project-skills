@@ -38,7 +38,7 @@ Before drafting a plan in an unfamiliar repository, inspect only what exists:
 | Project overlays (Tier 1) | `.agents/project-skills/config.md`, `plan.md`, and (for phase/final reviews) `review.md` (see [overlay-contract.md](../../configure-project-skills/references/overlay-contract.md)) | Custom roadmap path, canonical check commands, branch/copy rules, layer-to-doc/skill mappings, domain planning/review invariants, conditional audit triggers, and per-phase vs milestone QA hooks. |
 | Agent & contributor rules | `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `CONTRIBUTING.md` | Hard invariants, forbidden patterns, coding/comment conventions, spelling rules, commit/release conventions. |
 | Architecture & design docs | `README.md`, `docs/*.md`, `ARCHITECTURE.md`, `BRANDING.md` | System boundaries, concurrency/threading model, config/data schemas, UI tokens, doc-ownership rules. |
-| Local project skills (Tier 1 companions / Tier 2 fallback) | `.agents/skills/*/SKILL.md`, `.agents/skills.json` (excluding `project-skills`'s own skills when dogfooding), legacy `.agent/` / `_agents/`, workspace plugins under `.agents/plugins/` (excluding `project-skills` itself) | Layer-specific invariants, domain audit checklists, verification scripts, and QA/smoke helpers (formalise into overlays with [configure-project-skills](../../configure-project-skills/SKILL.md)). |
+| Local project skills (Tier 1 companions / Tier 2 fallback) | `.agents/skills/*/SKILL.md`, `.agents/skills.json`, provider-specific skill directories (`.claude/skills/`, `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, `.github/skills/`), legacy `.agent/` / `_agents/`, workspace plugins under `.agents/plugins/` (excluding `project-skills` itself and installed copies of its bundled skills) | Layer-specific invariants, domain audit checklists, verification scripts, and QA/smoke helpers (formalise into overlays with [configure-project-skills](../../configure-project-skills/SKILL.md)). |
 | CI & verification commands | `.github/workflows/*.yml`, `Makefile`, `justfile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod` | Exact format, lint, type-check, unit test, integration/E2E test, and build commands so phase and final verification match CI. |
 | Git state | `git status --short`, `git branch --show-current`, `git log -n 5 --oneline` | Active branch conventions (e.g. `develop` vs `main`), existing uncommitted changes (never clobber unrelated work). |
 
@@ -50,7 +50,7 @@ non-conforming roadmap to the bundled
 
 1. Discovers real repository metadata and layers without writing placeholder
    boilerplate, starting from
-   [templates/ROADMAP.md](../../../templates/ROADMAP.md).
+   [init-roadmap/assets/ROADMAP.md](../../init-roadmap/assets/ROADMAP.md).
 2. Audits existing roadmaps strictly read-only first against this contract and
    proposes minimal structural edits without silently rewriting project scope.
 3. Confirms the drafted or aligned `ROADMAP.md` with the user before writing it

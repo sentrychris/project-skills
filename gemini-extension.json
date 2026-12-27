@@ -1,0 +1,5 @@
+{
+  "name": "project-skills",
+  "version": "1.3.0",
+  "description": "Reusable workflow skills for any repository: initialise roadmaps, plan milestones, run read-only reviews, prepare releases, configure overlays, and polish docs."
+}

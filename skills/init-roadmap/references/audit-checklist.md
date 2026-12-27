@@ -81,7 +81,7 @@ When proposing edits to fix a `NEEDS ALIGNMENT` roadmap:
 - **<check>**: <observed discrepancy — or "None noted.">
 
 ### Next Step
-- <If PASS with open milestones: confirm readiness for `/plan @<path> <n>` (citing the next open milestone), and offer to apply any Advisory Hygiene improvements only if requested.>
+- <If PASS with open milestones: confirm readiness for `/plan-roadmap-milestone <n>` (or `/plan @<path> <n>` where supported, citing the next open milestone), and offer to apply any Advisory Hygiene improvements only if requested.>
 - <If PASS with all milestones already `[x]`: note that no open milestones remain and offer to draft a new milestone when ready.>
 - <If NEEDS ALIGNMENT: ask for approval to apply the proposed structural fixes above.>
 ```

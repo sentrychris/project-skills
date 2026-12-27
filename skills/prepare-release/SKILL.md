@@ -33,7 +33,7 @@ release-review subagent propagation.
   verified files in the repository.
 - **Respect each repository's own release process.** Discover versioning scheme,
   branch rules, version-bearing files, release workflows,
-  `.agents/project-skills/` overlays, and local `.agents/skills/` dynamically —
+  `.agents/project-skills/` overlays, and local project skills dynamically —
   never hardcode a language, package manager, or publishing tool.
 - **Safety-contract precedence:** Across both Tier-1 overlays
   (`.agents/project-skills/config.md`, `release.md`, `review.md`, and companion
@@ -100,12 +100,13 @@ release-review subagent propagation.
      than fabricating steps.
    - **Tier 2 (Zero-config fallback):** If `.agents/project-skills/release.md`
      does not exist, check `.agents/skills/*/SKILL.md`, `.agents/skills.json`
-     entries (excluding `project-skills`'s own skills when dogfooding), legacy
-     `.agent/` / `_agents/` directories, and workspace plugins under
-     `.agents/plugins/` (excluding `project-skills` itself) for
-     project-specific release, packaging, audit, or downstream sync skills so
-     their domain steps enter the release package and checklist without
-     hardcoding.
+     entries, provider-specific local skill directories (`.claude/skills/`,
+     `.cursor/skills/`, `.codex/skills/`, `.gemini/skills/`, `.github/skills/`),
+     legacy `.agent/` / `_agents/` directories, and workspace plugins under
+     `.agents/plugins/` (excluding `project-skills` itself and installed copies
+     of its bundled skills) for project-specific release, packaging, audit, or
+     downstream sync skills so their domain steps enter the release package and
+     checklist without hardcoding.
    - Inspect release and verification workflows (for example under
      `.github/workflows/` or equivalent) to learn exact CI checks and what
      triggers a release (tag push, release branch, manual dispatch, etc.).
@@ -134,10 +135,11 @@ release-review subagent propagation.
        continue cleanly from commit history unless a milestone number was
        explicitly requested.
    - Discover version-bearing files belonging to the target project or package
-     (manifests, plugin metadata, lockfiles, resolved roadmap release header,
-     etc.), **excluding** third-party or embedded trees (such as
-     `.agents/plugins/`, Git submodules, vendored dependencies, and test
-     fixtures) unless releasing that embedded component itself. If the
+     (manifests, plugin/extension metadata, lockfiles, resolved roadmap release
+     header, etc.), **excluding** third-party or embedded trees (such as
+     `.agents/plugins/`, installed third-party skills under `.agents/skills/`
+     or provider skill directories, Git submodules, vendored dependencies, and
+     test fixtures) unless releasing that embedded component itself. If the
      repository is a monorepo with independently versioned packages and no
      package was specified, ask which package(s) are being released and scope
      tags, commits, and version files accordingly.
@@ -247,8 +249,9 @@ Once the user approves the release-prep edits:
    [review-changes](../review-changes/SKILL.md) and any applicable project
    review overlays per
    [overlay-contract.md](../configure-project-skills/references/overlay-contract.md):
-   - **Preferred:** Delegate to a fresh read-only `research` subagent,
-     explicitly passing:
+   - **Preferred:** Delegate to a fresh read-only review/research subagent
+     (such as `research`, `Explore`, or an equivalent read-only agent supported
+     by your client), explicitly passing:
      1. The resolved path to `review-changes`'s `SKILL.md` (and
         `references/review-rubric.md`).
      2. `.agents/project-skills/config.md` and

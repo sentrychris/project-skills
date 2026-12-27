@@ -1,12 +1,12 @@
 ---
 name: init-roadmap
 description: >-
-  Scaffold a new ROADMAP.md from templates/ROADMAP.md using real repository
-  context, or perform a read-only contract audit and approval-gated structural
-  alignment of an existing ROADMAP.md against roadmap-contract.md without
-  silently rewriting project scope. Use whenever the user runs `/init-roadmap`,
-  asks to create, initialise, bootstrap, or audit a ROADMAP.md, or when
-  `plan-roadmap-milestone` reports a missing or non-conforming roadmap.
+  Scaffold a new ROADMAP.md from the bundled starter template using real
+  repository context, or perform a read-only contract audit and approval-gated
+  structural alignment of an existing ROADMAP.md against roadmap-contract.md
+  without silently rewriting project scope. Use whenever the user runs
+  `/init-roadmap`, asks to create, initialise, bootstrap, or audit a ROADMAP.md,
+  or when `plan-roadmap-milestone` reports a missing or non-conforming roadmap.
 ---
 
 # Initialise or Audit Project Roadmap
@@ -33,7 +33,7 @@ resolution rules, and safety-contract precedence.
 - **Never write unfilled template placeholders** (`<Project Name>`,
   `Initial Deliverable One`, etc.) into a repository's roadmap.
 - **Safety-contract precedence:** Across `.agents/project-skills/` overlays and
-  local `.agents/skills/`, `init-roadmap`'s read-only audit phase,
+  repo-local skills, `init-roadmap`'s read-only audit phase,
   no-silent-overwrite and no-scope-rewrite guarantees, explicit user approval
   gate before writing or modifying files, and prohibition on committing or
   pushing unless explicitly asked always take precedence over conflicting
@@ -78,7 +78,10 @@ resolution rules, and safety-contract precedence.
      any project manifest or build config, and `AGENTS.md` / `GEMINI.md` /
      `CLAUDE.md` if present).
    - Inspect top-level directories, `.agents/project-skills/config.md` (when
-     present), and any workspace `.agents/skills/` to identify real
+     present), and any workspace skills under `.agents/skills/` or
+     provider-specific skill directories (`.claude/skills/`, `.cursor/skills/`,
+     `.codex/skills/`, `.gemini/skills/`, `.github/skills/`, excluding installed
+     copies of `project-skills`'s own bundled skills) to identify real
      architectural layers and repo conventions (or confirm the project is
      single-package). Only when scaffolding in Mode A, optionally consult
      `.agents/project-skills/plan.md` for **Architecture Layer Mapping** —
@@ -96,14 +99,14 @@ resolution rules, and safety-contract precedence.
 1. If scaffolding at a custom non-root path (for example `docs/ROADMAP.md`) and
    a root `ROADMAP.md` / `roadmap.md` already exists, note the existing root
    file and confirm the user wants a roadmap at the custom path.
-2. Start from [templates/ROADMAP.md](../../templates/ROADMAP.md).
+2. Start from [assets/ROADMAP.md](./assets/ROADMAP.md).
 3. Populate `<Project Name>` and the current release version from the real
    values discovered in Step 1 (use `v0.1.0` or `unreleased` if no release
    exists yet). If `<Project Name>` cannot be determined from the repository or
    prompt (for example, an empty repository), ask the user rather than guessing.
 4. Populate **Architecture Layers** from the repository's actual directory
    layout (aligning with `.agents/project-skills/plan.md`'s **Architecture
-   Layer Mapping** and local `.agents/skills/` names where present, and
+   Layer Mapping** and repo-authored local skill names where present, and
    matching any spelling/copy conventions declared in
    `.agents/project-skills/config.md`), or omit this optional section for small
    single-package repositories.
