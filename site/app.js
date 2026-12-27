@@ -136,15 +136,18 @@
         if (idx === clamped) {
           circle.setAttribute('r', '6.5');
           circle.setAttribute('fill', '#8ec5f0');
-          circle.setAttribute('stroke', '#ececec');
+          circle.setAttribute('stroke', 'rgba(142, 197, 240, 0.35)');
+          circle.setAttribute('stroke-width', '5');
         } else if (idx < clamped) {
           circle.setAttribute('r', '5.5');
-          circle.setAttribute('fill', '#86d9a7');
-          circle.setAttribute('stroke', '#86d9a7');
+          circle.setAttribute('fill', '#0e0e0e');
+          circle.setAttribute('stroke', '#8ec5f0');
+          circle.setAttribute('stroke-width', '2');
         } else {
           circle.setAttribute('r', '5.5');
           circle.setAttribute('fill', '#060606');
-          circle.setAttribute('stroke', '#7c7c7c');
+          circle.setAttribute('stroke', '#555555');
+          circle.setAttribute('stroke-width', '2');
         }
       });
 
