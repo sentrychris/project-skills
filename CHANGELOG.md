@@ -7,6 +7,37 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 This file is tracked on the `main` development branch and excluded from the
 clean `dist` consumer branch.
 
+## [v1.4.0] — 2026-12-27
+
+### Added
+- **Multi-provider plugin & extension manifests:** Added native manifests for
+  Claude Code (`.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`),
+  Gemini CLI (`gemini-extension.json`), and Cursor (`.cursor-plugin/plugin.json`)
+  alongside Antigravity's root `plugin.json`. All manifests ship on `dist` and
+  stay validated in strict metadata and version parity.
+- **Self-contained skill templates:** Bundled starter templates inside
+  `skills/init-roadmap/assets/ROADMAP.md` and
+  `skills/configure-project-skills/assets/project-skills/` so standalone
+  installs via `npx skills add`, `.agents/skills/`, or `.claude/skills/` work
+  without broken root links. Root `templates/` copies remain in place and stay
+  synced via automated validation.
+
+### Changed
+- **Provider-agnostic skill contracts & multi-client discovery:** Generalised
+  plan approval, slash-command wording, and delegating read-only reviews to a
+  subagent (with in-context fallback) across the five updated workflow skills
+  (`init-roadmap`, `plan-roadmap-milestone`, `review-changes`,
+  `prepare-release`, and `configure-project-skills`). Expanded local skill
+  discovery across `.agents/skills/`, `.claude/skills/`, `.cursor/skills/`,
+  `.codex/skills/`, `.gemini/skills/`, and `.github/skills/` while ignoring
+  installed copies of `project-skills`'s own bundled skills.
+- **Multi-provider docs, overlays & validation:** Updated `README.md` and
+  `AGENTS.md` with setup and usage steps for Antigravity, Claude Code, Gemini
+  CLI, Cursor, OpenAI Codex, GitHub Copilot, and `npx skills`. Aligned
+  `ROADMAP.md`, local `.agents/project-skills/` overlays, validation, and tests
+  to keep `skills/` links self-contained and verify all provider manifests on
+  `main` and `dist`.
+
 ## [v1.3.0] — 2026-12-26
 
 ### Added
@@ -99,6 +130,7 @@ clean `dist` consumer branch.
 - Starter `templates/ROADMAP.md` template, human setup guide (`README.md`), and
   agent onboarding/maintenance guide (`AGENTS.md`).
 
+[v1.4.0]: https://github.com/sentrychris/project-skills/compare/v1.3.0...v1.4.0
 [v1.3.0]: https://github.com/sentrychris/project-skills/compare/v1.2.0...v1.3.0
 [v1.2.0]: https://github.com/sentrychris/project-skills/compare/v1.1.0...v1.2.0
 [v1.1.0]: https://github.com/sentrychris/project-skills/compare/c375d4c...v1.1.0

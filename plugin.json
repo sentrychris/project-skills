@@ -3,7 +3,7 @@
   "displayName": "Project Skills",
   "description": "Reusable workflow skills for any repository: initialise roadmaps, plan milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
   "logo": "assets/logo.svg",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "Chris Rowles",
     "url": "https://github.com/sentrychris"
