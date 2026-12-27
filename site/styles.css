@@ -759,6 +759,11 @@ pre code {
   margin-bottom: 0.65rem;
 }
 
+.card > h4 {
+  font-size: 1.1rem;
+  margin-bottom: 0.65rem;
+}
+
 .note {
   margin-top: 1.75rem;
   padding: 1.25rem 1.5rem;
