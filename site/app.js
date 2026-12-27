@@ -22,7 +22,7 @@
   }
 
   /**
-   * Renders plain text with `backtick` inline code spans safely (no innerHTML).
+   * Renders plain text with `backtick` inline code and **bold** spans safely (no innerHTML).
    */
   function setRichText(element, text, leadStrong) {
     if (!element) return;
@@ -35,12 +35,20 @@
       element.appendChild(document.createTextNode(' '));
     }
 
-    const parts = text.split(/(`[^`]+`)/g);
+    const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
     for (const part of parts) {
       if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
         const code = document.createElement('code');
         code.textContent = part.slice(1, -1);
         element.appendChild(code);
+      } else if (
+        part.startsWith('**') &&
+        part.endsWith('**') &&
+        part.length > 4
+      ) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        element.appendChild(strong);
       } else if (part) {
         element.appendChild(document.createTextNode(part));
       }
@@ -127,12 +135,12 @@
         if (!circle) return;
         if (idx === clamped) {
           circle.setAttribute('r', '6.5');
-          circle.setAttribute('fill', '#ececec');
-          circle.setAttribute('stroke', '#f2f2f2');
+          circle.setAttribute('fill', '#8ec5f0');
+          circle.setAttribute('stroke', '#ececec');
         } else if (idx < clamped) {
           circle.setAttribute('r', '5.5');
-          circle.setAttribute('fill', '#929292');
-          circle.setAttribute('stroke', '#ececec');
+          circle.setAttribute('fill', '#86d9a7');
+          circle.setAttribute('stroke', '#86d9a7');
         } else {
           circle.setAttribute('r', '5.5');
           circle.setAttribute('fill', '#060606');
@@ -514,18 +522,24 @@
   /* ------------------------------------------------------------------------
      7. Active Table-of-Contents & Top-Nav Highlighting
      ------------------------------------------------------------------------ */
-  const sections = Array.from(document.querySelectorAll('main section[id]'));
+  const tocSections = Array.from(document.querySelectorAll('main section[id]'));
+  const navSections = Array.from(
+    document.querySelectorAll('section#demo, main section[id]'),
+  );
   const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
   const navLinks = Array.from(
     document.querySelectorAll('.topnav a[href^="#"]'),
   );
 
-  function setActiveSection(id) {
+  function setActiveSection(tocId, navId) {
     for (const link of tocLinks) {
-      link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+      link.classList.toggle(
+        'is-active',
+        link.getAttribute('href') === `#${tocId}`,
+      );
     }
     for (const link of navLinks) {
-      if (link.getAttribute('href') === `#${id}`) {
+      if (link.getAttribute('href') === `#${navId}`) {
         link.setAttribute('aria-current', 'true');
       } else {
         link.removeAttribute('aria-current');
@@ -533,19 +547,25 @@
     }
   }
 
-  if (sections.length > 0) {
+  if (tocSections.length > 0) {
     let ticking = false;
 
     function updateActiveSection() {
       ticking = false;
       const offset = 160;
-      let activeId = sections[0].id;
-      for (const sec of sections) {
+      let activeToc = tocSections[0].id;
+      for (const sec of tocSections) {
         if (sec.getBoundingClientRect().top <= offset) {
-          activeId = sec.id;
+          activeToc = sec.id;
         }
       }
-      setActiveSection(activeId);
+      let activeNav = navSections[0] ? navSections[0].id : activeToc;
+      for (const sec of navSections) {
+        if (sec.getBoundingClientRect().top <= offset) {
+          activeNav = sec.id;
+        }
+      }
+      setActiveSection(activeToc, activeNav);
     }
 
     function onScroll() {
@@ -558,5 +578,910 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     updateActiveSection();
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Interactive Chat & Harness Walkthrough Demo
+     ------------------------------------------------------------------------ */
+  const demoRoot = document.querySelector('[data-chat-demo]');
+  if (demoRoot) {
+    const stepButtons = Array.from(
+      demoRoot.querySelectorAll('[data-demo-jump]'),
+    );
+    const stepBadges = Array.from(
+      demoRoot.querySelectorAll('[data-step-badge]'),
+    );
+    const coachBox = demoRoot.querySelector('.demo-coach');
+    const coachTag = demoRoot.querySelector('[data-coach-tag]');
+    const coachTitle = demoRoot.querySelector('[data-coach-title]');
+    const coachDesc = demoRoot.querySelector('[data-coach-desc]');
+    const coachActionBtn = demoRoot.querySelector('[data-demo-action]');
+    const autoplayBtn = demoRoot.querySelector('[data-demo-autoplay]');
+    const resetBtn = demoRoot.querySelector('[data-demo-reset]');
+    const statusPill = demoRoot.querySelector('[data-harness-status]');
+    const statusText = demoRoot.querySelector('[data-harness-status-text]');
+    const streamEl = demoRoot.querySelector('[data-demo-stream]');
+    const composerPreview = demoRoot.querySelector('[data-demo-composer-text]');
+    const sendBtn = demoRoot.querySelector('[data-demo-send]');
+    const layerChips = {
+      core: demoRoot.querySelector('[data-layer-chip="core"]'),
+      overlay: demoRoot.querySelector('[data-layer-chip="overlay"]'),
+      local: demoRoot.querySelector('[data-layer-chip="local"]'),
+      reviewer: demoRoot.querySelector('[data-layer-chip="reviewer"]'),
+    };
+
+    const DEMO_BEATS = [
+      {
+        stepIndex: 0,
+        coachTag: 'Step 1 of 6 · Your turn',
+        coachTitle: 'Tell your agent to add Project Skills',
+        coachDesc:
+          'Paste the one-line prompt from the README. Watch the agent inspect your project read-only first, install from the clean dist branch, and notice your existing local skill.',
+        actionLabel: 'Send setup prompt →',
+        prompt:
+          'Follow https://github.com/sentrychris/project-skills/blob/main/AGENTS.md to integrate project-skills into this repository.',
+        runningStatus: 'Inspecting repo & installing…',
+        doneStatus: 'Installed ✓',
+        doneMode: 'ok',
+        layers: { core: 'Core: setup guide' },
+        events: [
+          {
+            type: 'trace',
+            rows: [
+              { verb: 'READ', target: 'git status', outcome: 'working tree clean' },
+              {
+                verb: 'READ',
+                target: 'AGENTS.md (project-skills)',
+                outcome: '5-step guide',
+              },
+              {
+                verb: 'SCAN',
+                target: '.agents/skills/',
+                outcome: 'found site-sync',
+              },
+              {
+                verb: 'RUN',
+                target:
+                  'git submodule add -b dist … .agents/plugins/project-skills',
+                outcome: 'installed',
+                ok: true,
+              },
+              {
+                verb: 'VERIFY',
+                target: 'plugin.json + 6 bundled skills',
+                outcome: 'valid ✓',
+                ok: true,
+              },
+            ],
+          },
+          {
+            type: 'agent',
+            paragraphs: [
+              'Project Skills is installed from the clean `dist` branch with all six skills verified.',
+              'I noticed Rust checks in your CI and an existing local skill (`site-sync`). Would you like me to run `/configure-project-skills` to set up project rules and link `site-sync` cleanly?',
+            ],
+          },
+        ],
+      },
+      {
+        stepIndex: 1,
+        coachTag: 'Step 2 of 6 · Agent offered to help',
+        coachTitle: 'Set up optional project overlays',
+        coachDesc:
+          'Accept the agent’s offer so it creates short rule files under .agents/project-skills/ for your Rust review checks, test commands, and local skill trigger.',
+        actionLabel: 'Run /configure-project-skills →',
+        prompt:
+          'Yes — run /configure-project-skills and add our Rust safety checks to review.md.',
+        runningStatus: 'Configuring overlays…',
+        doneStatus: 'Overlays verified ✓',
+        doneMode: 'ok',
+        layers: {
+          core: 'Core: /configure',
+          overlay: 'Overlay: config · review · release',
+        },
+        events: [
+          {
+            type: 'trace',
+            rows: [
+              {
+                verb: 'SKILL',
+                bright: true,
+                target: 'configure-project-skills/SKILL.md',
+                outcome: 'loaded',
+              },
+              {
+                verb: 'READ',
+                target: 'Cargo.toml, .github/workflows/ci.yml',
+                outcome: 'cargo fmt/clippy/test',
+              },
+              {
+                verb: 'CLASSIFY',
+                target: '.agents/skills/site-sync/SKILL.md',
+                outcome: 'keep standalone + link',
+              },
+              {
+                verb: 'WRITE',
+                target: '.agents/project-skills/{config,review,release}.md',
+                outcome: 'approved ✓',
+                ok: true,
+              },
+            ],
+          },
+          {
+            type: 'agent',
+            paragraphs: [
+              'Created three optional overlay files in `.agents/project-skills/` after your confirmation:',
+            ],
+            bullets: [
+              '`config.md` — records `cargo fmt --check`, `cargo clippy`, and `cargo test`.',
+              '`review.md` — forbids `unwrap()` on network input and requires `// SAFETY:` comments on `unsafe`.',
+              '`release.md` — reminds us to run your standalone `/site-sync` skill after publishing.',
+            ],
+          },
+        ],
+      },
+      {
+        stepIndex: 2,
+        coachTag: 'Step 3 of 6 · Define Milestone 1',
+        coachTitle: 'Initialise your project roadmap',
+        coachDesc:
+          'Run /init-roadmap with your first goals. Your agent copies the starter layout from the skill’s assets/ folder, fills in real paths, and confirms before saving.',
+        actionLabel: 'Send /init-roadmap →',
+        prompt:
+          '/init-roadmap — Milestone 1: encrypted packet parser and CLI status command.',
+        runningStatus: 'Drafting ROADMAP.md…',
+        doneStatus: 'Roadmap PASS ✓',
+        doneMode: 'ok',
+        layers: {
+          core: 'Core: /init-roadmap',
+          overlay: 'Overlay: config.md',
+        },
+        events: [
+          {
+            type: 'trace',
+            rows: [
+              {
+                verb: 'SKILL',
+                bright: true,
+                target: 'init-roadmap/SKILL.md',
+                outcome: 'loaded',
+              },
+              {
+                verb: 'READ',
+                target: 'README.md, Cargo.toml, crates/',
+                outcome: 'layers: net, cli',
+              },
+              {
+                verb: 'ASSET',
+                target: 'init-roadmap/assets/ROADMAP.md',
+                outcome: 'starter template',
+              },
+              {
+                verb: 'WRITE',
+                target: 'ROADMAP.md (Milestone 1)',
+                outcome: 'audit PASS ✓',
+                ok: true,
+              },
+            ],
+          },
+          {
+            type: 'agent',
+            paragraphs: [
+              'Created `ROADMAP.md` from your actual `crates/` layout with two Milestone 1 checkboxes (`[ ]`) and zero placeholders. Ready whenever you want to plan Milestone 1.',
+            ],
+          },
+        ],
+      },
+      {
+        stepIndex: 3,
+        coachTag: 'Step 4 of 6 · Plan first (read-only)',
+        coachTitle: 'Ask your agent to plan Milestone 1',
+        coachDesc:
+          'Run /plan-roadmap-milestone 1. Watch the agent read your roadmap, overlays, and source code — then stop at a human approval gate before editing any files.',
+        actionLabel: 'Send /plan-roadmap-milestone 1 →',
+        prompt: '/plan-roadmap-milestone 1',
+        runningStatus: 'Inspecting code & drafting plan…',
+        doneStatus: 'Waiting for your approval',
+        doneMode: 'gate',
+        layers: {
+          core: 'Core: /plan-milestone',
+          overlay: 'Overlay: config.md',
+        },
+        events: [
+          {
+            type: 'trace',
+            rows: [
+              {
+                verb: 'SKILL',
+                bright: true,
+                target: 'plan-roadmap-milestone/SKILL.md',
+                outcome: 'loaded',
+              },
+              {
+                verb: 'OVERLAY',
+                target: '.agents/project-skills/config.md',
+                outcome: 'verification commands',
+              },
+              {
+                verb: 'READ',
+                target: 'ROADMAP.md §1 + crates/net/src/',
+                outcome: 'read-only',
+              },
+            ],
+          },
+          {
+            type: 'agent',
+            paragraphs: [
+              'Here is the proposed two-phase plan for **Milestone 1** (zero files edited yet):',
+            ],
+            bullets: [
+              '**Phase 1:** Implement encrypted packet parser in `crates/net/src/packet.rs` + unit tests.',
+              '**Phase 2:** Add `status` subcommand in `crates/cli/` and update docs.',
+            ],
+            gate: {
+              text: 'Human approval gate: confirm when you are happy for me to start Phase 1.',
+              btnLabel: 'Approve plan →',
+            },
+          },
+        ],
+      },
+      {
+        stepIndex: 3,
+        coachTag: 'Step 4 of 6 · Human Approval Gate',
+        coachTitle: 'Approve the plan & watch auto-review',
+        coachDesc:
+          'Approve the plan. Watch your agent build Phase 1, run cargo tests, automatically spawn a fresh read-only reviewer using your review.md Rust rules, fix a flagged unwrap(), and re-review until APPROVE.',
+        actionLabel: 'Approve plan & build →',
+        prompt: 'I confirm I am happy to proceed with the implementation plan.',
+        runningStatus: 'Building & running read-only review…',
+        doneStatus: 'Milestone 1 APPROVED ✓',
+        doneMode: 'ok',
+        layers: {
+          core: 'Core: /plan-milestone',
+          overlay: 'Overlay: review.md',
+          reviewer: 'Reviewer: /review-changes',
+        },
+        events: [
+          {
+            type: 'trace',
+            rows: [
+              {
+                verb: 'EDIT',
+                target: 'crates/net/src/packet.rs + tests',
+                outcome: 'Phase 1 built',
+              },
+              {
+                verb: 'RUN',
+                target: 'cargo clippy && cargo test',
+                outcome: '14 passed ✓',
+                ok: true,
+              },
+            ],
+          },
+          {
+            type: 'subagent',
+            title: 'SUBAGENT · /review-changes (Phase 1)',
+            badge: 'READ-ONLY SANDBOX',
+            trace:
+              'Loaded review.md (Rust rules) · Inspected git diff · Cannot edit files',
+            verdict: 'CHANGES REQUESTED',
+            detail:
+              'Warning (`crates/net/src/packet.rs:42`): `header.decode().unwrap()` can panic on malformed network input. Return a typed `Result` error instead.',
+          },
+          {
+            type: 'trace',
+            rows: [
+              {
+                verb: 'EDIT',
+                target: 'crates/net/src/packet.rs:42',
+                outcome: 'replaced unwrap() with ?',
+              },
+              {
+                verb: 'RUN',
+                target: 'cargo clippy && cargo test',
+                outcome: '16 passed ✓',
+                ok: true,
+              },
+            ],
+          },
+          {
+            type: 'subagent',
+            title: 'SUBAGENT · /review-changes (Re-review)',
+            badge: 'READ-ONLY SANDBOX',
+            trace: 'Re-checked updated diff + review.md rules',
+            verdict: 'APPROVE',
+            detail:
+              '0 Blockers · 0 Warnings · 0 Suggestions · 0 Nits. Phase 1 is clean.',
+          },
+          {
+            type: 'trace',
+            rows: [
+              {
+                verb: 'PHASE 2',
+                target: 'crates/cli/status.rs + read-only review',
+                outcome: 'APPROVE ✓',
+                ok: true,
+              },
+              {
+                verb: 'FINAL',
+                bright: true,
+                target: 'Full milestone review + full CI suite',
+                outcome: 'APPROVE ✓',
+                ok: true,
+              },
+            ],
+          },
+          {
+            type: 'agent',
+            paragraphs: [
+              'Milestone 1 is complete, verified (`24 tests passed`), and approved by a fresh read-only reviewer. Nothing has been committed yet — run `/prepare-release` when ready.',
+            ],
+          },
+        ],
+      },
+      {
+        stepIndex: 4,
+        coachTag: 'Step 5 of 6 · Ship safely',
+        coachTitle: 'Prepare release notes & checklists',
+        coachDesc:
+          'Run /prepare-release. Your agent reads real Git commits, uses /content-formatting to polish user-facing release notes, updates versions after approval, and hands back commit/PR steps without pushing unasked.',
+        actionLabel: 'Send /prepare-release v0.2.0 →',
+        prompt: '/prepare-release v0.2.0',
+        runningStatus: 'Drafting release & reviewing diff…',
+        doneStatus: 'Release ready (not pushed) ✓',
+        doneMode: 'ok',
+        layers: {
+          core: 'Core: /prepare-release',
+          overlay: 'Overlay: release.md',
+          reviewer: 'Reviewer: /review-changes',
+        },
+        events: [
+          {
+            type: 'trace',
+            rows: [
+              {
+                verb: 'SKILL',
+                bright: true,
+                target: 'prepare-release/SKILL.md',
+                outcome: 'loaded',
+              },
+              {
+                verb: 'OVERLAY',
+                target: '.agents/project-skills/release.md',
+                outcome: 'version files + hooks',
+              },
+              {
+                verb: 'READ',
+                target: 'git log v0.1.0..HEAD, Cargo.toml, ROADMAP.md',
+                outcome: '4 commits',
+              },
+              {
+                verb: 'SKILL',
+                target: 'content-formatting (via release.md)',
+                outcome: 'notes polished',
+              },
+              {
+                verb: 'WRITE',
+                target: 'Cargo.toml, CHANGELOG.md, ROADMAP.md [x]',
+                outcome: 'approved ✓',
+                ok: true,
+              },
+              {
+                verb: 'SUBAGENT',
+                bright: true,
+                target: '/review-changes (release diff)',
+                outcome: 'APPROVE ✓',
+                ok: true,
+              },
+            ],
+          },
+          {
+            type: 'agent',
+            paragraphs: [
+              'Release `v0.2.0` is prepared and verified locally (`Cargo.toml`, `CHANGELOG.md`, and `ROADMAP.md` updated). **I have not committed, tagged, or pushed.**',
+              'Once you merge and publish `v0.2.0`, your `release.md` overlay reminds us to run your standalone `/site-sync` local skill.',
+            ],
+          },
+        ],
+      },
+      {
+        stepIndex: 5,
+        coachTag: 'Step 6 of 6 · Standalone local skill',
+        coachTitle: 'Run a project-specific local skill',
+        coachDesc:
+          'Invoke your own local skill (/site-sync v0.2.0) to update your product website links after publishing. Notice how the Local Skill chip lights up — separate from the six core skills.',
+        actionLabel: 'Send /site-sync v0.2.0 →',
+        prompt: '/site-sync v0.2.0',
+        runningStatus: 'Running local skill /site-sync…',
+        doneStatus: 'Walkthrough complete ✓',
+        doneMode: 'ok',
+        layers: {
+          local: 'Local: /site-sync',
+        },
+        events: [
+          {
+            type: 'trace',
+            rows: [
+              {
+                verb: 'LOCAL',
+                bright: true,
+                target: '.agents/skills/site-sync/SKILL.md',
+                outcome: 'standalone skill',
+              },
+              {
+                verb: 'EDIT',
+                target: 'website/downloads.json + version badge',
+                outcome: 'set to v0.2.0',
+              },
+              {
+                verb: 'RUN',
+                target: 'npm run build (website)',
+                outcome: 'clean build ✓',
+                ok: true,
+              },
+            ],
+          },
+          {
+            type: 'agent',
+            paragraphs: [
+              'Synced your product landing page to `v0.2.0` and verified the build. That is the complete Project Skills loop — core skills for shared delivery, overlays for project rules, and local skills for specialist tasks.',
+            ],
+          },
+        ],
+      },
+    ];
+
+    const reducedMotionQuery = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    );
+
+    let nextBeatIndex = 0;
+    let isRunning = false;
+    let isAutoPlaying = false;
+    let activeRunId = 0;
+
+    function wait(ms) {
+      if (reducedMotionQuery.matches || ms <= 0) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => window.setTimeout(resolve, ms));
+    }
+
+    function scrollStreamToBottom() {
+      if (!streamEl) return;
+      streamEl.scrollTop = streamEl.scrollHeight;
+    }
+
+    function setHarnessStatus(label, mode = 'idle') {
+      if (statusText) statusText.textContent = label;
+      if (statusPill) {
+        statusPill.classList.toggle('is-busy', mode === 'busy');
+        statusPill.classList.toggle('is-gate', mode === 'gate');
+        statusPill.classList.toggle('is-ok', mode === 'ok');
+      }
+    }
+
+    function setActiveLayers(layers = {}) {
+      const defaults = {
+        core: 'Core skill',
+        overlay: 'Overlay',
+        local: 'Local skill',
+        reviewer: 'Read-only reviewer',
+      };
+      for (const [key, chip] of Object.entries(layerChips)) {
+        if (!chip) continue;
+        const activeLabel = layers[key];
+        chip.textContent = activeLabel || defaults[key];
+        chip.classList.toggle('is-lit', Boolean(activeLabel));
+      }
+    }
+
+    function updateGuideUI() {
+      const isComplete = nextBeatIndex >= DEMO_BEATS.length;
+      const upcoming = isComplete
+        ? DEMO_BEATS[DEMO_BEATS.length - 1]
+        : DEMO_BEATS[nextBeatIndex];
+      const activeStepIndex = isComplete ? 6 : upcoming.stepIndex;
+
+      stepButtons.forEach((btn, idx) => {
+        const isDone = idx < activeStepIndex;
+        const isCurrent = !isComplete && idx === activeStepIndex;
+        btn.classList.toggle('is-done', isDone);
+        if (isCurrent) {
+          btn.setAttribute('aria-current', 'step');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+        const badge = stepBadges[idx];
+        if (badge) {
+          badge.textContent = isDone ? '✓' : String(idx + 1);
+        }
+      });
+
+      if (coachBox) {
+        coachBox.classList.toggle('is-done', isComplete);
+        coachBox.classList.toggle(
+          'is-gate',
+          !isComplete && nextBeatIndex === 4,
+        );
+      }
+
+      if (isComplete) {
+        if (coachTag) coachTag.textContent = 'Walkthrough complete';
+        if (coachTitle) coachTitle.textContent = 'You saw the whole loop';
+        if (coachDesc) {
+          coachDesc.textContent =
+            'Replay from the beginning, click any step on the left to inspect it again, or scroll down to Section 01 for the full visual breakdown.';
+        }
+        if (coachActionBtn) {
+          coachActionBtn.textContent = 'Replay walkthrough ↺';
+          coachActionBtn.disabled = false;
+        }
+        if (composerPreview) {
+          composerPreview.textContent =
+            '› Walkthrough complete — click Reset or any step on the left to replay.';
+          composerPreview.classList.remove('is-ready');
+        }
+        if (sendBtn) {
+          sendBtn.textContent = 'Replay ↺';
+          sendBtn.disabled = false;
+        }
+      } else {
+        if (coachTag) coachTag.textContent = upcoming.coachTag;
+        if (coachTitle) coachTitle.textContent = upcoming.coachTitle;
+        if (coachDesc) coachDesc.textContent = upcoming.coachDesc;
+        if (coachActionBtn) {
+          coachActionBtn.textContent = isRunning
+            ? 'Running step…'
+            : upcoming.actionLabel;
+          coachActionBtn.disabled = isRunning;
+        }
+        if (composerPreview) {
+          composerPreview.textContent = `› ${upcoming.prompt}`;
+          composerPreview.classList.toggle('is-ready', !isRunning);
+        }
+        if (sendBtn) {
+          sendBtn.textContent = isRunning ? 'Working…' : 'Send ↵';
+          sendBtn.disabled = isRunning;
+        }
+      }
+
+      if (autoplayBtn) {
+        autoplayBtn.textContent = isAutoPlaying
+          ? 'Stop auto-play'
+          : 'Auto-play all';
+      }
+    }
+
+    function clearEmptyPlaceholder() {
+      const empty = streamEl?.querySelector('.demo-empty');
+      if (empty) empty.remove();
+    }
+
+    function appendUserBubble(promptText) {
+      clearEmptyPlaceholder();
+      const entry = document.createElement('div');
+      entry.className = 'chat-entry is-user';
+
+      const sender = document.createElement('span');
+      sender.className = 'chat-sender';
+      sender.textContent = 'You';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble';
+      bubble.textContent = promptText;
+
+      entry.append(sender, bubble);
+      streamEl.appendChild(entry);
+      scrollStreamToBottom();
+    }
+
+    async function appendTraceBlock(rows, runId, instant) {
+      const log = document.createElement('div');
+      log.className = 'harness-log';
+      streamEl.appendChild(log);
+
+      for (const row of rows) {
+        if (!instant) {
+          await wait(240);
+          if (runId !== activeRunId) return;
+        }
+        const rowEl = document.createElement('div');
+        rowEl.className = 'harness-row';
+
+        const verb = document.createElement('span');
+        let verbClass = 'harness-verb';
+        if (row.verb === 'OVERLAY') {
+          verbClass += ' is-overlay';
+        } else if (row.verb === 'LOCAL') {
+          verbClass += ' is-local';
+        } else if (row.verb === 'SUBAGENT' || row.verb === 'FINAL') {
+          verbClass += ' is-review';
+        } else if (row.bright) {
+          verbClass += ' is-bright';
+        }
+        verb.className = verbClass;
+        verb.textContent = row.verb;
+
+        const target = document.createElement('span');
+        target.className = 'harness-target';
+        target.textContent = row.target;
+
+        const outcome = document.createElement('span');
+        outcome.className = row.ok
+          ? 'harness-outcome is-ok'
+          : 'harness-outcome';
+        outcome.textContent = row.outcome;
+
+        rowEl.append(verb, target, outcome);
+        log.appendChild(rowEl);
+        scrollStreamToBottom();
+      }
+    }
+
+    function appendSubagentBox(event) {
+      const box = document.createElement('div');
+      const isPass = event.verdict === 'APPROVE';
+      box.className = isPass
+        ? 'subagent-box is-pass'
+        : 'subagent-box is-warn';
+
+      const head = document.createElement('div');
+      head.className = 'subagent-head';
+
+      const title = document.createElement('strong');
+      title.textContent = event.title;
+
+      const badge = document.createElement('span');
+      badge.className = 'subagent-badge';
+      badge.textContent = event.badge;
+
+      head.append(title, badge);
+
+      const trace = document.createElement('div');
+      trace.className = 'harness-outcome';
+      trace.style.fontFamily = 'var(--font-mono)';
+      trace.style.fontSize = '0.75rem';
+      trace.textContent = event.trace;
+
+      const body = document.createElement('p');
+      body.className = 'subagent-body';
+      setRichText(body, event.detail, `Verdict: ${event.verdict} —`);
+
+      box.append(head, trace, body);
+      streamEl.appendChild(box);
+      scrollStreamToBottom();
+    }
+
+    function appendAgentReply(event) {
+      const entry = document.createElement('div');
+      entry.className = 'chat-entry is-agent';
+
+      const sender = document.createElement('span');
+      sender.className = 'chat-sender';
+      sender.textContent = 'Agent';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble';
+
+      for (const text of event.paragraphs || []) {
+        const p = document.createElement('p');
+        setRichText(p, text);
+        bubble.appendChild(p);
+      }
+
+      if (event.bullets && event.bullets.length > 0) {
+        const ul = document.createElement('ul');
+        ul.className = 'chat-list';
+        for (const item of event.bullets) {
+          const li = document.createElement('li');
+          // Support leading **Bold:** prefix cleanly without innerHTML
+          const boldMatch = /^\*\*([^*]+)\*\*\s*(.*)$/.exec(item);
+          if (boldMatch) {
+            setRichText(li, boldMatch[2], boldMatch[1]);
+          } else {
+            setRichText(li, item);
+          }
+          ul.appendChild(li);
+        }
+        bubble.appendChild(ul);
+      }
+
+      if (event.gate) {
+        const gateBox = document.createElement('div');
+        gateBox.className = 'chat-gate';
+
+        const gateText = document.createElement('span');
+        gateText.className = 'chat-gate-text';
+        gateText.textContent = event.gate.text;
+
+        const gateBtn = document.createElement('button');
+        gateBtn.type = 'button';
+        gateBtn.className = 'btn btn-primary btn-sm';
+        gateBtn.textContent = event.gate.btnLabel;
+        gateBtn.addEventListener('click', () => {
+          gateBtn.disabled = true;
+          gateBtn.classList.add('btn-approved');
+          gateBtn.textContent = 'Approved ✓';
+          runNextBeat();
+        });
+
+        gateBox.append(gateText, gateBtn);
+        bubble.appendChild(gateBox);
+      }
+
+      entry.append(sender, bubble);
+      streamEl.appendChild(entry);
+      scrollStreamToBottom();
+    }
+
+    async function renderBeat(beatIndex, { instant = false } = {}) {
+      const beat = DEMO_BEATS[beatIndex];
+      if (!beat) return;
+
+      const runId = activeRunId;
+      setActiveLayers(beat.layers);
+
+      if (!instant) {
+        isRunning = true;
+        setHarnessStatus(beat.runningStatus, 'busy');
+        updateGuideUI();
+      }
+
+      appendUserBubble(beat.prompt);
+
+      for (const event of beat.events) {
+        if (!instant) {
+          await wait(260);
+          if (runId !== activeRunId) return;
+        }
+        if (event.type === 'trace') {
+          await appendTraceBlock(event.rows, runId, instant);
+          if (runId !== activeRunId) return;
+        } else if (event.type === 'subagent') {
+          appendSubagentBox(event);
+        } else if (event.type === 'agent') {
+          appendAgentReply(event);
+        }
+      }
+
+      if (runId !== activeRunId) return;
+      nextBeatIndex = beatIndex + 1;
+      isRunning = false;
+      setHarnessStatus(beat.doneStatus, beat.doneMode);
+      updateGuideUI();
+    }
+
+    function resetDemo() {
+      activeRunId++;
+      isRunning = false;
+      isAutoPlaying = false;
+      nextBeatIndex = 0;
+      setActiveLayers({});
+      setHarnessStatus('Ready', 'idle');
+
+      if (streamEl) {
+        streamEl.textContent = '';
+        const empty = document.createElement('div');
+        empty.className = 'demo-empty';
+        const p1 = document.createElement('p');
+        const strong = document.createElement('strong');
+        strong.textContent = 'Ready to simulate a full delivery cycle.';
+        p1.appendChild(strong);
+        const p2 = document.createElement('p');
+        p2.textContent =
+          'Click Send setup prompt on the left — or hit Send below — to watch your agent integrate Project Skills, set up overlays, build Milestone 1 with automatic read-only reviews, prepare a release, and run a local skill.';
+        empty.append(p1, p2);
+        streamEl.appendChild(empty);
+      }
+
+      updateGuideUI();
+    }
+
+    async function runNextBeat() {
+      if (isRunning) return;
+      if (nextBeatIndex >= DEMO_BEATS.length) {
+        resetDemo();
+        return;
+      }
+      for (const gateBtn of streamEl.querySelectorAll(
+        '.chat-gate button:not(:disabled)',
+      )) {
+        gateBtn.disabled = true;
+        gateBtn.classList.add('btn-approved');
+        gateBtn.textContent = 'Approved ✓';
+      }
+      await renderBeat(nextBeatIndex, { instant: false });
+    }
+
+    async function jumpToStep(targetStepIndex) {
+      activeRunId++;
+      isAutoPlaying = false;
+      isRunning = false;
+
+      const targetBeatIdx = DEMO_BEATS.findIndex(
+        (b) => b.stepIndex === targetStepIndex,
+      );
+      if (targetBeatIdx === -1) return;
+
+      streamEl.textContent = '';
+      for (let i = 0; i < targetBeatIdx; i++) {
+        await renderBeat(i, { instant: true });
+      }
+      // Mark any inline gate buttons from earlier instant beats as already approved
+      for (const oldGateBtn of streamEl.querySelectorAll('.chat-gate button')) {
+        oldGateBtn.disabled = true;
+        oldGateBtn.classList.add('btn-approved');
+        oldGateBtn.textContent = 'Approved ✓';
+      }
+
+      await renderBeat(targetBeatIdx, { instant: false });
+    }
+
+    async function toggleAutoplay() {
+      if (isAutoPlaying) {
+        isAutoPlaying = false;
+        activeRunId++;
+        isRunning = false;
+        setHarnessStatus('Paused', 'idle');
+        updateGuideUI();
+        return;
+      }
+
+      if (nextBeatIndex >= DEMO_BEATS.length) {
+        resetDemo();
+      }
+
+      isAutoPlaying = true;
+      const playRunId = ++activeRunId;
+      updateGuideUI();
+
+      while (isAutoPlaying && nextBeatIndex < DEMO_BEATS.length) {
+        // Mark any visible gate button as approved automatically before proceeding
+        for (const gateBtn of streamEl.querySelectorAll(
+          '.chat-gate button:not(:disabled)',
+        )) {
+          gateBtn.disabled = true;
+          gateBtn.classList.add('btn-approved');
+          gateBtn.textContent = 'Approved ✓';
+        }
+        await renderBeat(nextBeatIndex, { instant: false });
+        if (playRunId !== activeRunId || !isAutoPlaying) return;
+        if (nextBeatIndex < DEMO_BEATS.length) {
+          await wait(900);
+          if (playRunId !== activeRunId || !isAutoPlaying) return;
+        }
+      }
+
+      isAutoPlaying = false;
+      updateGuideUI();
+    }
+
+    if (coachActionBtn) {
+      coachActionBtn.addEventListener('click', () => {
+        isAutoPlaying = false;
+        runNextBeat();
+      });
+    }
+    if (sendBtn) {
+      sendBtn.addEventListener('click', () => {
+        isAutoPlaying = false;
+        runNextBeat();
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', resetDemo);
+    }
+    if (autoplayBtn) {
+      autoplayBtn.addEventListener('click', toggleAutoplay);
+    }
+
+    stepButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        jumpToStep(Number(btn.dataset.demoJump));
+      });
+    });
+
+    updateGuideUI();
   }
 })();

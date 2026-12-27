@@ -32,6 +32,7 @@
         </a>
 
         <nav class="topnav" aria-label="Primary sections">
+          <a href="#demo">Demo</a>
           <a href="#skills-basics">Skills</a>
           <a href="#project-skills">Six Skills</a>
           <a href="#overlays">Overlays</a>
@@ -73,15 +74,235 @@
               Codex · Copilot
             </p>
             <div class="actions">
-              <a class="btn btn-primary" href="#workflow"
-                >See the full workflow</a
-              >
+              <a class="btn btn-primary" href="#demo">Try interactive demo</a>
               <a class="btn" href="#integrate">Quick install</a>
             </div>
           </div>
         </div>
+      </div>
+    </div>
 
-        <!-- Visualisation 1: Interactive Hero Pipeline -->
+    <!-- ====================================================================
+         INTERACTIVE CHAT & HARNESS DEMO (ABOVE LIFECYCLE SCHEMATIC)
+         ==================================================================== -->
+    <section
+      id="demo"
+      class="demo-band"
+      aria-labelledby="demo-title"
+      data-chat-demo
+    >
+      <div class="wrap">
+        <div class="demo-header">
+          <div>
+            <p class="eyebrow">Interactive Walkthrough · Simulated Agent</p>
+            <h2 id="demo-title">Watch the whole workflow run step by step.</h2>
+            <p class="section-intro">
+              Click through a simulated coding session from setup to release.
+              The left panel tells you what to send next, while the right window
+              shows what your agent and its tools do behind the scenes.
+            </p>
+          </div>
+          <div class="demo-top-actions">
+            <button
+              class="btn btn-sm"
+              type="button"
+              data-demo-autoplay
+            >
+              Auto-play all
+            </button>
+            <button
+              class="btn btn-sm"
+              type="button"
+              data-demo-reset
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="demo-shell">
+          <!-- Left: Guided step list + coach card -->
+          <aside class="demo-guide" aria-label="Interactive walkthrough steps">
+            <ol class="demo-steps">
+              <li>
+                <button
+                  class="demo-step-btn"
+                  type="button"
+                  aria-current="step"
+                  data-demo-jump="0"
+                >
+                  <span class="demo-step-indicator" data-step-badge="0">1</span>
+                  <span class="demo-step-meta">
+                    <span class="demo-step-title">Integrate Project Skills</span>
+                    <span class="demo-step-sub">Paste one prompt from README</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button
+                  class="demo-step-btn"
+                  type="button"
+                  data-demo-jump="1"
+                >
+                  <span class="demo-step-indicator" data-step-badge="1">2</span>
+                  <span class="demo-step-meta">
+                    <span class="demo-step-title">Configure project rules</span>
+                    <span class="demo-step-sub">/configure-project-skills</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button
+                  class="demo-step-btn"
+                  type="button"
+                  data-demo-jump="2"
+                >
+                  <span class="demo-step-indicator" data-step-badge="2">3</span>
+                  <span class="demo-step-meta">
+                    <span class="demo-step-title">Initialise your roadmap</span>
+                    <span class="demo-step-sub">/init-roadmap</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button
+                  class="demo-step-btn"
+                  type="button"
+                  data-demo-jump="3"
+                >
+                  <span class="demo-step-indicator" data-step-badge="3">4</span>
+                  <span class="demo-step-meta">
+                    <span class="demo-step-title">Plan, build &amp; auto-review</span>
+                    <span class="demo-step-sub">/plan-roadmap-milestone 1</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button
+                  class="demo-step-btn"
+                  type="button"
+                  data-demo-jump="4"
+                >
+                  <span class="demo-step-indicator" data-step-badge="4">5</span>
+                  <span class="demo-step-meta">
+                    <span class="demo-step-title">Prepare the release</span>
+                    <span class="demo-step-sub">/prepare-release</span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button
+                  class="demo-step-btn"
+                  type="button"
+                  data-demo-jump="5"
+                >
+                  <span class="demo-step-indicator" data-step-badge="5">6</span>
+                  <span class="demo-step-meta">
+                    <span class="demo-step-title">Run a local skill</span>
+                    <span class="demo-step-sub">/site-sync v0.2.0</span>
+                  </span>
+                </button>
+              </li>
+            </ol>
+
+            <div class="demo-coach" aria-live="polite">
+              <span class="demo-coach-tag" data-coach-tag
+                >Step 1 of 6 · Your turn</span
+              >
+              <h3 data-coach-title>Tell your agent to add Project Skills</h3>
+              <p data-coach-desc>
+                Start in a brand-new or existing repository by pasting the
+                one-line prompt from the README. Watch the agent inspect your
+                repo first before installing anything.
+              </p>
+              <div class="demo-coach-actions">
+                <button
+                  class="btn btn-primary"
+                  type="button"
+                  data-demo-action
+                >
+                  Send setup prompt &#8594;
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right: Simulated Agent Chat + Harness Activity Window -->
+          <div
+            class="demo-window"
+            role="region"
+            aria-label="Simulated coding agent chat and harness"
+          >
+            <div class="demo-chrome">
+              <div class="demo-chrome-left">
+                <span class="demo-dots" aria-hidden="true"
+                  ><span></span><span></span><span></span
+                ></span>
+                <span class="demo-session-title"
+                  >agent-session · my-rust-app</span
+                >
+              </div>
+              <span class="harness-status" data-harness-status>
+                <span class="harness-dot" aria-hidden="true"></span>
+                <span data-harness-status-text>Ready</span>
+              </span>
+            </div>
+
+            <div class="demo-context-bar" aria-label="Active skill layers">
+              <span class="context-label">Active:</span>
+              <span class="layer-chip" data-layer-chip="core">Core skill</span>
+              <span class="layer-chip" data-layer-chip="overlay">Overlay</span>
+              <span class="layer-chip" data-layer-chip="local">Local skill</span>
+              <span class="layer-chip" data-layer-chip="reviewer"
+                >Read-only reviewer</span
+              >
+            </div>
+
+            <div
+              class="demo-stream"
+              aria-live="polite"
+              data-demo-stream
+            >
+              <div class="demo-empty">
+                <p>
+                  <strong>Ready to simulate a full delivery cycle.</strong>
+                </p>
+                <p>
+                  Click <strong>Send setup prompt</strong> on the left — or hit
+                  <strong>Send</strong> below — to watch your agent integrate
+                  Project Skills, set up overlays, build Milestone 1 with
+                  automatic read-only reviews, prepare a release, and run a
+                  local skill.
+                </p>
+              </div>
+            </div>
+
+            <div class="demo-composer">
+              <div
+                class="demo-input-preview is-ready"
+                data-demo-composer-text
+                title="Next prompt ready to send"
+              >
+                &#8250; Follow https://github.com/sentrychris/project-skills/blob/main/AGENTS.md to integrate project-skills into this repository.
+              </div>
+              <button
+                class="demo-send-btn"
+                type="button"
+                data-demo-send
+              >
+                Send &#8629;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         END-TO-END LIFECYCLE SCHEMATIC (BELOW INTERACTIVE DEMO)
+         ==================================================================== -->
+    <div class="schematic-band">
+      <div class="wrap">
         <section
           class="pipeline-panel"
           aria-label="Interactive end-to-end delivery pipeline"
@@ -193,7 +414,7 @@
                 y1="22"
                 x2="100"
                 y2="22"
-                stroke="#f2f2f2"
+                stroke="#8ec5f0"
                 stroke-width="2.5"
                 stroke-linecap="round"
               />
@@ -220,8 +441,8 @@
                   cx="100"
                   cy="22"
                   r="6"
-                  fill="#ececec"
-                  stroke="#f2f2f2"
+                  fill="#8ec5f0"
+                  stroke="#ececec"
                   stroke-width="2"
                 />
               </g>
@@ -909,21 +1130,21 @@
                 <span class="legend-item"
                   ><span
                     class="legend-swatch"
-                    style="background: #f2f2f2"
+                    style="background: #8ec5f0"
                   ></span
                   >Shared process</span
                 >
                 <span class="legend-item"
                   ><span
                     class="legend-swatch"
-                    style="background: #bdbdbd"
+                    style="background: #bfa9f2"
                   ></span
                   >Your repo rules</span
                 >
                 <span class="legend-item"
                   ><span
                     class="legend-swatch"
-                    style="background: #7c7c7c"
+                    style="background: #7dd3c8"
                   ></span
                   >Standalone project skill</span
                 >
@@ -947,13 +1168,13 @@
                   height="168"
                   rx="14"
                   fill="#0e0e0e"
-                  stroke="#f2f2f2"
+                  stroke="rgba(142, 197, 240, 0.45)"
                   stroke-width="1.6"
                 />
                 <text
                   x="32"
                   y="40"
-                  fill="#f2f2f2"
+                  fill="#8ec5f0"
                   font-family="'Geist Mono', ui-monospace, monospace"
                   font-size="10.5"
                 >
@@ -1027,13 +1248,13 @@
                   height="168"
                   rx="14"
                   fill="#171717"
-                  stroke="#bdbdbd"
+                  stroke="rgba(191, 169, 242, 0.45)"
                   stroke-width="1.5"
                 />
                 <text
                   x="334"
                   y="40"
-                  fill="#bdbdbd"
+                  fill="#bfa9f2"
                   font-family="'Geist Mono', ui-monospace, monospace"
                   font-size="10.5"
                 >
@@ -1107,13 +1328,13 @@
                   height="168"
                   rx="14"
                   fill="#060606"
-                  stroke="#7c7c7c"
+                  stroke="rgba(125, 211, 200, 0.45)"
                   stroke-width="1.5"
                 />
                 <text
                   x="626"
                   y="40"
-                  fill="#9a9a9a"
+                  fill="#7dd3c8"
                   font-family="'Geist Mono', ui-monospace, monospace"
                   font-size="10.5"
                 >
@@ -1181,8 +1402,8 @@
                   width="852"
                   height="50"
                   rx="12"
-                  fill="#171717"
-                  stroke="#f2f2f2"
+                  fill="rgba(134, 217, 167, 0.08)"
+                  stroke="rgba(134, 217, 167, 0.42)"
                   stroke-width="1.4"
                 />
                 <text
@@ -1193,7 +1414,7 @@
                   font-size="13.5"
                   text-anchor="middle"
                 >
-                  One read-only review that checks Git changes, Rust safety rules, and crypto checks — without editing files.
+                  ✓ One read-only review that checks Git changes, Rust safety rules, and crypto checks — without editing files.
                 </text>
               </svg>
             </div>
