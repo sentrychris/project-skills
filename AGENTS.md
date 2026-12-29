@@ -25,8 +25,8 @@ Before modifying any files, inspect the target repository's current state:
      (excluding unmodified installed copies of `project-skills`'s own bundled
      skills):
      - **Overlapping workflow skills** (duplicating `init-roadmap`,
-       `plan-roadmap-milestone`, `review-changes`, `prepare-release`, or
-       `content-formatting`):
+       `plan-roadmap-milestone`, `review-changes`, `prepare-release`,
+       `content-formatting`, or `ship-milestones`):
        recommend **Extract & Retire** by default (extract unique domain rules
        into `.agents/project-skills/{config,review,plan,release}.md` and retire
        the duplicate wrapper after explicit approval), or offer **Bridge** for
@@ -88,7 +88,7 @@ Git workspace, default to **Option A — Git submodule**):
   ```sh
   npx skills add sentrychris/project-skills
   ```
-  *(Installs the six self-contained skills into `.agents/skills/` or the chosen client's skill directory; Cursor plugin setups can also load `.cursor-plugin/plugin.json` from the repo root or `dist`.)*
+  *(Installs the seven self-contained skills into `.agents/skills/` or the chosen client's skill directory; Cursor plugin setups can also load `.cursor-plugin/plugin.json` from the repo root or `dist`.)*
 
 ### Step 3: Ensure `ROADMAP.md` exists and matches the contract
 
@@ -145,14 +145,17 @@ immediately know the milestone workflow and verification commands:
   `/content-formatting`.
 - Draft release notes, version checklists, and `ROADMAP.md` release updates
   with `/prepare-release`.
+- Deliver a sequence of milestones end to end (only when explicitly requested)
+  with `/ship-milestones <range-or-list>` (upfront pre-flight gate, mandatory
+  review loops, release prep, push, CI watch/fix, and circuit breakers).
 - Configure or audit optional per-workflow project overlays under
   `.agents/project-skills/` with `/configure-project-skills`.
 ```
 
 If the target project has no documented CI/verification commands in `AGENTS.md`
 yet, include a short **Checks** snippet listing its actual format, lint,
-type-check, and test commands so `plan-roadmap-milestone` and `prepare-release`
-can run them without guessing.
+type-check, and test commands so `plan-roadmap-milestone`, `prepare-release`,
+and `ship-milestones` can run them without guessing.
 
 If you added a Git submodule (Option A), also check whether the target repo's
 `README.md` or `AGENTS.md` should note `git clone --recurse-submodules` (or
@@ -166,16 +169,17 @@ Before finishing, verify:
    or `~/.gemini/config/plugins/project-skills/plugin.json` for Antigravity;
    `.claude-plugin/plugin.json` for Claude Code; `gemini-extension.json` for
    Gemini CLI; `.cursor-plugin/plugin.json` for Cursor) — or, for standalone
-   Agent Skills installs, the six skill folders exist under `.agents/skills/`
+   Agent Skills installs, the seven skill folders exist under `.agents/skills/`
    (or the target provider's skill directory).
-2. All six bundled skills exist at
+2. All seven bundled skills exist at
    `init-roadmap/SKILL.md` (with `assets/ROADMAP.md`),
    `plan-roadmap-milestone/SKILL.md`, `review-changes/SKILL.md`,
-   `content-formatting/SKILL.md`, `prepare-release/SKILL.md`, and
+   `content-formatting/SKILL.md`, `prepare-release/SKILL.md`,
    `configure-project-skills/SKILL.md` (with
-   `assets/project-skills/{config,review,plan,release}.md`), plus root
-   `templates/ROADMAP.md` and `templates/project-skills/` for full-bundle
-   installs.
+   `assets/project-skills/{config,review,plan,release}.md`), and
+   `ship-milestones/SKILL.md` (with `references/orchestration-protocol.md`),
+   plus root `templates/ROADMAP.md` and `templates/project-skills/` for
+   full-bundle installs.
 3. The canonical roadmap (`ROADMAP.md` or configured non-root path) exists,
    contains no `<Project Name>` / `Initial Deliverable` placeholders, and has
    at least one numbered `## 1.` milestone. If `.agents/project-skills/*.md`
@@ -185,8 +189,9 @@ Before finishing, verify:
 5. Do **not** commit or push the target repository's changes unless the user
    asked you to. Report what was added and show the user how to run
    `/init-roadmap`, `/configure-project-skills`, `/plan-roadmap-milestone 1`
-   (or `/plan @ROADMAP.md 1`), `/review-changes`, `/content-formatting`, and
-   `/prepare-release` (noting `/project-skills:<skill>` namespacing in Claude
+   (or `/plan @ROADMAP.md 1`), `/review-changes`, `/content-formatting`,
+   `/prepare-release`, and `/ship-milestones <range-or-list>` (explicit
+   invocation only; noting `/project-skills:<skill>` namespacing in Claude
    Code plugins).
 
 ---
@@ -224,8 +229,11 @@ Follow these rules when editing files inside `project-skills`:
   per-phase read-only review loops, `prepare-release`'s approval gate and
   prohibition on committing, tagging, publishing, or pushing unless explicitly
   asked, `configure-project-skills`'s read-only audit and approval-gated
-  overlay creation and skill retirement guarantees, or `content-formatting`'s
-  read-only audit boundary and protection of agent-facing contract files.
+  overlay creation and skill retirement guarantees, `content-formatting`'s
+  read-only audit boundary and protection of agent-facing contract files, or
+  `ship-milestones`'s explicit-invocation rule, read-only pre-flight gate,
+  protected-branch guard, mandatory review loops, post-CI tagging order, and
+  hard-stop circuit breakers.
 - **Keep consumer distribution clean (`main` vs `dist`).** `main` is the
   development branch; `.github/workflows/publish-dist.yml` builds (via
   `scripts/build-dist.mjs`) and publishes only the strict allowlist defined in
@@ -240,7 +248,8 @@ Follow these rules when editing files inside `project-skills`:
   directly inside this workspace and `.agents/project-skills/` holds local
   workflow overlays on `main`, so `/init-roadmap`, `/configure-project-skills`,
   `/plan-roadmap-milestone <n>` / `/plan @ROADMAP.md <n>`, `/review-changes`,
-  `/content-formatting`, and `/prepare-release` work natively here).
+  `/content-formatting`, `/prepare-release`, and explicit `/ship-milestones`
+  work natively here).
 - **Run all validation checks before committing.** Run the commands under
   **Checks** below so all provider manifests, `assets/logo.svg`,
   `.agents/skills.json`, `SKILL.md` frontmatter, relative Markdown links

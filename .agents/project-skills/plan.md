@@ -16,7 +16,7 @@ Loaded on demand by `plan-roadmap-milestone` when planning and executing milesto
 
 - Keep all consumer `dist` files (`.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`) strictly project-agnostic and free of relative links to dev-only files.
 - Keep all provider manifests in exact metadata/version parity with `plugin.json`, keep root `templates/` synced with bundled `skills/*/assets/` templates, and keep every relative Markdown link inside `skills/` contained within `skills/`.
-- Whenever adding, renaming, or retiring a bundled skill, update `README.md`, `AGENTS.md` (onboarding verification checklist and workflow pointers), manifest `description` fields across all provider manifests, `skills/configure-project-skills/references/overlay-contract.md` (exact-name collision list), and `scripts/build-dist.test.mjs` (live `dist` payload assertions) within the milestone.
+- Whenever adding, renaming, or retiring a bundled skill, update `README.md`, `AGENTS.md` (onboarding verification checklist and workflow pointers), manifest `description` fields across all provider manifests, `skills/configure-project-skills/references/overlay-contract.md` (exact-name collision and Tier-2 exclusion lists), `skills/configure-project-skills/SKILL.md`, `.agents/project-skills/review.md` (core safety contracts), and `scripts/validate.test.mjs` / `scripts/build-dist.test.mjs` (live `main` and `dist` payload assertions) within the milestone.
 - Keep `.agents/project-skills/` overlays compliant with the Overlay Audit Rubric in `skills/configure-project-skills/references/overlay-contract.md` (zero placeholders, exact verified paths, no safety-contract conflicts).
 
 ## Verification Hooks

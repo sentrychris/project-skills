@@ -8,7 +8,7 @@ See `AGENTS.md` (Section 2) for full maintenance guidelines. Focus reviews on th
 
 ### `skills/` & `templates/`
 - Keep every skill, reference guide, and starter template strictly project-agnostic — no brand names, product-specific examples, hardcoded languages/frameworks, or repository-specific paths.
-- Preserve all core safety contracts (`review-changes` read-only sandbox, `init-roadmap` no-silent-overwrite, `plan-roadmap-milestone` approval gate and per-phase read-only review loops, `prepare-release` approval gate and no-unasked commit/tag/publish/push, `configure-project-skills` approval gate, and `content-formatting` scope guardrails).
+- Preserve all core safety contracts (`review-changes` read-only sandbox, `init-roadmap` no-silent-overwrite, `plan-roadmap-milestone` approval gate and per-phase read-only review loops, `prepare-release` approval gate and no-unasked commit/tag/publish/push, `configure-project-skills` approval gate, `content-formatting` scope guardrails, and `ship-milestones` explicit-invocation, read-only pre-flight gate, protected-branch guard, mandatory review loops, post-CI tagging order, and hard-stop circuit breakers).
 - Keep every relative Markdown link inside runtime files (`README.md`, `skills/`, `templates/`) resolving cleanly inside both `main` and `dist` (no relative links to dev-only files such as `AGENTS.md`, `ROADMAP.md`, `CHANGELOG.md`, `.agents/`, or `scripts/`), keep every relative link inside `skills/` contained within `skills/`, and keep root `templates/` synced with bundled `skills/*/assets/`.
 
 ### Provider Manifests & `assets/`

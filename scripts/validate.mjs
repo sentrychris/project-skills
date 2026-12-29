@@ -474,20 +474,76 @@ function validateKeywordsField(manifestLabel, keywords, errors) {
     errors.push(
       `${manifestLabel}: "keywords" must be a non-empty array of strings`,
     );
-    return;
+    return false;
   }
+  let ok = true;
   const seen = new Set();
   keywords.forEach((kw, idx) => {
     if (!isNonEmptyString(kw)) {
       errors.push(
         `${manifestLabel}: "keywords[${idx}]" must be a non-empty string`,
       );
+      ok = false;
     } else if (seen.has(kw)) {
       errors.push(`${manifestLabel}: duplicate keyword '${kw}'`);
+      ok = false;
     } else {
       seen.add(kw);
     }
   });
+  return ok;
+}
+
+function checkSiblingManifestParity(siblingManifests, errors) {
+  if (siblingManifests.length < 2) return;
+
+  const refLicenseEntry = siblingManifests.find((item) =>
+    isNonEmptyString(item.manifest.license),
+  );
+  if (refLicenseEntry) {
+    const refLicense = refLicenseEntry.manifest.license;
+    for (const item of siblingManifests) {
+      if (item === refLicenseEntry) continue;
+      if (item.manifest.license === undefined) {
+        errors.push(
+          `${item.label}: "license" is missing (must match ${refLicenseEntry.label} '${refLicense}')`,
+        );
+      } else if (
+        isNonEmptyString(item.manifest.license) &&
+        item.manifest.license !== refLicense
+      ) {
+        errors.push(
+          `${item.label}: "license" ('${item.manifest.license}') must match ${refLicenseEntry.label} ('${refLicense}')`,
+        );
+      }
+    }
+  }
+
+  const refKeywordsEntry = siblingManifests.find(
+    (item) => item.manifest.keywords !== undefined && item.keywordsValid,
+  );
+  if (refKeywordsEntry) {
+    const refKeywords = refKeywordsEntry.manifest.keywords;
+    const refJson = JSON.stringify(refKeywords);
+    for (const item of siblingManifests) {
+      if (item === refKeywordsEntry) continue;
+      if (item.manifest.keywords === undefined) {
+        errors.push(
+          `${item.label}: "keywords" is missing (must match ${refKeywordsEntry.label} ${refJson})`,
+        );
+      } else if (item.keywordsValid) {
+        const candKeywords = item.manifest.keywords;
+        const equal =
+          candKeywords.length === refKeywords.length &&
+          candKeywords.every((kw, idx) => kw === refKeywords[idx]);
+        if (!equal) {
+          errors.push(
+            `${item.label}: "keywords" (${JSON.stringify(candKeywords)}) must match ${refKeywordsEntry.label} (${refJson})`,
+          );
+        }
+      }
+    }
+  }
 }
 
 function extractAuthorName(author) {
@@ -847,6 +903,7 @@ export function validateProviderManifests(
     ctx.existsWithExactCase ?? createExactCaseChecker(rootDir);
   const dist = Boolean(ctx.dist);
   const checkedLabels = [];
+  const siblingManifests = [];
 
   // 1. Claude Code plugin + marketplace manifests (.claude-plugin/)
   const claudeDirOk = validateStrictDirEntries(
@@ -938,8 +995,9 @@ export function validateProviderManifests(
           '.claude-plugin/plugin.json: "license" must be a non-empty string',
         );
       }
+      let claudeKeywordsValid = false;
       if (claudePlugin.keywords !== undefined) {
-        validateKeywordsField(
+        claudeKeywordsValid = validateKeywordsField(
           '.claude-plugin/plugin.json',
           claudePlugin.keywords,
           errors,
@@ -957,6 +1015,11 @@ export function validateProviderManifests(
           checkRepository: true,
         },
       );
+      siblingManifests.push({
+        label: '.claude-plugin/plugin.json',
+        manifest: claudePlugin,
+        keywordsValid: claudeKeywordsValid,
+      });
       checkedLabels.push('.claude-plugin/plugin.json');
     }
 
@@ -1185,8 +1248,13 @@ export function validateProviderManifests(
           if (entry.license !== undefined && !isNonEmptyString(entry.license)) {
             errors.push(`${entryLabel}: "license" must be a non-empty string`);
           }
+          let entryKeywordsValid = false;
           if (entry.keywords !== undefined) {
-            validateKeywordsField(entryLabel, entry.keywords, errors);
+            entryKeywordsValid = validateKeywordsField(
+              entryLabel,
+              entry.keywords,
+              errors,
+            );
           }
 
           if (
@@ -1194,6 +1262,13 @@ export function validateProviderManifests(
             entry.name === rootManifest.name &&
             entry.source === './'
           ) {
+            if (!matchedRootPlugin) {
+              siblingManifests.push({
+                label: entryLabel,
+                manifest: entry,
+                keywordsValid: entryKeywordsValid,
+              });
+            }
             matchedRootPlugin = true;
             checkManifestParity(entryLabel, entry, rootManifest, errors, {
               checkAuthor: true,
@@ -1384,8 +1459,9 @@ export function validateProviderManifests(
           errors,
         );
       }
+      let cursorKeywordsValid = false;
       if (cursorPlugin.keywords !== undefined) {
-        validateKeywordsField(
+        cursorKeywordsValid = validateKeywordsField(
           '.cursor-plugin/plugin.json',
           cursorPlugin.keywords,
           errors,
@@ -1405,9 +1481,16 @@ export function validateProviderManifests(
           checkRepository: true,
         },
       );
+      siblingManifests.push({
+        label: '.cursor-plugin/plugin.json',
+        manifest: cursorPlugin,
+        keywordsValid: cursorKeywordsValid,
+      });
       checkedLabels.push('.cursor-plugin/plugin.json');
     }
   }
+
+  checkSiblingManifestParity(siblingManifests, errors);
 
   checks.push(
     `provider manifests (${plural(checkedLabels.length, 'manifest')} checked)`,

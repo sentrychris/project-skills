@@ -35,7 +35,9 @@ audit report template.
   and never create empty boilerplate overlay files that add no project-specific
   value.
 - **Preserve core safety contracts.** Never place instructions in an overlay
-  that weaken `review-changes`'s read-only guarantee, bypass approval gates, or
+  that weaken `review-changes`'s read-only guarantee, bypass approval gates or
+  `ship-milestones` pre-flight/protected-branch checks, auto-enable unattended
+  execution, put mutating commands under `CI Watch & Status Commands`, or
   auto-commit, auto-tag, auto-publish, or auto-push.
 - **Stay strictly project-agnostic.** Discover real commands, docs, layers,
   roadmap paths, and local skills directly from the repository.
@@ -69,8 +71,8 @@ audit report template.
 3. Classify every discovered local skill using the rubric in
    [references/overlay-contract.md](./references/overlay-contract.md):
    - **Overlapping workflow skills** (duplicating `init-roadmap`,
-     `plan-roadmap-milestone`, `review-changes`, `prepare-release`, or
-     `content-formatting`).
+     `plan-roadmap-milestone`, `review-changes`, `prepare-release`,
+     `content-formatting`, or `ship-milestones`).
    - **Companion / hook skills** (distinct domain audits, smoke/QA runbooks,
      screenshot/media capture, deployment, or downstream sync skills).
    - **Unrelated standalone skills** (ops, debugging, or specialised workflows
@@ -96,8 +98,9 @@ audit report template.
    [plan.md](./assets/project-skills/plan.md), and
    [release.md](./assets/project-skills/release.md)):
    - **`config.md`**: Include when the repository has a non-root roadmap path
-     (for example `docs/ROADMAP.md`), non-default branch conventions, or
-     canonical verification commands/style rules worth centralising.
+     (for example `docs/ROADMAP.md`), non-default branch or integration-branch
+     conventions, canonical verification commands, optional read-only CI
+     watch/status commands, or style rules worth centralising.
    - **`review.md`**: Include when the repository has subsystem-specific review
      lenses, path-triggered companion audit skills, or domain verification gaps
      beyond generic code review.

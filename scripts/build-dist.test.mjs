@@ -342,6 +342,12 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
       'skills/configure-project-skills/assets/project-skills/release.md',
     ),
   );
+  assert.ok(result.copiedFiles.includes('skills/ship-milestones/SKILL.md'));
+  assert.ok(
+    result.copiedFiles.includes(
+      'skills/ship-milestones/references/orchestration-protocol.md',
+    ),
+  );
   assert.ok(result.copiedFiles.includes('templates/project-skills/config.md'));
   assert.ok(result.copiedFiles.includes('templates/project-skills/review.md'));
   assert.ok(result.copiedFiles.includes('templates/project-skills/plan.md'));
@@ -359,6 +365,7 @@ test('buildDist assembles the live repository cleanly and passes --dist validati
 
   const validation = validateRepository({ rootDir: outDir, dist: true });
   assert.equal(validation.ok, true, validation.errors.join('\n'));
+  assert.ok(validation.checks.includes('skills (7 skills checked)'));
 });
 
 test('buildDist fails loudly if an allowlisted entry is missing or has the wrong type', (t) => {

@@ -14,6 +14,10 @@ import {
 } from './validate.mjs';
 
 const VALIDATE_SCRIPT = fileURLToPath(new URL('./validate.mjs', import.meta.url));
+const REPO_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+);
 
 function writeTree(rootDir, files) {
   for (const [relPath, content] of Object.entries(files)) {
@@ -1531,4 +1535,159 @@ test('validateSkillAssetTemplates rejects escaping and dangling symlinks inside 
       ),
     ),
   );
+});
+
+test('validateSkillAssetTemplates catches config.md content drift between templates/ and skill assets/', (t) => {
+  const configDriftDir = makeTempFixture(
+    baseMainFiles({
+      'skills/configure-project-skills/assets/project-skills/config.md':
+        '# Project Skills Configuration\n\n## CI Watch & Status Commands (Optional)\n- Drifted\n',
+    }),
+  );
+  t.after(() => fs.rmSync(configDriftDir, { recursive: true, force: true }));
+
+  const res = validateRepository({ rootDir: configDriftDir, dist: false });
+  assert.equal(res.ok, false);
+  assert.ok(
+    res.errors.some((e) =>
+      e.includes(
+        "skills/configure-project-skills/assets/project-skills/config.md: content does not match canonical template 'templates/project-skills/config.md'",
+      ),
+    ),
+  );
+});
+
+test('validateProviderManifests enforces cross-manifest keywords and license parity without double-reporting syntax errors', (t) => {
+  const driftAndMissingDir = makeTempFixture(
+    baseMainFiles({
+      '.claude-plugin/marketplace.json': JSON.stringify({
+        ...VALID_CLAUDE_MARKETPLACE,
+        plugins: [
+          {
+            ...VALID_CLAUDE_MARKETPLACE.plugins[0],
+            license: 'Apache-2.0',
+            keywords: ['agent-skills', 'roadmap', 'extra'],
+          },
+        ],
+      }),
+      '.cursor-plugin/plugin.json': JSON.stringify({
+        ...VALID_CURSOR_MANIFEST,
+        license: undefined,
+        keywords: undefined,
+      }),
+    }),
+  );
+
+  const invalidNoDoubleReportDir = makeTempFixture(
+    baseMainFiles({
+      '.claude-plugin/plugin.json': JSON.stringify({
+        ...VALID_CLAUDE_MANIFEST,
+        license: '',
+        keywords: ['dup', 'dup'],
+      }),
+      '.cursor-plugin/plugin.json': JSON.stringify({
+        ...VALID_CURSOR_MANIFEST,
+        keywords: [],
+      }),
+    }),
+  );
+
+  const allOmittedDir = makeTempFixture(
+    baseMainFiles({
+      '.claude-plugin/plugin.json': JSON.stringify({
+        ...VALID_CLAUDE_MANIFEST,
+        license: undefined,
+        keywords: undefined,
+      }),
+      '.claude-plugin/marketplace.json': JSON.stringify({
+        ...VALID_CLAUDE_MARKETPLACE,
+        plugins: [
+          {
+            ...VALID_CLAUDE_MARKETPLACE.plugins[0],
+            license: undefined,
+            keywords: undefined,
+          },
+        ],
+      }),
+      '.cursor-plugin/plugin.json': JSON.stringify({
+        ...VALID_CURSOR_MANIFEST,
+        license: undefined,
+        keywords: undefined,
+      }),
+    }),
+  );
+
+  t.after(() => {
+    for (const d of [driftAndMissingDir, invalidNoDoubleReportDir, allOmittedDir]) {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  const driftRes = validateRepository({ rootDir: driftAndMissingDir, dist: false });
+  assert.equal(driftRes.ok, false);
+  assert.ok(
+    driftRes.errors.some((e) =>
+      e.includes(
+        ".claude-plugin/marketplace.json: plugins[0]: \"license\" ('Apache-2.0') must match .claude-plugin/plugin.json ('MIT')",
+      ),
+    ),
+  );
+  assert.ok(
+    driftRes.errors.some((e) =>
+      e.includes(
+        '.cursor-plugin/plugin.json: "license" is missing (must match .claude-plugin/plugin.json \'MIT\')',
+      ),
+    ),
+  );
+  assert.ok(
+    driftRes.errors.some((e) =>
+      e.includes(
+        '.claude-plugin/marketplace.json: plugins[0]: "keywords" (["agent-skills","roadmap","extra"]) must match .claude-plugin/plugin.json (["agent-skills","roadmap"])',
+      ),
+    ),
+  );
+  assert.ok(
+    driftRes.errors.some((e) =>
+      e.includes(
+        '.cursor-plugin/plugin.json: "keywords" is missing (must match .claude-plugin/plugin.json ["agent-skills","roadmap"])',
+      ),
+    ),
+  );
+
+  const invalidRes = validateRepository({
+    rootDir: invalidNoDoubleReportDir,
+    dist: false,
+  });
+  assert.equal(invalidRes.ok, false);
+  assert.ok(
+    invalidRes.errors.some((e) =>
+      e.includes('.claude-plugin/plugin.json: "license" must be a non-empty string'),
+    ),
+  );
+  assert.ok(
+    invalidRes.errors.some((e) =>
+      e.includes(".claude-plugin/plugin.json: duplicate keyword 'dup'"),
+    ),
+  );
+  assert.ok(
+    invalidRes.errors.some((e) =>
+      e.includes('.cursor-plugin/plugin.json: "keywords" must be a non-empty array of strings'),
+    ),
+  );
+  assert.equal(
+    invalidRes.errors.some((e) => e.includes('must match .claude-plugin/marketplace.json')),
+    false,
+  );
+
+  const omittedRes = validateRepository({ rootDir: allOmittedDir, dist: false });
+  assert.equal(omittedRes.ok, true, omittedRes.errors.join('\n'));
+});
+
+test('validateRepository validates the live repository cleanly in main mode with all 7 skills', () => {
+  const res = validateRepository({ rootDir: REPO_ROOT, dist: false });
+  assert.equal(res.ok, true, res.errors.join('\n'));
+  assert.ok(res.checks.includes('skills (7 skills checked)'));
+  assert.ok(res.checks.includes('provider manifests (4 manifests checked)'));
+  assert.ok(res.checks.includes('templates/project-skills (4 templates)'));
+  assert.ok(res.checks.includes('skill asset templates (5 synced templates)'));
 });
