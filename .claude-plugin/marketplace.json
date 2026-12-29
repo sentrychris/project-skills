@@ -5,14 +5,14 @@
     "url": "https://github.com/sentrychris"
   },
   "metadata": {
-    "description": "Reusable workflow skills for any repository: initialise roadmaps, plan milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
+    "description": "Workflow skills for any repository. Initialise roadmaps, plan or ship milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
     "version": "1.4.0"
   },
   "plugins": [
     {
       "name": "project-skills",
       "source": "./",
-      "description": "Reusable workflow skills for any repository: initialise roadmaps, plan milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
+      "description": "Workflow skills for any repository. Initialise roadmaps, plan or ship milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
       "version": "1.4.0",
       "author": {
         "name": "Chris Rowles",
@@ -26,7 +26,8 @@
         "code-review",
         "release",
         "documentation",
-        "workflow"
+        "workflow",
+        "automation"
       ]
     }
   ]

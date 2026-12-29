@@ -17,6 +17,7 @@ A reusable set of Agent Skills and native plugins that adds a structured deliver
 | `skills/content-formatting/` | Write, rewrite, or audit human-facing docs, READMEs, release notes, and product copy so readers can scan them effortlessly (`/content-formatting`). |
 | `skills/prepare-release/` | Turn completed milestones and Git history into draft release notes, changelog entries, version checklists, and `ROADMAP.md` updates without committing or pushing unasked (`/prepare-release`). |
 | `skills/configure-project-skills/` | Inspect your repository read-only and configure optional overlays under `.agents/project-skills/` behind an approval gate (`/configure-project-skills`). Bundles its starter templates in `assets/`. |
+| `skills/ship-milestones/` | Deliver a sequence of numbered milestones end to end only when explicitly invoked, behind an upfront pre-flight check with reviews, release prep, pushes, and CI fixes (`/ship-milestones 25-28`). |
 | `templates/ROADMAP.md` | Root copy of the starter `ROADMAP.md` template for manual setup. |
 | `templates/project-skills/` | Root copies of the four starter overlay templates (`config.md`, `review.md`, `plan.md`, `release.md`). |
 | `LICENSE` | MIT licence. |
@@ -55,7 +56,7 @@ Or add the marketplace and install in two steps:
 /plugin install project-skills@project-skills
 ```
 
-Claude Code automatically discovers all six skills under the `project-skills` namespace (for example `/project-skills:plan-roadmap-milestone 1` or `/project-skills:review-changes`).
+Claude Code automatically discovers all seven skills under the `project-skills` namespace (for example `/project-skills:plan-roadmap-milestone 1` or `/project-skills:review-changes`).
 
 ### Gemini CLI
 
@@ -65,11 +66,11 @@ Install as a Gemini CLI extension from the clean `dist` branch:
 gemini extensions install https://github.com/sentrychris/project-skills --ref dist
 ```
 
-Gemini CLI loads all six bundled skills automatically when the extension is enabled.
+Gemini CLI loads all seven bundled skills automatically when the extension is enabled.
 
 ### Cursor, Codex, GitHub Copilot & Other Agent Skills Clients
 
-Install the six skills into `.agents/skills/` (or your client's skill directory) with the open Agent Skills CLI:
+Install the seven skills into `.agents/skills/` (or your client's skill directory) with the open Agent Skills CLI:
 
 ```sh
 npx skills add sentrychris/project-skills
@@ -207,3 +208,21 @@ The reviewer inspects your diff, surrounding code, tests, and docs without modif
 ```
 
 The skill inspects Git history, tags, `ROADMAP.md`, version files, and release workflows read-only. It then presents draft release notes, proposed file edits, and a pre-tag checklist for approval. After applying approved edits, it runs verification and a read-only `review-changes` pass — and never commits, tags, publishes, or pushes unless you explicitly ask.
+
+### Ship multiple milestones in sequence
+
+```text
+/ship-milestones 25-28
+/ship-milestones 25, 26, 28
+```
+
+This skill runs only when you explicitly invoke it and never triggers automatically. Standalone `/plan-roadmap-milestone` and `/prepare-release` keep their normal approval gates.
+
+The agent will:
+
+1. Run a read-only pre-flight check across your roadmap, working tree, target branch, release baseline, and CI tooling.
+2. Present one upfront Flight Plan for confirmation before editing any files, and warn before touching a default or release branch.
+3. Plan, build, review, and prepare release metadata for each milestone in order, keeping every read-only review loop intact.
+4. Commit and push each milestone to your confirmed branch without creating tags unless you explicitly enable tagging (and then only after CI passes).
+5. Watch CI after each push, fix failures within a retry cap, and stop cleanly with a resumable checkpoint if it hits a blocker.
+6. Return a summary of every delivered milestone alongside a Decision Log listing every default choice made along the way.

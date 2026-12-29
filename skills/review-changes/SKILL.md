@@ -6,8 +6,8 @@ description: >-
   files or repository state. Reports an explicit verdict and actionable
   findings categorised into Blockers, Warnings, Suggestions, and Nits. Use when
   the user runs `/review-changes`, asks for a read-only code review, or when
-  `plan-roadmap-milestone` or `prepare-release` delegates a phase, milestone,
-  or release-prep review.
+  `plan-roadmap-milestone`, `prepare-release`, or `ship-milestones` delegates
+  a phase, milestone, release-prep, or CI-fix review.
 ---
 
 # Read-Only Code & Diff Review
@@ -42,10 +42,10 @@ triggers, and safety-contract precedence.
   only its read-only inspection checklists and record the unrun commands under
   **Verification Gaps**.
 - When this skill is invoked from a parent agent (such as
-  `plan-roadmap-milestone` or `prepare-release`), running inside a fresh
-  read-only review/research subagent (such as `research`, `Explore`, or an
-  equivalent read-only agent) is preferred so the sandbox enforces read-only
-  execution as well.
+  `plan-roadmap-milestone`, `prepare-release`, or `ship-milestones`), running
+  inside a fresh read-only review/research subagent (such as `research`,
+  `Explore`, or an equivalent read-only agent) is preferred so the sandbox
+  enforces read-only execution as well.
 
 ## Procedure
 
