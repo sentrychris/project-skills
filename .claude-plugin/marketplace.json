@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Workflow skills for any repository. Initialise roadmaps, plan or ship milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "plugins": [
     {
       "name": "project-skills",
       "source": "./",
       "description": "Workflow skills for any repository. Initialise roadmaps, plan or ship milestones, run read-only reviews, prepare releases, configure overlays, and polish docs.",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "author": {
         "name": "Chris Rowles",
         "url": "https://github.com/sentrychris"

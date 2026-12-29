@@ -177,7 +177,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Interactive 6-Skill Explorer
+     2. Interactive 7-Skill Explorer
      ------------------------------------------------------------------------ */
   const SKILL_DATA = {
     'init-roadmap': {
@@ -227,6 +227,14 @@
       outputs:
         'Copy-ready release notes, proposed version and roadmap edits, a pre-tag checklist, and a final read-only diff review.',
       prompt: '`/prepare-release` or `/prepare-release v1.5.0`',
+    },
+    'ship-milestones': {
+      title: '/ship-milestones — Deliver milestones in sequence (explicit only)',
+      reads:
+        'Your roadmap, Git branch and remote state, `.agents/project-skills/` overlays, release baseline, and live CI workflow tooling.',
+      outputs:
+        'One upfront pre-flight Flight Plan, then reviewed milestone commits, release prep, pushes, bounded CI fixes, a Decision Log, or a resumable checkpoint on blockers.',
+      prompt: '`/ship-milestones 25-28` or `/ship-milestones 25, 26, 28` (explicit only)',
     },
   };
 
@@ -651,7 +659,7 @@
               },
               {
                 verb: 'VERIFY',
-                target: 'plugin.json + 6 bundled skills',
+                target: 'plugin.json + 7 bundled skills',
                 outcome: 'valid ✓',
                 ok: true,
               },
@@ -660,7 +668,7 @@
           {
             type: 'agent',
             paragraphs: [
-              'Project Skills is installed from the clean `dist` branch with all six skills verified.',
+              'Project Skills is installed from the clean `dist` branch with all seven skills verified.',
               'I noticed Rust checks in your CI and an existing local skill (`site-sync`). Would you like me to run `/configure-project-skills` to set up project rules and link `site-sync` cleanly?',
             ],
           },
@@ -1071,7 +1079,7 @@
         coachTag: 'Step 6 of 6 · Standalone local skill',
         coachTitle: 'Run a project-specific local skill',
         coachDesc:
-          'Invoke your own local skill (/site-sync v0.2.0) to update your product website links after publishing. Notice how the Local Skill chip lights up — separate from the six core skills.',
+          'Invoke your own local skill (/site-sync v0.2.0) to update your product website links after publishing. Notice how the Local Skill chip lights up — separate from the seven core skills.',
         actionLabel: 'Send /site-sync v0.2.0 →',
         prompt: '/site-sync v0.2.0',
         runningStatus: 'Running local skill /site-sync…',

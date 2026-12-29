@@ -76,13 +76,13 @@
         <a class="brand-lockup" href="#top">
           <img src="./assets/logo.svg" alt="" width="28" height="28" />
           <span>Project Skills</span>
-          <span class="version-pill">v1.4.0</span>
+          <span class="version-pill">v1.5.0</span>
         </a>
 
         <nav class="topnav" aria-label="Primary sections">
           <a href="#demo">Demo</a>
           <a href="#skills-basics">Skills</a>
-          <a href="#project-skills">Six Skills</a>
+          <a href="#project-skills">Seven Skills</a>
           <a href="#overlays">Overlays</a>
           <a href="#integrate">Integrate</a>
           <a href="#workflow">Workflow</a>
@@ -975,12 +975,13 @@
             <code>/skill-name</code> in most tools, or
             <code>/project-skills:skill-name</code> in Claude Code plugins. You
             can also ask in plain English, and your agent matches the right
-            skill automatically.
+            everyday skill automatically (<code>/ship-milestones</code> runs
+            only when you explicitly request it).
           </p>
         </section>
 
         <!-- ================================================================
-             SECTION 02: INSIDE PROJECT-SKILLS (6 SKILLS & STRUCTURE)
+             SECTION 02: INSIDE PROJECT-SKILLS (7 SKILLS & STRUCTURE)
              ================================================================ -->
         <section
           class="section"
@@ -989,15 +990,16 @@
         >
           <p class="eyebrow">02 · Inside Project Skills</p>
           <h2 id="project-skills-title">
-            Six focused skills built for any project.
+            Seven focused skills built for any project.
           </h2>
           <p class="section-intro">
-            Project Skills works with any programming language or stack. Each
-            skill handles one clear job — from drafting your roadmap to
-            reviewing code and preparing a release.
+            Project Skills works with any programming language or stack. Six
+            everyday skills handle each delivery stage individually, and a
+            seventh explicit-only orchestrator chains them across multiple
+            milestones when you ask.
           </p>
 
-          <!-- Visualisation 3: Interactive 6-Skill Explorer -->
+          <!-- Visualisation 3: Interactive 7-Skill Explorer -->
           <div data-skill-explorer>
             <div
               class="skill-grid"
@@ -1009,6 +1011,7 @@
                 type="button"
                 role="tab"
                 aria-selected="true"
+                aria-controls="skill-inspector-panel"
                 data-skill-key="init-roadmap"
               >
                 <span class="skill-btn-top">
@@ -1027,6 +1030,7 @@
                 type="button"
                 role="tab"
                 aria-selected="false"
+                aria-controls="skill-inspector-panel"
                 data-skill-key="configure-project-skills"
               >
                 <span class="skill-btn-top">
@@ -1045,6 +1049,7 @@
                 type="button"
                 role="tab"
                 aria-selected="false"
+                aria-controls="skill-inspector-panel"
                 data-skill-key="plan-roadmap-milestone"
               >
                 <span class="skill-btn-top">
@@ -1063,6 +1068,7 @@
                 type="button"
                 role="tab"
                 aria-selected="false"
+                aria-controls="skill-inspector-panel"
                 data-skill-key="review-changes"
               >
                 <span class="skill-btn-top">
@@ -1081,6 +1087,7 @@
                 type="button"
                 role="tab"
                 aria-selected="false"
+                aria-controls="skill-inspector-panel"
                 data-skill-key="content-formatting"
               >
                 <span class="skill-btn-top">
@@ -1099,6 +1106,7 @@
                 type="button"
                 role="tab"
                 aria-selected="false"
+                aria-controls="skill-inspector-panel"
                 data-skill-key="prepare-release"
               >
                 <span class="skill-btn-top">
@@ -1111,9 +1119,36 @@
                   updates without pushing unasked.</span
                 >
               </button>
+
+              <button
+                class="skill-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="skill-inspector-panel"
+                data-skill-key="ship-milestones"
+              >
+                <span class="skill-btn-top">
+                  <span class="skill-stage">Batch · Explicit Only</span>
+                  <span class="mono" aria-hidden="true">07</span>
+                </span>
+                <span class="skill-cmd">/ship-milestones</span>
+                <span class="skill-summary"
+                  >Deliver a sequence or range of numbered milestones end to end
+                  only when explicitly invoked — behind one upfront pre-flight
+                  gate with reviews, release prep, pushes, and bounded CI
+                  fixes.</span
+                >
+              </button>
             </div>
 
-            <div class="skill-inspector" aria-live="polite" data-skill-panel>
+            <div
+              id="skill-inspector-panel"
+              class="skill-inspector"
+              role="tabpanel"
+              aria-live="polite"
+              data-skill-panel
+            >
               <div class="skill-inspector-head">
                 <h3 data-skill-title>
                   /init-roadmap — Initialise or audit your roadmap
@@ -1163,7 +1198,7 @@
             Core skills, project overlays, and local skills.
           </h2>
           <p class="section-intro">
-            Project Skills gives you six shared workflows that behave the same
+            Project Skills gives you seven shared workflows that behave the same
             way in every repository. When a project needs its own rules or extra
             jobs, three separate pieces work together — each with one clear
             purpose.
@@ -1481,7 +1516,7 @@
               <h3>Do project overlays exist automatically?</h3>
               <p>
                 <strong>No.</strong> Installing Project Skills gives you only
-                the six core skills. Overlays are optional files that you — or
+                the seven core skills. Overlays are optional files that you — or
                 your agent via <code>/configure-project-skills</code> — create
                 inside your own repository under
                 <code>.agents/project-skills/</code> only when your project
@@ -1561,7 +1596,9 @@
             Skills' core safeguards. Even if a local skill mentions running
             tests or formatting code, <code>/review-changes</code> still refuses
             to edit files and lists those checks under
-            <strong>Verification Gaps</strong> instead.
+            <strong>Verification Gaps</strong> instead. Overlays can also never
+            enable unattended <code>/ship-milestones</code> runs, push commits,
+            or create tags.
           </p>
 
           <!-- Interactive Overlay Explorer -->
@@ -1622,7 +1659,9 @@
                 <p>
                   <strong>Loaded by every workflow.</strong> Records your
                   canonical roadmap path (if it is not at the repo root), branch
-                  names, verification commands, and spelling conventions.
+                  names (including an optional integration branch), verification
+                  commands, optional read-only CI watch commands for
+                  <code>/ship-milestones</code>, and spelling conventions.
                 </p>
                 <div class="code-block">
                   <div class="code-bar">
@@ -1645,6 +1684,7 @@
 ## Branch &amp; Git Conventions
 - **Default branch:** `develop`
 - **Release branch:** `main`
+- **Integration branch (optional):** `develop`
 - **Commit convention:** Conventional Commits (`feat:`, `fix:`, `docs:`)
 
 ## Canonical Verification Commands
@@ -1653,6 +1693,10 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
+
+## CI Watch &amp; Status Commands (Optional)
+- **Watch / status command:** `gh run watch &lt;run-id&gt; --exit-status`
+- **Failed-log command:** `gh run view &lt;run-id&gt; --log-failed`
 
 ## Repository Conventions
 - **Spelling:** British English for docs and release notes.</code></pre>
@@ -2279,7 +2323,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
               <div class="tab-panel" role="tabpanel" data-panel="claude" hidden>
                 <p>
                   Install directly from GitHub as a native Claude Code plugin.
-                  All six skills appear under the
+                  All seven skills appear under the
                   <code>/project-skills:</code> namespace.
                 </p>
                 <div class="code-block">
@@ -2326,7 +2370,7 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                 hidden
               >
                 <p>
-                  Install the six self-contained skills into
+                  Install the seven self-contained skills into
                   <code>.agents/skills/</code> or your client's skill folder
                   using the open Agent Skills CLI. Cursor plugin setups can also
                   load <code>.cursor-plugin/plugin.json</code>.
@@ -3703,6 +3747,17 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
                     pushes unasked.
                   </td>
                 </tr>
+                <tr>
+                  <th scope="row"><code>/ship-milestones &lt;range&gt;</code></th>
+                  <td>
+                    Delivering a sequence or range of numbered milestones end to
+                    end with release prep, pushes, and CI watch/fix loops.
+                  </td>
+                  <td>
+                    Explicit invocation only; one upfront Flight Plan gate,
+                    mandatory reviews, and post-CI tagging only when enabled.
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -3730,9 +3785,10 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
               <span class="card-tag">✓ Guarantee 03</span>
               <h3>No unasked Git actions</h3>
               <p>
-                Skills prepare and verify local changes cleanly, then hand back
-                exact commands. Commits, tags, PRs, and pushes happen only when
-                you ask.
+                Standalone skills prepare and verify local changes cleanly, then
+                hand back exact commands. Even explicit
+                <code>/ship-milestones</code> runs confirm branch, push, and tag
+                policy up front before touching Git.
               </p>
             </article>
             <article class="card guarantee-card">
@@ -3741,7 +3797,8 @@ git clone --branch dist https://github.com/sentrychris/project-skills.git "$env:
               <p>
                 Project overlays and companion skills inject your domain rules,
                 but they can never disable read-only reviews, approval gates, or
-                verdict rubrics.
+                verdict rubrics — and they can never auto-enable unattended
+                runs.
               </p>
             </article>
           </div>

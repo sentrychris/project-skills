@@ -7,6 +7,37 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 This file is tracked on the `main` development branch and excluded from the
 clean `dist` consumer branch.
 
+## [v1.5.0] — 2026-12-29
+
+### Added
+- **`ship-milestones` skill (`/ship-milestones`):** Added a seventh bundled
+  skill (`skills/ship-milestones/`) that delivers a sequence or range of
+  `ROADMAP.md` milestones in order when you explicitly invoke it.
+  - Starts with one read-only pre-flight check and upfront confirmation gate,
+    warning before touching a default or release branch.
+  - Composes `plan-roadmap-milestone`, `review-changes`, and `prepare-release`
+    without weakening their standalone approval gates or skipping read-only
+    reviews.
+  - Tracks commit and version baselines across untagged milestones, watches CI
+    across providers with bounded fixes, creates tags only after CI passes when
+    explicitly enabled, and reports a Decision Log or resumable checkpoint.
+- **Interactive onboarding site (`site/`):** Added a static GitHub Pages guide
+  and deployment workflow (`.github/workflows/deploy-pages.yml`) on `main`
+  (excluded from `dist`). It walks readers through all seven core skills,
+  project overlays, and local skills with a simulated agent session.
+
+### Changed
+- **Optional overlay fields for batch delivery & CI watching:** Extended
+  `templates/project-skills/config.md` (and its synced skill-asset copy) plus
+  the overlay contract with optional integration-branch and read-only CI watch
+  fields. Overlays stay declarative and can never enable unattended runs, skip
+  pre-flight checks, or push and tag on their own.
+- **Cross-manifest parity, docs & validation:** Updated `README.md`,
+  `AGENTS.md`, `review-changes`, and all five provider manifests (`description`,
+  plus `keywords` on Claude Code and Cursor) for all seven bundled skills. Automated checks now also
+  verify `keywords` and `license` parity across Claude Code and Cursor
+  manifests and confirm `skills/ship-milestones/` ships cleanly on `dist`.
+
 ## [v1.4.0] — 2026-12-27
 
 ### Added
@@ -130,6 +161,7 @@ clean `dist` consumer branch.
 - Starter `templates/ROADMAP.md` template, human setup guide (`README.md`), and
   agent onboarding/maintenance guide (`AGENTS.md`).
 
+[v1.5.0]: https://github.com/sentrychris/project-skills/compare/v1.4.0...v1.5.0
 [v1.4.0]: https://github.com/sentrychris/project-skills/compare/v1.3.0...v1.4.0
 [v1.3.0]: https://github.com/sentrychris/project-skills/compare/v1.2.0...v1.3.0
 [v1.2.0]: https://github.com/sentrychris/project-skills/compare/v1.1.0...v1.2.0

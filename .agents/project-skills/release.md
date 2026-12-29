@@ -10,7 +10,7 @@ Loaded on demand by `prepare-release`. `prepare-release` keeps its approval gate
 
 ## Owned Version Files & Artefacts
 
-- **Version-bearing files:** `plugin.json` (`version`), `.claude-plugin/plugin.json` (`version`), `.claude-plugin/marketplace.json` (`metadata.version` and `plugins[0].version`), `gemini-extension.json` (`version`), `.cursor-plugin/plugin.json` (`version`), `ROADMAP.md` (header `current release` version and shipped milestone status annotations), `CHANGELOG.md` (Keep a Changelog release heading and comparison links)
+- **Version-bearing files:** `plugin.json` (`version`), `.claude-plugin/plugin.json` (`version`), `.claude-plugin/marketplace.json` (`metadata.version` and `plugins[0].version`), `gemini-extension.json` (`version`), `.cursor-plugin/plugin.json` (`version`), `site/index.html` (`version-pill` badge), `site/assets/og-card.png` (`vX.Y.Z` badge and skill count), `ROADMAP.md` (header `current release` version and shipped milestone status annotations), `CHANGELOG.md` (Keep a Changelog release heading and comparison links)
 - **Consumer distribution payload:** Assembled automatically onto the `dist` branch by `.github/workflows/publish-dist.yml` from `DIST_ALLOWLIST_TYPES` in `scripts/validate.mjs` (`.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `plugin.json`, `LICENSE`, `README.md`, `assets/`, `skills/`, `templates/`).
 
 ## Required Release Notes Callouts
@@ -23,4 +23,4 @@ Loaded on demand by `prepare-release`. `prepare-release` keeps its approval gate
 - **When drafting release notes and `CHANGELOG.md` entries (Step 3):** Apply `skills/content-formatting/SKILL.md` so bullets stay scannable, user-facing, and free of internal helper names while remaining strictly grounded in Git history.
 
 ### Post-Release Steps (Run Only After Tag / Release Publish)
-- **After pushing `main` and `vX.Y.Z`:** Confirm both `.github/workflows/validate.yml` and `.github/workflows/publish-dist.yml` succeed on GitHub Actions and verify the updated `dist` branch contains only the allowlisted consumer payload.
+- **After pushing `main` and `vX.Y.Z`:** Confirm `.github/workflows/validate.yml`, `.github/workflows/publish-dist.yml`, and (when `site/` changed) `.github/workflows/deploy-pages.yml` succeed on GitHub Actions and verify the updated `dist` branch contains only the allowlisted consumer payload.

@@ -882,7 +882,7 @@ pre code {
 }
 
 /* ==========================================================================
-   Interactive 6-Skill Explorer
+   Interactive 7-Skill Explorer
    ========================================================================== */
 .skill-grid {
   display: grid;
@@ -946,6 +946,19 @@ pre code {
 
 .skill-btn[data-skill-key='prepare-release'] .skill-stage {
   color: var(--soft-green);
+}
+
+.skill-btn[data-skill-key='ship-milestones'] {
+  grid-column: 1 / -1;
+}
+
+.skill-btn[data-skill-key='ship-milestones'] .skill-stage {
+  color: var(--soft-amber);
+}
+
+.skill-btn[data-skill-key='ship-milestones'][aria-selected='true'] {
+  border-color: var(--soft-amber-border);
+  background: linear-gradient(180deg, rgba(231, 194, 125, 0.08), var(--surface) 65%);
 }
 
 .skill-cmd {
